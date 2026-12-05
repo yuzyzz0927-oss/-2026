@@ -54,6 +54,8 @@ button{font:inherit;color:inherit}
 .k-meter{position:relative;height:19px;border:2px solid #392719;background:linear-gradient(to right,#ead19c 0 56%,#65bc74 56% 76%,#e39a71 76%);border-radius:4px;margin:10px 5px}
 .k-meter b{position:absolute;top:-5px;bottom:-5px;width:4px;background:#392719;transform:translateX(-50%)}
 .k-stock,.card details{margin-top:10px}
+#shopStatus{position:fixed;top:calc(env(safe-area-inset-top) + 64px);left:50%;transform:translateX(-50%);padding:5px 9px;color:#f9edce;background:#34271c;font-size:13px;font-weight:bold;white-space:nowrap;pointer-events:none;z-index:1}
+#shopStatus[hidden]{display:none}
 .card summary{padding:7px;cursor:pointer;background:#e8d7ac;border-radius:4px}
 @media (max-width:420px){.top .btn{padding-inline:7px;font-size:13px}.top #tod{display:none}.top .pill{padding-inline:6px;font-size:13px}.top{gap:4px}}
 </style>
@@ -73,6 +75,7 @@ button{font:inherit;color:inherit}
   <span class="pill win" id="money">0円</span>
 </div>
 <div class="hintw"><span id="hint"></span></div>
+<div id="shopStatus" class="win" hidden></div>
 
 <style>
 .modal{position:fixed;inset:0;background:#0a140dc0;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
@@ -277,7 +280,7 @@ html:fullscreen #cv,html:-webkit-full-screen #cv{height:100%}
 </style>
 <div id="pad" hidden><div id="arrows"><button data-dir="u" aria-label="上に歩く">▲</button><button data-dir="l" aria-label="左に歩く">◀</button><button data-dir="d" aria-label="下に歩く">▼</button><button data-dir="r" aria-label="右に歩く">▶</button></div><div id="actions"><button id="takeLine" hidden>糸を戻す</button><button id="fishAction">投げる</button></div></div>
 <div class="modal" id="modal"><div class="card" id="mc"></div></div>
-<div id="title"><p>母さんとふたり、川べりの定食屋 ［五席の調理版］</p><h1>つりものがたり</h1><button class="btn win" id="fullPlay" type="button">全画面で遊ぶ</button><p id="screenHelp" hidden>iPhoneはSafariの共有メニューで「ホーム画面に追加」を選び、追加したアイコンから開いてね。「Webアプリとして開く」があればオンにしてね。</p><p class="go">― タップしてはじめる ―</p></div>
+<div id="title"><p>母さんとふたり、川べりの定食屋 ［五席の自動営業版］</p><h1>つりものがたり</h1><button class="btn win" id="fullPlay" type="button">全画面で遊ぶ</button><p id="screenHelp" hidden>iPhoneはSafariの共有メニューで「ホーム画面に追加」を選び、追加したアイコンから開いてね。「Webアプリとして開く」があればオンにしてね。</p><p class="go">― タップしてはじめる ―</p></div>
 
 <script>
 {
@@ -1405,87 +1408,35 @@ function drawPreview(){const cvp=$('pv');if(!cvp)return;const pc=cvp.getContext(
 const bName=b=>b.u?uqName(b.f):(b.g?'きんいろ ':'')+FISH[b.f].n;
 const bagList=(mul,act)=>save.bag.length?`<div class="items">${save.bag.map((b,i)=>`<button class="btn" data-${act}="${i}"><span>${b.t?rkBadge(b.t)+' ':''}${bName(b)} ${b.s}cm</span><small>${act==='put'?'いけすへ':Math.round(ival(b)*mul/10)*10+'円'}</small></button>`).join('')}</div>`:'<p>ボックスは からっぽ。</p>';
 
-const kitchen=()=>save.kitchen||(save.kitchen={step:'idle'});
-const kFish=()=>save.shelf[kitchen().slot];
-const labels={idle:'開店前',greet:'お出迎え',seat:'注文',choose:'いけす',cut:'魚をさばく',season:'下味',grill:'焼き場',plate:'盛り付け',serve:'配膳',done:'お会計'};
+
+const kitchen=()=>save.autoKitchen||(save.autoKitchen={step:'idle',left:0});
+const kFish=()=>kitchen().fish;
 const stations={
- tank:{x:48,y:147,label:'いけす'},hall:{x:88,y:151,label:'ホール'},
- board:{x:36,y:70,label:'まな板'},fire:{x:68,y:70,label:'焼き場'},
- bowl:{x:100,y:70,label:'ご飯・味噌汁'},sink:{x:132,y:70,label:'洗い場'},
- counter:{x:87,y:87,label:'カウンター'}
+ tank:{x:48,y:147,label:'いけす'},hall:{x:88,y:151,label:'客席'},
+ board:{x:36,y:69,label:'下処理台'},fire:{x:68,y:69,label:'焼き場'},
+ bowl:{x:100,y:69,label:'ご飯・味噌汁'},sink:{x:132,y:69,label:'洗い場'},
+ counter:{x:87,y:87,label:'配膳口'}
 };
-const tasks={idle:'hall',greet:'hall',seat:'hall',choose:'tank',cut:'board',season:'fire',grill:'fire',plate:'bowl',serve:'counter',done:'sink'};
 const nearStation=()=>{
- let best=null,d=14;
- for(const [id,p] of Object.entries(stations)){const n=Math.hypot(S.x-p.x,S.y-p.y);if(n<d){best=id;d=n}}
- return best;
+  let best=null,d=14;
+  for(const [id,p] of Object.entries(stations)){const n=Math.hypot(S.x-p.x,S.y-p.y);if(n<d){best=id;d=n}}
+  return best;
 };
-const ka=(id,label,off=false)=>`<button class="btn" data-kitchen="${id}" ${off?'disabled':''}>${label}</button>`;
-const kn=(who,line)=>`<p class="k-note"><strong>${who}</strong><br>${line}</p>`;
-function fishBoard(cut){return `<svg class="k-board" viewBox="0 0 160 62" role="img" aria-label="まな板の魚" shape-rendering="crispEdges"><rect x="1" y="1" width="158" height="60" rx="4" fill="#ddb176"/><path d="M9 13h142M9 48h142M9 55h142" stroke="#c09359" stroke-width="2"/><path d="M37 32 18 17v30l19-11 17 10h57l24-14-24-14H54z" fill="#3c6669"/><path d="M44 33h83l-16 10H56z" fill="#abc2ab"/><rect x="118" y="27" width="5" height="5" fill="#231c19"/><path d="M59 20v23M94 19v25M112 23v17" stroke="#f8e4ae" stroke-dasharray="2 3" stroke-width="2"/>${cut?'<path d="M42 34h72" stroke="#ffe5b7" stroke-width="2"/>':''}</svg>`;}
-function kitchenPanel(){
-  const k=kitchen(), f=kFish(), fish=save.shelf.filter(Boolean);
-  const place=nearStation(), target=tasks[k.step];
-  let h='';
-  if(place!==target){h=kn('次の作業場所',k.step==='idle'&&!fish.length?'入口のいけすに魚を放してね。':stations[target].label+'へ移動してね。')+(k.step==='done'?kn('お会計','売上 '+Number(k.sale).toLocaleString()+'円'):'')}
-  else switch(k.step){
-    case 'idle':h=kn('母さん',fish.length?'お客さんを迎えようか。':'釣った魚をいけすに放すと、定食を出せるよ。')+ka('open','お客さんを迎える',!fish.length);break;
-    case 'greet':h=kn('母さん','いらっしゃいませ！ おひとりですね。')+ka('seat','席にご案内');break;
-    case 'seat':h=kn('お客さん','今日の川魚定食をひとつお願いします。')+ka('order','注文を取る');break;
-    case 'choose':h=kn('母さん','いけすから今日の魚を選んでね。')+`<div class="items">${save.shelf.map((sf,i)=>sf?`<button class="btn" data-kitchen="pick:${i}"><span>${bName(sf)} ${sf.s}cm</span><small>${mealName(sf)}</small></button>`:'').join('')}</div>`;break;
-    case 'cut':h=fishBoard(k.cut)+kn('まな板',`${bName(f)}をさばく（${k.cut}/3）`)+ka('cut',['① うろこ・ぬめりを取る','② 内臓を取り除く','③ 食べやすく切る'][k.cut]);break;
-    case 'season':h=fishBoard(3)+kn('下ごしらえ',mealName(f))+ka('season',/かば焼き/.test(mealName(f))?'たれを塗って焼く':'塩をふって焼く');break;
-    case 'grill':h=kn('焼き場','針が緑に入ったら「火からおろす」。')+`<div class="k-meter" role="img" aria-label="焼き加減"><b id="heatPin" style="left:${Math.min(100,(k.heat||0)*20)}%"></b></div><p id="heatLabel" role="status"></p>`+ka('grill','火からおろす',(k.heat||0)<1.3);break;
-    case 'plate':h=kn('盛り付け',`${mealName(f)} ・ ${k.quality}`)+ka('rice',k.rice?'✓ ご飯を盛った':'ご飯をよそう',k.rice)+ka('soup',k.soup?'✓ 味噌汁を盛った':'味噌汁をよそう',k.soup)+ka('plate','お盆にのせる',!k.rice||!k.soup);break;
-    case 'serve':h=kn('母さん','お魚、ご飯、お味噌汁。そろったね！')+ka('serve','お客さんに出す');break;
-    case 'done':h=kn('お客さん',`ごちそうさま！<br>${k.meal} ・ ${k.quality}<br><strong>売上 ${Number(k.sale).toLocaleString()}円</strong>`)+ka('next','皿を洗って片付ける');break;
-  }
-  return `<section class="k-work"><div class="k-head"><strong>${labels[k.step]}</strong><small>定食 ${save.servings}食</small></div>${h}${k.step!=='idle'&&k.step!=='done'?'<button class="btn k-cancel" data-kitchen="cancel">注文を取り消す（魚は減らない）</button>':''}</section>${place==='tank'?`<details class="k-stock" ${k.step==='idle'||k.step==='choose'?'open':''}><summary>いけす ${fish.length}/${save.caseN}匹 ・ ボックス ${save.bag.length}/${save.cap}匹</summary><p>${fish.length>=save.caseN?'いけすが満員。先に定食を作ってね。':'ボックスの魚をタップして いけすに放す'}</p>${fish.length<save.caseN?bagList(1,'put'):''}${fish.length&&k.step!=='choose'?`<p>${fish.map(f=>bName(f)+' '+f.s+'cm').join(' ／ ')}</p>`:''}</details>`:''}`;
-}
-function kitchenClick(id){
-  const k=kitchen(), step=k.step;
-  if(id!=='cancel'&&nearStation()!==tasks[step])return;
-  if(id==='open'&&step==='idle'&&save.shelf.some(Boolean))k.step='greet';
-  else if(id==='seat'&&step==='greet')k.step='seat';
-  else if(id==='order'&&step==='seat')k.step='choose';
-  else if(id.startsWith('pick:')&&step==='choose'){
-    const i=Number(id.slice(5));
-    if(!Number.isInteger(i)||!save.shelf[i])return;
-    k.slot=i;k.cut=0;k.step='cut';
-  }else if(id==='cut'&&step==='cut'){
-    if(++k.cut>=3)k.step='season';
-  }else if(id==='season'&&step==='season'){k.heat=0;k.step='grill'}
-  else if(id==='grill'&&step==='grill'&&k.heat>=1.3){
-    const best=k.heat>=2.8&&k.heat<=3.8;
-    k.bonus=best?1.15:(k.heat>4.5?0.85:1);
-    k.quality=best?'焼き加減ばっちり':k.heat>4.5?'こんがり':'焼き上がり';
-    k.rice=false;k.soup=false;k.step='plate';
-  }else if(id==='rice'&&step==='plate')k.rice=true;
-  else if(id==='soup'&&step==='plate')k.soup=true;
-  else if(id==='plate'&&step==='plate'&&k.rice&&k.soup)k.step='serve';
-  else if(id==='serve'&&step==='serve'&&kFish()){
-    const f=kFish(), sale=Math.round(mealPrice(f)*(k.bonus||1)/10)*10;
-    save.shelf[k.slot]=null;save.m+=sale;save.servings++;
-    save.rep=Math.min(100,(save.rep||30)+2);
-    save.kitchen={step:'done',sale,quality:k.quality,meal:mealName(f)};
-    SFX.register(1);SFX.coin();
-  }else if((id==='next'&&step==='done')||(id==='cancel'&&step!=='idle'&&step!=='done'))save.kitchen={step:'idle'};
-  else return;
-  persist();ui();if(id!=='cancel'&&id!=='serve'&&tasks[kitchen().step]!==tasks[step]){
-    $('modal').classList.remove('show');banner(stations[tasks[kitchen().step]].label+'へ',1.6);
-  }else renderMenu();
-}
-function kitchenTick(dt){
+const phaseText={idle:'営業準備中',approach:'お客さんがお店へ',arrive:'お客さんが来店',seat:'席へご案内・注文',take:'いけすから魚を取る',prep:'まな板で魚をさばく',grill:'焼き場で調理',plate:'ご飯と味噌汁を盛り付け',serve:'カウンターから配膳',eat:'お客さんがお食事中',collect:'器を下げる',wash:'皿を洗う'};
+const shopStatusText=()=>{
   const k=kitchen();
-  if(!(k.step in labels)||(['cut','season','grill','plate','serve'].includes(k.step)&&!kFish())){save.kitchen={step:'idle'};return}
-  if(k.step!=='grill'||ROOM!=='home'||M.id!=='home'||M.tab!=='shelf'||!$('modal').classList.contains('show')||document.hidden)return;
-  const pin=$('heatPin'), msg=$('heatLabel'), off=$('mc').querySelector('[data-kitchen="grill"]');
-  if(!pin||!off)return;
-  k.heat=Math.min(5,(k.heat||0)+dt);
-  pin.style.left=(k.heat*20)+'%';
-  if(k.heat>=1.3)off.disabled=false;
-  const line=k.heat<1.3?'焼いています…':k.heat<2.8?'もう少し':k.heat<=3.8?'いま！':k.heat<=4.5?'火からおろそう':'こんがり。いまなら出せるよ。';
-  if(msg.textContent!==line)msg.textContent=line;
+  if(k.step==='idle')return save.shelf.some(Boolean)?'営業中｜お客さん待ち':'準備中｜魚をいけすに放すと開店';
+  return '営業中｜'+phaseText[k.step];
+};
+function kitchenPanel(){
+  const fish=save.shelf.filter(Boolean), atTank=nearStation()==='tank';
+  const source=atTank?(fish.length>=save.caseN?'<p>いけすがいっぱい。お母さんが魚を使うと空きます。</p>':`<p>ボックスの魚をタップしていけすへ。</p>${bagList(1,'put')}`):'<p>魚を放すときは、入口の左手にあるいけすへ。</p>';
+  const last=save.lastMeal;
+  return `<section class="k-work"><div class="k-head"><strong>${shopStatusText()}</strong><small>定食 ${save.servings}食</small></div><p>${kFish()?mealName(kFish()):'いけすに魚が残っている間は、お母さんがお店を回すよ。'}</p>${last?`<p class="k-note">直近：${last.meal}　${Number(last.sale).toLocaleString()}円</p>`:''}</section><section class="k-stock"><p>いけす ${fish.length}/${save.caseN}匹 ・ ボックス ${save.bag.length}/${save.cap}匹</p>${fish.length?`<p>${fish.map(f=>bName(f)+' '+f.s+'cm').join(' ／ ')}</p>`:''}${source}</section>`;
+}
+function kitchenRefresh(){
+  if(ROOM!=='home'||!$('modal').classList.contains('show')||M.id!=='home'||M.tab!=='shelf'||!$('mc').querySelector('.k-work'))return;
+  const y=$('mc').scrollTop;renderMenu();$('mc').scrollTop=y;
 }
 
 function renderMenu(){
@@ -1513,8 +1464,6 @@ function renderMenu(){
 }
 $('mc').addEventListener('click',e=>{
   if(!M.id||!$('modal').classList.contains('show'))return;
-  const kButton=e.target.closest('[data-kitchen]');
-  if(kButton){if(!kButton.disabled&&ROOM==='home'&&M.id==='home'&&M.tab==='shelf')kitchenClick(kButton.dataset.kitchen);return}
   const q=k=>e.target.closest(`[data-${k}]`),hi=q('hire'),fx=q('fix'),br=q('buyrod'),bl=q('buyreel'),bb=q('buybox'),be=q('buybait'),er=q('eqrod'),el=q('eqreel'),eb=q('eqbait'),tb=q('tab'),sl=q('slot'),it=q('item'),ac=q('act'),se=q('sell'),pu=q('put'),ca=q('case');
   if(hi&&!hi.disabled){const x=STAFF[+hi.dataset.hire];save.m-=x.p;save.staff=x.id;STF.say='よろしく！';STF.sT=2;banner(`${x.n}が みせばんに きてくれた！`,2)}
   else if(fx&&!fx.disabled){const nx=HUTLV[hutLv()+1];if(!nx||save.m<nx.p)return;save.m-=nx.p;save.hut=hutLv()+1;bake();refreshHut();banner(`${nx.n}になった！`,2.2)}
@@ -1548,40 +1497,95 @@ $('mc').addEventListener('click',e=>{
 let ROOM=null;
 const RW=11,RH=13,RDX=[4.5*T,6.5*T];
 const ROOMS={home:{n:'川べり定食屋',obs:[[20,36,126,23],[17,103,121,16],[24,164,31,14]],zones:[]}};
-function paintRoom(id){
-  const cvs=document.createElement('canvas');cvs.width=RW*T;cvs.height=RH*T;const b=cvs.getContext('2d');
-  const R=(x,y,w,h,c)=>{b.fillStyle=c;b.fillRect(Math.round(x),Math.round(y),w,h)};
-  const lv=id==='home'?hutLv():0;
-  const W=RW*T,H=RH*T,fl={home:lv<2?['#8a7a62','#7a6a52','#6a5c46']:lv<3?['#a08460','#907450','#806644']:['#c8a878','#b89868','#a88858'],fish:['#9aa8ae','#8a989e','#7a888e'],tackle:['#a47c4a','#946e40','#845e34'],lure:['#c8b48c','#b8a47c','#a8946c'],esa:['#8a8478','#7a7468','#6a6458'],yoro:['#b48c58','#a47c4a','#946e40']}[id];
-  for(let y=2*T;y<H-T;y+=4)for(let x=T;x<W-T;x+=1){const n=ih(x>>4,y>>2,id.length),k=ih(x,y,3);R(x,y,1,4,fl[(n*3|0)%3]);if(((x+(y>>2)*7)%(id==='fish'?16:24))===0)R(x,y,1,4,'#00000040');if(k>0.995)R(x,y+1,1,1,'#00000050')}
-  for(let y=2*T;y<H-T;y+=4)R(T,y,W-2*T,1,'#00000030');
-  if(id==='fish')for(let y=2*T;y<H-T;y+=16)for(let x=T;x<W-T;x+=16){R(x,y,16,1,'#ffffff30');R(x,y,1,16,'#ffffff30')}
-  const wl={home:lv===0?['#7a6a52','#5e5040']:lv<3?['#8a7658','#6e5c44']:['#ece4d0','#ddd3bc'],fish:['#e8e4d8','#cfcabb'],tackle:['#6e5236','#5a4228'],lure:['#e8eef0','#cfd8dc'],esa:['#9a8a6a','#7e6e50'],yoro:['#e0cfa8','#c8b48c']}[id];
-  R(0,0,W,2*T,wl[0]);for(let x=0;x<W;x+=id==='home'?5:8)R(x,0,1,2*T,wl[1]);R(0,2*T-3,W,3,'#2a1d12');
-  R(0,0,T,H,'#3a2a1c');R(W-T,0,T,H,'#3a2a1c');R(T-2,2*T,2,H-3*T,'#2a1d12');R(W-T,2*T,2,H-3*T,'#2a1d12');
-  R(0,H-T,W,T,'#3a2a1c');R(RDX[0],H-T,RDX[1]-RDX[0],T,'#d9c08a');R(RDX[0]+3,H-T+3,RDX[1]-RDX[0]-6,10,'#a0503a');R(RDX[0]+5,H-T+5,RDX[1]-RDX[0]-10,6,'#c07050');
-  R(T,2*T,W-2*T,3,'#00000040');
 
-  R(20,36,126,23,'#3e3128');R(21,37,124,18,'#727d76');R(21,37,124,2,'#c3c8af');
-  // Cutting board, stove, rice / soup pots, and sink, left to right.
-  R(25,40,22,12,'#926338');R(26,40,20,10,'#d9af69');R(30,45,11,2,'#f3d592');R(35,44,9,2,'#dce7dc');R(43,45,4,3,'#433025');
-  R(56,40,24,13,'#393b36');R(58,41,9,9,'#78634b');R(60,43,5,5,'#be5135');R(69,42,9,7,'#4e4c45');R(73,43,3,4,'#f39148');
-  R(87,42,11,11,'#5a4936');R(86,42,13,3,'#dcc88f');R(89,44,7,3,'#fff0d2');R(102,42,12,11,'#6d3e31');R(101,42,14,3,'#be7858');R(104,44,8,3,'#efb277');
-  R(121,41,20,12,'#485c60');R(123,42,16,9,'#7bb1b9');R(127,39,2,5,'#eeebdb');R(128,38,5,2,'#eeebdb');R(138,47,4,4,'#fbecd0');
-  R(17,103,121,16,'#492d1d');R(18,104,119,11,'#b57847');R(18,104,119,2,'#e5b980');R(22,111,111,1,'#905832');
-  for(const x of[31,54,77,100,123]){
-    R(x-7,127,14,11,'#43261c');R(x-6,126,12,8,'#ad5542');R(x-5,125,10,3,'#d68b67');R(x-3,108,6,4,'#e7cca0');R(x-2,108,4,2,'#fff2cc');
+function paintRoom(){
+  const cv2=document.createElement('canvas'), W=RW*T, H=RH*T, scale=2;
+  cv2.width=W*scale;cv2.height=H*scale;
+  const b=cv2.getContext('2d');
+  b.scale(scale,scale);
+  const R=(x,y,w,h,c)=>{b.fillStyle=c;b.fillRect(x,y,w,h)};
+  const block=(x,y,w,h,face,edge='#3c3027',light='#c2a384')=>{
+    R(x+1,y+2,w,h,'#231c1660');R(x,y,w,h,edge);R(x+1,y+1,w-2,h-2,face);R(x+1,y+1,w-2,1,light)
+  };
+  const O=(x,y,rx,ry,c)=>{b.fillStyle=c;b.beginPath();b.ellipse(x,y,rx,ry,0,0,Math.PI*2);b.fill()};
+  const sign=(x,y,label,w=27,color='#eee0bc')=>{
+    block(x-w/2,y-7,w,9,color,'#594739','#fbedd4');
+    b.font='6.7px sans-serif';b.textAlign='center';b.fillStyle='#403328';b.fillText(label,x,y);
+  };
+  const lv=hutLv();
+  R(0,0,W,H,'#3b2d23');
+  // Customer aisle: horizontal cedar boards, staggered joins and grain.
+  for(let y=96;y<192;y+=6)for(let x=14+(y%12?8:0)-20;x<164;x+=21){
+    const shade=['#ad8059','#bb8d63','#c19367','#b38961','#a97a53'][Math.floor(ih(x,y,6)*5)];
+    const l=Math.max(x,14), r=Math.min(x+21,162);
+    if(r<=l)continue;
+    R(l,y,r-l,6,shade);R(l,y+5.5,r-l,.5,'#694b366e');
+    for(let z=0;z<3;z++){const p=l+ih(x+z,y,10)*(r-l-3);if(p>=l&&p+2<=r)R(p,y+z*1.5+1,2,.5,z%2?'#e7bb8c66':'#6f4c345b')}
+    if(x>=14)R(x,y,.5,6,'#5f44306b');
   }
-  R(24,162,32,17,'#283637');R(25,163,30,14,'#9bc3c4');R(27,165,26,9,'#39808b');R(28,165,6,1,'#d2f5ef');R(25,176,30,2,'#586e72');
-  b.font='8px monospace';b.textAlign='center';b.fillStyle='#2c2219';
-  [['まな板',36,33],['焼き場',68,33],['ご飯・汁',100,33],['洗い場',132,33],['いけす',40,187]].forEach(([t,x,y])=>{R(x-13,y-7,26,9,'#eadab0');b.fillStyle='#322519';b.fillText(t,x,y)});
-  return cvs;
+  // A washable tile floor and backsplash behind the counter.
+  for(let y=26;y<101;y+=7)for(let x=14;x<163;x+=7){
+    const c=['#858e83','#919a8e','#879287','#98a093'][Math.floor(ih(x,y,4)*4)];
+    R(x,y,7,7,'#5b6a64');R(x+.5,y+.5,6.5,6.5,c);R(x+.5,y+.5,6.5,.5,'#b8bdb457');
+  }
+  R(12,0,152,27,lv>1?'#ece0ba':'#daca9e');R(12,25,152,3,'#645343');
+  for(let x=15;x<160;x+=5)R(x,15,.5,10,'#82745c75');
+  R(15,17,144,1,'#927f5f');
+  // Window, shelving, extractor hood.
+  block(21,4,31,17,'#659c97','#574a35','#d9b987');R(23,6,27,3,'#9cc9ba');R(23,16,27,3,'#3a7975');R(35,5,2,15,'#604d37');R(22,12,28,1,'#6b5840');
+  for(let k=0;k<6;k++)R(24+k*4,15-ih(k,5,3)*4,3,2,k%2?'#83ad84':'#6ea490');
+  block(55,5,26,17,'#818e8b','#515b53','#c8d0c3');R(57,10,22,8,'#9ca8a2');
+  for(let x=59;x<78;x+=3)R(x,15,2,3,'#495951');
+  R(56,20,24,1,'#d9e1cd');
+  block(89,7,51,13,'#746049','#4e3f31','#a28b62');
+  for(let x=92;x<134;x+=7){O(x+2,14,3,2,'#cbd8cc');O(x+2,13,2.4,1,'#f4ead3');R(x,14,.5,2,'#778d85')}
+  R(90,18,49,2,'#554030');
+  // Equipment line.
+  block(20,35,126,24,'#818d82','#414d45','#cccec0');
+  for(const x of[51,83,115])R(x,37,1,21,'#566659');R(21,53,124,1,'#b9c1b2');R(22,55,122,2,'#47594c');
+  block(25,39,24,13,'#c18e55','#694b33','#e5b779');R(28,43,14,5,'#d6a168');
+  R(37,42,10,1.5,'#e0e5d6');R(44,43,4,2,'#382921');R(29,40,3,1,'#6d5938');
+  block(55,39,25,13,'#4b5551','#303632','#9ca49b');
+  for(const x of[61,73]){O(x,45,4.2,3.2,'#2a332c');O(x,45,3.4,2.6,'#867b62');R(x-4,44,8,1,'#363a32');R(x-1,42,1,6,'#363a32');R(x+1,50,2,1.2,'#d2c6aa')}
+  for(const [x,c,d] of[[91,'#d6d1b5','#a18d66'],[105,'#9b5843','#624232']]){
+    O(x,48,6,4,d);R(x-6,44,12,4,c);O(x,44,6,3,c);O(x,43,5,1.9,'#ebe7cb');R(x-1,41,2,1,d);R(x+5,45,2,1,'#4c4638');
+  }
+  block(119,39,23,13,'#829f9f','#4b6465','#c4d2cb');R(120,42,10,6,'#4e8088');R(131,42,9,6,'#426d72');R(122,43,7,1,'#87b0b0');R(131,43,7,1,'#7aa7a7');
+  R(128,39,1.5,7,'#ededda');R(128,39,4,1,'#eeeece');R(137,49,4,2,'#e4c478');
+  sign(36,33,'下処理',26);sign(68,33,'焼き場',25);sign(100,33,'ご飯・汁',31);sign(132,33,'洗い場',27);
+  // Pass and counter: planked front, five place settings, dark foot rail.
+  R(17,102,122,20,'#513a2b45');
+  block(17,102,121,16,'#a66b3e','#593e2d','#ecc18a');
+  R(18,105,119,2,'#d09a61');R(18,113,119,4,'#835337');R(18,111,119,1,'#edb97d');R(18,117,120,1.5,'#593a2b');
+  for(let x=22;x<136;x+=6)R(x,114,.5,3,'#69442d');
+  for(const [i,x] of [31,54,77,100,123].entries()){
+    R(x-7,129,14,9,'#56382a');O(x,130,6,4,'#a15945');O(x,129,5.1,2.4,'#ce8762');R(x-5,135,1.5,4,'#664332');R(x+3.5,135,1.5,4,'#664332');
+    R(x-5,105,10,5,'#654c39');R(x-4,105.5,8,4,'#e9dabc');
+    R(x-4,110,8,.5,'#663c2c');O(x+6.1,108,1.6,1.4,'#4c6152');O(x+6.1,107.5,1.4,.7,'#d4d7ae');
+    b.font='5px monospace';b.textAlign='center';b.fillStyle='#6c4b33';b.fillText(String(i+1),x,109.5);
+  }
+  // Side passage separates kitchen traffic from the five seats.
+  R(145,91,10,32,'#d9c18e65');for(let j=0;j<4;j++)R(148,95+j*7,3,1,'#836a4b');
+  sign(116,94,'配膳口',23);
+  block(23,161,33,18,'#607a72','#34443d','#b6c4aa');
+  R(25,163,29,12,'#6f9f9b');R(27,164,25,10,'#367c82');R(28,165,7,.7,'#cbecdf');R(41,167,7,.7,'#9bd1cc');R(26,175,28,2,'#a0b6a1');
+  sign(40,187,'いけす',27);
+  block(108,156,23,13,'#69483a','#4a362a','#9f7454');R(111,158,8,4,'#688074');R(112,158,5,1,'#a3bb9e');R(122,160,6,5,'#e2c797');
+  sign(120,179,'お会計',23);
+  // Timber trim, tiled entrance, noren and warm accents.
+  R(0,0,13,H,'#4a3a2f');R(163,0,13,H,'#4a3a2f');R(11,0,2,H,'#9a7b59');R(163,0,2,H,'#241d17');
+  R(0,192,W,16,'#473a30');R(71,192,34,16,'#a49372');
+  for(let x=73;x<104;x+=6){R(x,193,.5,15,'#6d6253');R(x,191,5,4,'#334e4e');R(x+1,191,3,1,'#75948d')}
+  R(72,198,32,2,'#51443a');R(73,200,30,2,'#d0b68a');
+  for(const x of[20,155]){O(x,146,3,5,'#714a31');O(x,144,2.5,4,'#b5a264');R(x-1,139,2,3,'#5a713e')}
+  return cv2;
 }
+
 const RBAKE={};for(const id in ROOMS)RBAKE[id]=paintRoom(id);
 function refreshHut(){const lv=hutLv();DOORS[0].n=HUTLV[lv].n;ROOMS.home.n=HUTLV[lv].n;RBAKE.home=paintRoom('home')}
 refreshHut();
 function enterRoom(id){ROOM=id;ui();updatePad();S.ox=S.x;S.oy=S.y;S.x=(RDX[0]+RDX[1])/2;S.y=(RH-1)*T-4;S.fx=0;S.fy=-1;S.cx=null;S.atZone=null;S.keys={};banner(ROOMS[id].n,1.2)}
-function exitRoom(){const d=DOORS.find(d=>d.id===ROOM);ROOM=null;ui();updatePad();S.x=d.x;S.y=d.y+10;S.fx=0;S.fy=1;S.cx=null;S.atDoor=d.id}
+function exitRoom(){const d=DOORS.find(d=>d.id===ROOM);ROOM=null;$('shopStatus').hidden=true;ui();updatePad();S.x=d.x;S.y=d.y+10;S.fx=0;S.fy=1;S.cx=null;S.atDoor=d.id}
 $('homeBtn').addEventListener('click',()=>{if(S.started&&!ROOM&&S.mode==='idle'&&!$('modal').classList.contains('show')){wakeForPad();enterRoom('home')}});
 function roomBlocked(x,y){
   if(ROOM==='home'&&tables.slice(0,tableCount()).some(t=>Math.abs(t.x-x)<14&&y>t.y-4&&y<t.y+10))return true;
@@ -1594,30 +1598,51 @@ function roomBlocked(x,y){
 function roomZones(){
   if(S.y>(RH-1)*T+6){exitRoom();return}
   const id=nearStation(), b=$('fishAction');
-  b.textContent=id?stations[id].label:'しらべる';
+  b.textContent=id?stations[id].label:'お店の様子';
+  const info=$('shopStatus'), status=shopStatusText();info.hidden=false;if(info.textContent!==status)info.textContent=status;
 }
+
 function drawShopRoom(camX,camY){
-  const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x-camX),Math.round(y-camY),w,h)};
-  save.shelf.forEach((f,i)=>{if(!f||i===kitchen().slot)return;
-    const x=31+(i%4)*6+Math.sin(S.t+i), y=168+Math.floor(i/4)*2;
-    g.save();g.translate(Math.round(x-camX),Math.round(y-camY));drawFish(g,0,0,6,looksF(f.f,f.g,f.u),1,false);g.restore();
-  });
-  const here=nearStation(), goal=kitchen().step==='idle'&&!save.shelf.some(Boolean)?'tank':tasks[kitchen().step];
-  if(goal){const p=stations[goal],dy=Math.round(Math.sin(S.t*4)*2);R(p.x-2,p.y-19+dy,5,3,'#fce091');R(p.x-1,p.y-16+dy,3,2,'#fce091')}
-  if(here){const p=stations[here];R(p.x-6,p.y+8,12,1,'#fff0be')}
-  const row=[{x:85,y:95,render:()=>drawHero(g,mother.look,'d',0,85-camX,95-camY)},
-    {x:S.x,y:S.y,render:()=>drawPlayer(S.x-camX,S.y-camY,camX,camY)},
-    ...SHOP.map(c=>({x:c.x,y:c.y,render:()=>drawHero(g,c.look,c.y<=133?'u':'d',c.y<=133?0:Math.floor(c.step)%4,Math.round(c.x-camX),Math.round(c.y-camY))}))];
-  row.sort((a,b)=>a.y-b.y).forEach(o=>o.render());
-  const step=kitchen().step, f=kFish();
-  if(f&&['cut','season','grill'].includes(step)){g.save();g.translate(Math.round(S.x+6-camX),Math.round(S.y-2-camY));drawFish(g,0,0,7,looksF(f.f,f.g,f.u),1,false);g.restore()}
-  if(f&&['plate','serve'].includes(step)){R(S.x+3,S.y-5,8,5,'#563824');R(S.x+4,S.y-5,6,3,'#fcdeb0')}
-  if(step==='done') {R(27,108,9,5,'#fff3d5');R(29,109,5,2,'#8b5332')}
+ const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x-camX),Math.round(y-camY),w,h)};
+ const k=kitchen(), f=kFish(), m=motherWalk, working=!m.walking;
+ const fish=(item,x,y,len)=>{if(!item)return;g.save();g.translate(Math.round(x-camX),Math.round(y-camY));drawFish(g,0,0,len,looksF(item.f,item.g,item.u),1,false);g.restore()};
+ const steam=(x,y,c)=>{for(let i=0;i<4;i++){const a=(S.t*.85+i*.24)%1;g.globalAlpha=(1-a)*.58;R(x+i*3+Math.round(Math.sin(a*5+i)*2),y-a*10,1.5,2.5,c)}g.globalAlpha=1};
+ const tray=(x,y,dirty=false)=>{R(x-6,y-3,13,6,'#3a2a25');R(x-5,y-2,11,4,'#8a4f38');R(x-4,y-2,5,3,dirty?'#b69570':'#f4e7c5');R(x+2,y-2,3,3,dirty?'#986044':'#e2c69a');if(!dirty)R(x-3,y-1,3,1,'#965b43')};
+ save.shelf.forEach((item,i)=>{if(item)fish(item,31+(i%4)*6+Math.sin(S.t+i)*1.2,167+Math.floor(i/4)*2,6)});
+ if(save.shelf.some(Boolean)&&Math.sin(S.t*4)>0){R(34,165,1,1,'#ddf1dc');R(47,171,1,1,'#d7ece1')}
+ const here=nearStation();
+ if(here){const p=stations[here];R(p.x-6,p.y+7,12,1,'#fff0ae')}
+ const moveDir=(w,st)=>w.walking?(Math.abs(w.fx)>Math.abs(w.fy)?(w.fx>0?'r':'l'):(w.fy>0?'d':'u')):st;
+ const people=[{y:S.y,draw:()=>drawPlayer(S.x-camX,S.y-camY,camX,camY)},
+  {y:m.y,draw:()=>{
+   const face=moveDir(m,['serve','collect'].includes(k.step)?'d':k.step==='take'?'d':'u');
+   R(m.x-5,m.y+7,10,2,'#2d221e60');
+   drawHero(g,mother.look,face,m.walking?Math.floor(m.step)%4:0,Math.round(m.x-camX),Math.round(m.y-camY));
+   if(!m.walking&&['prep','grill','plate','wash'].includes(k.step))R(m.x+4+(Math.floor(S.t*8)%2),m.y-4,2,2,'#f2c79a');
+   if(f&&k.step==='prep'&&m.walking)fish(f,m.x+5,m.y-3,8);
+   if(['serve','wash'].includes(k.step)&&m.walking)tray(m.x+6,m.y-4,k.step==='wash');
+  }},
+  ...SHOP.map(c=>({y:c.y,draw:()=>{
+   R(c.x-4,c.y+6,8,2,'#33261e45');
+   drawHero(g,c.look,moveDir(c,'u'),c.walking?Math.floor(c.step)%4:0,Math.round(c.x-camX),Math.round(c.y-camY));
+   if(k.step==='eat'&&Math.floor(S.t*2)%2)R(c.x+4,c.y-7,2,2,'#ead5ad');
+  }}))];
+ people.sort((a,b)=>a.y-b.y).forEach(p=>p.draw());
+ if(k.step==='take'&&working&&Math.sin(S.t*10)>0){R(35,164,2,1,'#defff4');R(41,161,1,2,'#a0dad5');R(45,166,2,1,'#defff4')}
+ if(k.step==='prep'&&working&&f){
+   fish(f,32,45,11);
+   const y=43+Math.floor(S.t*7)%5;R(36,y,8,1,'#f2f0d7');R(43,y+1,2,2,'#5a372a');
+ }
+ if(k.step==='grill'&&working){R(59,45,10,3,'#aa673e');R(60,45,7,1,'#dfb680');R(63,49,3,1,Math.sin(S.t*8)>0?'#ffc473':'#a75431');steam(58,44,'#ded6bf')}
+ if(k.step==='plate'&&working){tray(101,53);steam(91,43,'#fff4db');steam(103,44,'#f5c8a2')}
+ if(k.step==='eat'){const t=tables[k.seat];if(t){tray(t.x,112);steam(t.x-4,109,'#fff4dc')}}
+ if(k.step==='wash'&&working){tray(139,46,true);for(let i=0;i<5;i++)R(126+i*2,42+(Math.floor(S.t*12)+i*2)%7,1,1,i%2?'#dcf8e4':'#8cc6cb')}
 }
+
 function drawRoom(){
   const W2=RW*T,H2=RH*T,camX=Math.round((W>=W2?(W2-W)/2:Math.max(0,Math.min(W2-W,S.x-W/2)))*P)/P,camY=Math.round((H>=H2?(H2-H)/2:Math.max(0,Math.min(H2-H,S.y-H/2)))*P)/P;
   S.camX=camX;S.camY=camY;
-  g.fillStyle='#0d0906';g.fillRect(0,0,W,H);g.drawImage(RBAKE[ROOM],-camX,-camY);
+  g.fillStyle='#0d0906';g.fillRect(0,0,W,H);g.drawImage(RBAKE[ROOM],-camX,-camY,RW*T,RH*T);
   const rm=ROOMS[ROOM];
   if(ROOM==='home'){drawShopRoom(camX,camY);return}
   if(rm.keeper){const k=rm.keeper;drawHero(g,k.look,'d',0,Math.round(k.x-camX),Math.round(k.y-camY))}
@@ -1649,19 +1674,121 @@ function stepToward(person,x,y,dt,speed){
 }
 function slotPos(i){const n=save.caseN||1,cols=Math.min(6,n),row=Math.floor(i/6),c=i%6;return[24+(c+0.5)*(100/cols),94+(n>6?row*9:5)]}
 
-function npcUpdate(dt){
-  kitchenTick(dt);
-  const k=kitchen();
-  if(k.step==='idle'){SHOP.length=0;return}
-  if(!SHOP.length)SHOP.push({x:88,y:188,look:LOOKS[save.servings%LOOKS.length],step:0,fx:0,fy:-1,sT:0,seat:0,st:'waiting',walk:0});
-  const c=SHOP[0],table=tables[0];
-  if(c.phase!==k.step){c.phase=k.step;if(k.step==='greet'){c.say='こんにちは！';c.sT=2.5}if(k.step==='seat'){c.say='定食ひとつ！';c.sT=2.5}if(k.step==='done'){c.say='ごちそうさま！';c.sT=3}}
-  c.sT-=dt;
-  if(k.step==='greet')stepToward(c,88,161,dt,43);
-  else if(c.walk===0){if(stepToward(c,88,144,dt,44))c.walk=1}
-  else if(c.walk===1){if(stepToward(c,table.x,144,dt,44))c.walk=2}
-  else stepToward(c,table.x,table.y,dt,44);
+
+const kitchenJobs={
+ approach:{role:'ホール',label:'お店へ',seconds:0.25,next:'arrive'},
+ arrive:{role:'ホール',label:'ご来店',seconds:0.7,next:'seat'},
+ seat:{role:'ホール',label:'席のご案内・注文',seconds:0.7,next:'take'},
+ take:{role:'仕込み',label:'いけすから魚を取る',seconds:0.8,next:'prep'},
+ prep:{role:'仕込み',label:'魚をさばく',seconds:3.0,next:'grill'},
+ grill:{role:'焼き場',label:'魚を焼く',seconds:3.0,next:'plate'},
+ plate:{role:'盛り付け',label:'ご飯と味噌汁をよそう',seconds:1.8,next:'serve'},
+ serve:{role:'ホール',label:'定食を出す',seconds:0.7,next:'eat'},
+ eat:{role:null,label:'お食事',seconds:4,next:'collect'},
+ collect:{role:'洗い場',label:'器を下げる',seconds:0.9,next:'wash'},
+ wash:{role:'洗い場',label:'皿を洗う',seconds:2.6,next:'idle'}
+};
+let autoDelay=1.6, workerRoute=[], guestRoute=[], streetRoute=[];
+const motherWalk={x:88,y:151,fx:0,fy:-1,step:0,walking:false};
+const go=(x,y)=>({x,y});
+const desk=(id)=>stations[id];
+const front=(y)=>go(149,y);
+function routeMother(end){
+ const a=motherWalk, fromKitchen=a.y<100, toKitchen=end.y<100;
+ if(fromKitchen===toKitchen)return toKitchen?[go(a.x,81),go(end.x,81),end]:[go(a.x,151),go(end.x,151),end];
+ return fromKitchen?[go(a.x,81),front(81),front(151),go(end.x,151),end]
+ :[go(a.x,151),front(151),front(81),go(end.x,81),end];
 }
+function routeTick(w,rt,dt,speed){
+  w.walking=!!rt.length;
+  if(rt.length&&stepToward(w,rt[0].x,rt[0].y,dt,speed))rt.shift();
+  return rt.length===0;
+}
+function guestFor(k,existing=false){
+  const t=tables[k.seat];
+  return {x:existing?t.x:88,y:existing?t.y:190,look:LOOKS[k.seat%LOOKS.length],step:0,fx:0,fy:-1,sT:0,say:'',seat:k.seat,walking:false};
+}
+function beginJob(id){
+ const k=kitchen();
+ k.step=id;k.left=kitchenJobs[id]?.seconds||0;
+ if(id==='idle'){save.autoKitchen={step:'idle',left:0};autoDelay=1.8}
+ persist();kitchenRefresh();
+}
+function drawStageSetup(k){
+ const t=tables[k.seat];
+ if(k.step==='idle'||!t)return;
+ NPC.length=0;streetRoute=[];
+ if(k.step==='approach'){
+   const path=ROUTE.slice(-6), start=path.shift();
+   if(start){const guest=guestFor(k);guest.x=start.x;guest.y=start.y;NPC.push(guest);streetRoute=path}
+   return;
+ }
+ if(!SHOP.length&& !['collect','wash'].includes(k.step))SHOP.push(guestFor(k,k.step!=='arrive'));
+ const c=SHOP[0];
+ guestRoute=[];
+ workerRoute=[];
+ switch(k.step){
+  case'arrive':if(c){c.say='こんにちは';c.sT=2.3;guestRoute=[go(88,166)]}workerRoute=routeMother(desk('hall'));break;
+  case'seat':if(c){guestRoute=[go(88,145),go(t.x,145),go(t.x,t.y)];c.say='川魚定食をひとつ';c.sT=4}break;
+  case'take':workerRoute=routeMother(desk('tank'));break;
+  case'prep':workerRoute=routeMother(desk('board'));break;
+  case'grill':workerRoute=routeMother(desk('fire'));break;
+  case'plate':workerRoute=routeMother(desk('bowl'));break;
+  case'serve':workerRoute=routeMother(go(t.x,88));break;
+  case'eat':if(c){c.say='いただきます！';c.sT=2.5}break;
+  case'collect':if(c){c.say='ごちそうさま！';c.sT=3;guestRoute=[go(t.x,145),go(88,145),go(88,192)]}break;
+  case'wash':workerRoute=routeMother(desk('sink'));if(c)guestRoute=[go(88,c.y),go(88,192)];break;
+ }
+}
+let lastPhase=null;
+function npcUpdate(dt){
+ if(!S.started||document.hidden)return;
+ if(!save.autoKitchen&&save.kitchen){
+   if(save.kitchen.step==='done')save.lastMeal={meal:save.kitchen.meal,sale:save.kitchen.sale};
+   delete save.kitchen;persist();
+ }
+ const k=kitchen(),id=k.step;
+ if(id==='idle'){
+   SHOP.length=0;lastPhase=null;motherWalk.walking=false;
+   if(save.shelf.some(Boolean)){
+     autoDelay-=dt;
+     if(autoDelay<=0){k.seat=save.servings%tables.length;beginJob('approach')}
+   }else autoDelay=1.6;
+   return;
+ }
+ const job=kitchenJobs[id];
+ if(!job||!tables[k.seat]){
+   if(k.fish&&id!=='eat'&&id!=='collect'&&id!=='wash'){
+     const i=save.shelf.findIndex(f=>!f);
+     if(i>=0)save.shelf[i]=k.fish;else save.bag.push(k.fish);
+   }
+   beginJob('idle');return;
+ }
+ if(k!==lastPhase?.k||id!==lastPhase.id){lastPhase={k,id};drawStageSetup(k)}
+ const c=SHOP[0];
+ if(c)c.sT=Math.max(0,c.sT-dt);
+ const seated=!c||routeTick(c,guestRoute,dt,54);
+ const atJob=routeTick(motherWalk,workerRoute,dt,66);
+ const street=!NPC.length||routeTick(NPC[0],streetRoute,dt,59);
+ if(c&&seated&&['collect','wash'].includes(id))SHOP.shift();
+ if(!atJob||!street||(!seated&&id!=='wash'))return;
+ k.left-=dt;
+ if(k.left>0)return;
+ if(id==='take'){
+   const i=save.shelf.findIndex(Boolean);
+   if(i<0){beginJob('idle');return}
+   k.fish=save.shelf[i];save.shelf[i]=null;
+ }
+ if(id==='serve'&&k.fish){
+   const sale=mealPrice(k.fish), meal=mealName(k.fish);
+   save.m+=sale;save.servings++;save.rep=Math.min(100,(save.rep||30)+2);
+   save.lastMeal={sale,meal};
+   k.paid=sale;k.meal=meal;k.fish=null;
+   ui();if(ROOM==='home')SFX.register(1);else toast('母さんが'+meal+'を出した ＋'+sale+'円');
+ }
+ beginJob(job.next);
+}
+
 function drawNPC(camX,camY){
   NPC.forEach(n=>{const dir=Math.abs(n.fx)>Math.abs(n.fy)?(n.fx>0?'r':'l'):(n.fy>0?'d':'u'),fr=n.st==='buy'?0:Math.floor(n.step)%4,x=Math.round(n.x-camX),y=Math.round(n.y-camY);
     g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x-5,y+6,11,2);drawHero(g,n.look,dir,fr,x,y)});
