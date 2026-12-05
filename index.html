@@ -189,6 +189,33 @@ button{font:inherit;color:inherit}
 .pc.t7 .art::before,.pc.t8 .art::before{content:'';position:absolute;inset:0;z-index:3;background:linear-gradient(125deg,rgba(255,60,160,.18),rgba(255,210,60,.18),rgba(60,255,170,.18),rgba(60,150,255,.18));mix-blend-mode:multiply;pointer-events:none}
 .pc.back{padding:0;background:none;border:2px solid #2a1d12;overflow:hidden;aspect-ratio:63/88}.pc.back img{width:100%;height:100%;display:block;object-fit:fill}
 .pc.back .bn{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:9px;color:#ffe9a8;font-weight:800;text-shadow:0 1px 0 #000}
+.fc2 .art .fs{will-change:transform}
+.fs.a1{animation:swimIn 1.2s var(--d,0s) cubic-bezier(.2,.8,.3,1) both,idle1 3.4s calc(var(--d,0s) + 1.2s) ease-in-out infinite}
+.fs.a2{animation:wiggleIn 1.4s var(--d,0s) ease-out both,idle2 3s calc(var(--d,0s) + 1.4s) ease-in-out infinite}
+.fs.a3{animation:jumpPose 1.6s var(--d,0s) cubic-bezier(.25,.8,.3,1) both,idle3 3s calc(var(--d,0s) + 1.6s) ease-in-out infinite}
+.fs.a4{animation:spinPose 1.9s var(--d,0s) cubic-bezier(.25,.8,.3,1) both,idle3 2.8s calc(var(--d,0s) + 1.9s) ease-in-out infinite}
+.fs.a5{animation:risePose 2.4s var(--d,0s) ease-out both,idle3 3.2s calc(var(--d,0s) + 2.4s) ease-in-out infinite}
+@keyframes swimIn{0%{transform:translate(125%,-50%)}100%{transform:translate(0,-50%)}}
+@keyframes idle1{0%,100%{transform:translate(0,-50%)}50%{transform:translate(-1.5%,-54%)}}
+@keyframes wiggleIn{0%{transform:translate(130%,-50%) skewY(0)}20%{transform:translate(90%,-52%) skewY(-4deg)}40%{transform:translate(50%,-48%) skewY(4deg)}60%{transform:translate(15%,-52%) skewY(-3deg)}80%{transform:translate(-2%,-49%) skewY(2deg)}100%{transform:translate(0,-50%) skewY(0)}}
+@keyframes idle2{0%,100%{transform:translate(0,-50%) skewY(0)}25%{transform:translate(-1%,-53%) skewY(-2deg)}75%{transform:translate(1%,-47%) skewY(2deg)}}
+@keyframes jumpPose{0%{transform:translate(140%,-20%) rotate(-12deg)}35%{transform:translate(25%,-45%) rotate(2deg)}58%{transform:translate(0,-108%) rotate(30deg) scale(1.1)}78%{transform:translate(-2%,-58%) rotate(12deg) scale(1.05)}100%{transform:translate(0,-55%) rotate(10deg) scale(1.06)}}
+@keyframes idle3{0%,100%{transform:translate(0,-55%) rotate(10deg) scale(1.06)}50%{transform:translate(-1%,-61%) rotate(7deg) scale(1.06)}}
+@keyframes spinPose{0%{transform:translate(150%,-10%) rotate(-20deg)}30%{transform:translate(30%,-40%) rotate(0)}55%{transform:translate(5%,-120%) rotate(200deg) scale(1.15)}75%{transform:translate(-2%,-62%) rotate(370deg) scale(1.08)}100%{transform:translate(0,-55%) rotate(370deg) scale(1.06)}}
+@keyframes risePose{0%{transform:translate(0,30%) scale(.25);filter:brightness(0) blur(1px);opacity:0}35%{opacity:1}60%{transform:translate(0,-40%) scale(.9);filter:brightness(.5)}80%{transform:translate(0,-75%) rotate(16deg) scale(1.12);filter:brightness(1.6)}100%{transform:translate(0,-55%) rotate(10deg) scale(1.06);filter:none}}
+.fc2 .art .fx{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0}
+.fc2 .art .fx.flash{background:radial-gradient(circle at 50% 45%,#fff 0,rgba(255,255,255,.6) 25%,transparent 60%);animation:flashA .9s var(--fd,1s) ease-out both}
+@keyframes flashA{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+.fc2 .art .fx.ring{left:50%;top:55%;width:20px;height:8px;margin:-4px 0 0 -10px;inset:auto;border:2px solid #fff;border-radius:50%;animation:ringA 1s var(--fd,1s) ease-out both}
+@keyframes ringA{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(9)}}
+.fc2 .art .fx.shine{background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.7) 48%,rgba(255,240,180,.5) 52%,transparent 65%);background-size:300% 100%;animation:shineA 1.2s var(--fd,1s) ease-in-out both,shineA 1.2s calc(var(--fd,1s) + 4s) ease-in-out infinite}
+@keyframes shineA{0%{opacity:1;background-position:150% 0}100%{opacity:1;background-position:-50% 0}}
+.fc2 .art .fx.aura{left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;inset:auto;border-radius:50%;border:3px solid rgba(150,255,220,.8);box-shadow:0 0 18px rgba(150,255,220,.8);animation:auraA 2s var(--fd,1s) ease-out infinite}
+@keyframes auraA{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(3.2)}}
+.cprog{margin:4px 0 2px;height:12px;border-radius:6px;background:#e4d8b8;border:2px solid #2a1d12;overflow:hidden}.cprog i{display:block;height:100%;background:linear-gradient(90deg,#6ae07a,#4ab8ff,#d080ff,#ffc830);background-size:200% 100%;animation:goldsh 4s linear infinite}
+.pgdone{position:absolute;z-index:6;left:50%;top:-12px;transform:translateX(-50%) rotate(-4deg);white-space:nowrap;padding:3px 14px;font-size:16px;border:3px solid #fff;border-radius:10px;background:linear-gradient(90deg,#ff9a3a,#ffd040,#ff9a3a);color:#5a2a00;font-size:20px;box-shadow:0 4px 0 #0006;pointer-events:none;animation:pcglow 1.4s ease-in-out infinite alternate}
+.medal{display:inline-block;margin-left:4px;padding:0 6px;border-radius:10px;background:linear-gradient(90deg,#ffe080,#fff4c0,#e0a020);border:1px solid #8a5a10;color:#6a3a00;font-size:11px;font-weight:800;vertical-align:2px}
+.fc2 .date{font-size:11px;opacity:.75}
 .pc.big{cursor:default;margin-top:6px}.pc.big .art{height:150px}.pc.big .nm{font-size:22px}.pc.big .st{font-size:13px}.pc.big .dots i{width:14px;height:14px}
 .pc.big .ds{font-size:13px;margin:6px 0 2px;padding:6px;background:#fff8;border-radius:5px}
 .tag{font-size:14px;color:#b3341c}
@@ -748,7 +775,7 @@ function caught(){
   const f=FISH[S.fish],rec=save.c[f.n],isNew=!rec,best=!rec||S.size>rec.max,before=known();
   const RR=S.rar||rarOf(S.fish,S.size,false,false),rr=RR.r,tt=RR.t;S.rar=null;
   const inBag=save.bag.length<save.cap;if(inBag)save.bag.push({f:S.fish,s:S.size,t:tt,g:RR.gold?1:0,u:RR.uq?1:0});
-  save.c[f.n]={max:best?S.size:rec.max,n:(rec?rec.n:0)+1,bt:rec?rec.bt:0,rk:rec&&rec.rk||[],uq:(rec&&rec.uq)||RR.uq};persist();
+  const td=new Date();save.c[f.n]={d:rec&&rec.d||`${td.getFullYear()}/${td.getMonth()+1}/${td.getDate()}`,max:best?S.size:rec.max,n:(rec?rec.n:0)+1,bt:rec?rec.bt:0,rk:rec&&rec.rk||[],uq:(rec&&rec.uq)||RR.uq};persist();
   setMode('idle');
   const unl=before<UNLOCK&&known()>=UNLOCK;if(unl)bake();
   const rec2=save.c[f.n];rec2.bt=Math.max(rec2.bt||0,tt);const newRk=!rec2.rk.includes(tt);if(newRk)rec2.rk.push(tt);persist();
@@ -881,13 +908,14 @@ function bigCard(fi,uqv,CT){const f=FISH[fi],r=save.c[f.n],no=String(fi+1).padSt
   const tm=NOC.has(f.n)?'よる':TRT.has(f.n)?'あさ・ゆうがた':'いつでも',best=CT?ival({f:fi,s:CT.s,g:CT.gold,u:CT.uq}):Math.round(price(fi,r.max)*(show?10:1)/10)*10;
   return`<div class="fc2 t${bt}${bt>=5?' holo':''}" style="--rc:${rcss(bt)}">${CT?(CT.tags?`<span class="rib">${CT.tags}</span>`:''):r.uq&&!show?'<span class="rib">ユニークも もってる</span>':''}<div class="in">
    <div class="ttl">${rkBadge(bt)}${(nm=>`<b style="font-size:${Math.min(26,Math.floor(128/[...nm].length))}px">${nm}</b>`)(show?uqName(fi):(CT&&CT.gold?'きんいろ ':'')+f.n)}<em>${CT?'':'<small>さいだい</small>'}${CT?CT.s:r.max}<small>cm</small></em></div>
-   <div class="art"><img class="bg" src="${scene2(fi,bt,show?uqOf(fi).k:'')}" alt=""><img class="fs" src="${artURL(fi,show,CT&&CT.gold)}" alt="">${sparks(bt)}${bt>=7?`<span class="crest"><span>${bt>=11?'☀':bt>=10?'✪':bt>=9?'◆':'★'}</span></span>`:''}</div>
+   <div class="art"><img class="bg" src="${scene2(fi,bt,show?uqOf(fi).k:'')}" alt=""><img class="fs a${bt>=11?5:bt>=9?4:bt>=7?3:bt>=5?2:1}" style="--d:${CT?0.8:0.1}s" src="${artURL(fi,show,CT&&CT.gold)}" alt="">${bt>=7?`<i class="fx flash" style="--fd:${(CT?0.8:0.1)+(bt>=11?1.8:bt>=9?1.1:0.95)}s"></i><i class="fx ring" style="--fd:${(CT?0.8:0.1)+(bt>=11?1.8:bt>=9?1.3:1.1)}s"></i>`:''}${bt>=9?`<i class="fx shine" style="--fd:${(CT?0.8:0.1)+(bt>=11?2.4:1.9)}s"></i>`:''}${bt>=11?`<i class="fx aura" style="--fd:${CT?0.8:0.1}s"></i>`:''}${sparks(bt)}${bt>=7?`<span class="crest"><span>${bt>=11?'☀':bt>=10?'✪':bt>=9?'◆':'★'}</span></span>`:''}</div>
    <div class="rib2">No.${no}　${FAM[FTYPE(f.n)]}　${f.min}〜${f.max}cm</div>
    <div class="mv"><span class="ic">${'<i></i>'.repeat(Math.min(3,pw))}</span><b>ひきの つよさ<small>${'★'.repeat(pw)}${'☆'.repeat(5-pw)}</small></b><em>${pw*20}</em></div>
    <div class="mv"><span class="ic"><i style="background:#f2c84a"></i></span><b>${CT?'ねだん':'いちばん たかい'}<small>${CT?'じぶんの みせで うると':'さいだいの 1ぴきの ねだん'}</small></b><em>${best.toLocaleString()}円</em></div>
    <div class="bar"><span>ばしょ</span><span>${ZONEOF(fi)}</span><span>じかん</span><span>${tm}</span><span>すきな エサ</span><span>${likes}</span></div>
    <div class="fl">${f.d}</div>
-   <div class="ft"><div class="dots">${rkRange(f).map(t=>`<i style="${rk.includes(t)?`background:${rcss(t)}`:''}"></i>`).join('')}</div><span>${r.n}ひき つった</span><span>No.${no}/${FISH.length} <span class="mk m${bt}">${MARK[bt]}</span></span></div>
+   ${r.d?`<div class="date">はじめて つった日：${r.d}</div>`:''}
+   <div class="ft"><div class="dots">${rkRange(f).map(t=>`<i style="${rk.includes(t)?`background:${rcss(t)}`:''}"></i>`).join('')}</div><span>${r.n}ひき つった${rkRange(f).every(t=>rk.includes(t))?'<span class="medal">ランク コンプ</span>':''}</span><span>No.${no}/${FISH.length} <span class="mk m${bt}">${MARK[bt]}</span></span></div>
   </div></div>`}
 function pcard(fi,big,uqv){const f=FISH[fi],r=save.c[f.n],no=String(fi+1).padStart(2,'0');
   const sm=big?' big':' sm';
@@ -904,10 +932,10 @@ function pcard(fi,big,uqv){const f=FISH[fi],r=save.c[f.n],no=String(fi+1).padSta
     <div class="dots">${dots}</div></div></button>`}
 function openZk(pg,dir){const{got,all,uq}=rkCount(),done=save.rew||[];M.id='';const NP=Math.ceil(FISH.length/9)+1;pg=Math.max(0,Math.min(NP-1,pg??(S.zkPage||0)));S.zkPage=pg;
   let inner;
-  if(pg<NP-1){const ids=[...Array(9).keys()].map(k=>pg*9+k);inner=`<div class="page ${dir>0?'fn':dir<0?'fp':''}">${ids.map(i=>`<div class="pocket">${i<FISH.length?pcard(i):''}</div>`).join('')}</div>`}
+  if(pg<NP-1){const ids=[...Array(9).keys()].map(k=>pg*9+k);const done9=ids.filter(i=>i<FISH.length).every(i=>save.c[FISH[i].n]);inner=`<div class="page ${dir>0?'fn':dir<0?'fp':''}">${ids.map(i=>`<div class="pocket">${i<FISH.length?pcard(i):''}</div>`).join('')}</div>${done9?'<div class="pgdone">コンプリート！</div>':''}`}
   else{const rw=REW.map((r,i)=>{const ok=got>=r.n,dn=done.includes(i);return`<button class="btn" data-claim="${i}" ${!ok||dn?'disabled':''}><span>ランク ${r.n}こ<br><small>${rewName(r)}</small></span><small>${dn?'もらった':ok?'もらう！':'あと '+(r.n-got)}</small></button>`}).join('');
     inner=`<div class="page rewpg ${dir>0?'fn':dir<0?'fp':''}" style="display:block"><p style="margin:0 0 4px">ランク あつめの ごほうび</p><div class="items rew">${rw}</div></div>`}
-  showCard(`<h2>ずかん<span>${known()}/${FISH.length}</span></h2><p style="margin:2px 0">あつめた ランク ${got}/${all}・ユニーク ${uq}/${FISH.length-1}</p>
+  showCard(`<h2>ずかん<span>${known()}/${FISH.length}</span></h2><p style="margin:2px 0">あつめた ランク ${got}/${all}・ユニーク ${uq}/${FISH.length-1}</p><div class="cprog"><i style="width:${Math.round((known()+got+uq)/(FISH.length+all+FISH.length-1)*100)}%"></i></div><p style="margin:0;font-size:12px;text-align:right">コレクション ${Math.round((known()+got+uq)/(FISH.length+all+FISH.length-1)*100)}%</p>
     <div class="binder" id="binder">${inner}</div>
     <div class="bnav"><button class="btn" data-zkp="-1" ${pg===0?'disabled':''}>◀</button><span>${pg<NP-1?`${pg+1} / ${NP-1} ページ`:'ごほうび'}</span><button class="btn" data-zkp="1" ${pg===NP-1?'disabled':''}>▶</button></div>
     <button class="btn" data-close>とじる</button>`);
