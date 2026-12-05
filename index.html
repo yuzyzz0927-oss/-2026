@@ -909,37 +909,39 @@ const SKIN='#f2c79a',SKS='#d9a878',HAIR='#2a1e14';
 function heroParts(o,dir,fr,x,y){
   const HC=o.hairC||HAIR,P=[],add=(a,b,w,h,c,n)=>P.push([a,b,w,h,c,n]),side=dir==='l'||dir==='r',sw=fr===1?1:fr===3?-1:0,fw=dir==='l'?-1:1,L1=fr===1?-1:0,L2=fr===3?-1:0,X1=side?sw*fw:0,X2=side?-sw*fw:0;
   const hat=item('hat',o.hat),top=item('top',o.top),bot=item('bottom',o.bottom)||ITEMS.bottom[0],sh=item('shoes',o.shoes);
-  const lc=bot.shorts?SKIN:bot.c;
-  add(x-3+X1,y+2+L1,2,4,lc);add(x+1+X2,y+2+L2,2,4,lc);
+  const lc=bot.shorts?SKIN:bot.c,sd=dir==='l'?-3:1;
+  add(x-3+X1,y+1+L1,2,5,lc);add(x+1+X2,y+1+L2,2,5,lc);
+  if(!bot.shorts){add(x-3+X1+(dir==='l'?0:1),y+1+L1,1,5,bot.s);add(x+1+X2+(dir==='l'?0:1),y+1+L2,1,5,bot.s)}
   if(sh){const hh=sh.tall?3:1;add(x-3+X1,y+6-hh+L1,2,hh,sh.c);add(x+1+X2,y+6-hh+L2,2,hh,sh.c)}
-  add(x-4,y,8,bot.shorts?3:2,bot.c);add(x+(dir==='l'?-4:2),y,2,bot.shorts?3:2,bot.s);
-  if(top&&top.coat){add(x-5,y-4,10,8,top.c);add(x+(dir==='l'?-5:3),y-4,2,8,top.s);add(x-5,y+3,10,1,top.s);if(dir==='d')add(x,y-3,1,6,top.s)}
-  else{add(x-4,y-4,8,5,SKIN);add(x+(dir==='l'?-4:2),y-4,2,5,SKS);
-    if(top&&top.tank){add(x-3,y-3,6,4,top.c);add(x-3,y-4,1,1,top.c);add(x+2,y-4,1,1,top.c);add(x+(dir==='l'?-3:1),y-3,2,4,top.s)}
-    else if(top){add(x-4,y-4,8,5,top.c);add(x+(dir==='l'?-4:2),y-4,2,5,top.s)}
-    if(top&&top.vest){if(dir==='u')add(x-4,y-4,8,5,top.vest);else if(dir==='d'){add(x-4,y-4,3,5,top.vest);add(x+1,y-4,3,5,top.vest);add(x-4,y-2,2,1,top.vs);add(x+2,y-2,2,1,top.vs)}else add(x-4,y-4,8,5,top.vest)}
-    if(top&&top.belt)add(x-4,y,8,1,top.belt);}
+  add(x-3,y-1,6,bot.shorts?3:2,bot.c);add(x+sd,y-1,2,bot.shorts?3:2,bot.s);
+  if(top&&top.coat){add(x-4,y-5,8,7,top.c);add(x+(dir==='l'?-4:2),y-5,2,7,top.s);add(x-4,y+1,8,1,top.s);if(dir==='d')add(x-1,y-4,1,5,top.s)}
+  else{add(x-3,y-5,6,5,SKIN);add(x+sd,y-5,2,5,SKS);
+    if(top&&top.tank){add(x-2,y-4,4,4,top.c);add(x-2,y-5,1,1,top.c);add(x+1,y-5,1,1,top.c);add(x+(dir==='l'?-2:0),y-4,2,4,top.s)}
+    else if(top){add(x-3,y-5,6,5,top.c);add(x+sd,y-5,2,5,top.s)}
+    if(top&&top.vest){if(dir==='u')add(x-3,y-5,6,5,top.vest);else if(dir==='d'){add(x-3,y-5,2,5,top.vest);add(x+1,y-5,2,5,top.vest);add(x-3,y-3,1,1,top.vs);add(x+2,y-3,1,1,top.vs)}else add(x-3,y-5,6,5,top.vest)}
+    if(top&&top.belt)add(x-3,y-1,6,1,top.belt);}
   const ac=top&&top.coat?top.s:SKIN,sl=top&&!top.tank&&!top.coat?top.c:null;
-  if(dir==='d'||dir==='u'){const a1=fr===3?-1:0,a2=fr===1?-1:0;add(x-5,y-3+a1,1,4,ac);add(x+4,y-3+a2,1,4,ac);if(sl){add(x-5,y-4+a1,1,2,sl);add(x+4,y-4+a2,1,2,sl)}}
-  else{const ax=x+(dir==='r'?3:-4)-sw*fw;add(ax,y-3,2,3,ac);if(sl)add(ax,y-4,2,1,sl)}
-  add(x-3,y-9,6,5,dir==='u'?HC:SKIN);
+  if(!side){const a1=fr===3?-1:0,a2=fr===1?-1:0;add(x-4,y-5+a1,1,5,ac);add(x+3,y-5+a2,1,5,ac);if(sl){add(x-4,y-5+a1,1,2,sl);add(x+3,y-5+a2,1,2,sl)}add(x-4,y-1+a1,1,1,SKIN);add(x+3,y-1+a2,1,1,SKIN)}
+  else{const ax=x+(dir==='r'?0:-1)-sw*fw;add(ax,y-5,1,5,ac);if(sl)add(ax,y-5,1,2,sl);add(ax,y-1,1,1,SKIN)}
+  add(x-1,y-6,2,1,SKS);
+  add(x-3,y-11,6,5,dir==='u'?HC:SKIN);
   const H=hat&&hat.id;
-  if(!H||H==='cap'){add(x-3,y-11,6,2,HC);if(dir==='d')add(x-3,y-9,6,1,HC);if(dir==='r')add(x-3,y-9,2,3,HC);if(dir==='l')add(x+1,y-9,2,3,HC);if(!H){add(x-2,y-12,1,1,HC);add(x+1,y-12,1,1,HC)}}
-  else if(H!=='hood'){if(dir==='r')add(x-3,y-9,2,3,HC);if(dir==='l')add(x+1,y-9,2,3,HC)}
-  if(H==='straw'){add(x-6,y-11,12,2,'#e8c66a');add(x-6,y-10,12,1,'#b8913e');add(x-3,y-14,6,3,'#f0d27a');add(x-3,y-12,6,1,'#c0392b')}
-  if(H==='bucket'){add(x-4,y-14,8,3,hat.c);add(x-5,y-11,10,2,hat.s);add(x-4,y-12,8,1,hat.s)}
-  if(H==='cap'){add(x-3,y-13,6,2,hat.c);add(x-4,y-11,8,2,hat.c);add(x-1,y-14,2,1,hat.s);if(dir==='d')add(x-3,y-9,6,1,hat.s);if(dir==='r')add(x+3,y-10,3,1,hat.s);if(dir==='l')add(x-6,y-10,3,1,hat.s)}
-  if(H==='kasa'){[2,4,6,9,12,15].forEach((w,i)=>add(x-Math.floor(w/2),y-16+i,w,1,i===3?hat.s:hat.c));add(x-7,y-10,15,1,hat.s)}
-  if(H==='hood'){add(x-4,y-12,8,8,hat.c);add(x-4,y-5,8,1,hat.s);if(dir==='d')add(x-2,y-10,4,4,SKIN,1);if(dir==='r')add(x+1,y-10,3,4,SKIN,1);if(dir==='l')add(x-4,y-10,3,4,SKIN,1)}
+  if(!H||H==='cap'){add(x-3,y-13,6,2,HC);if(dir==='d')add(x-3,y-11,6,1,HC);if(dir==='r')add(x-3,y-11,2,3,HC);if(dir==='l')add(x+1,y-11,2,3,HC);if(!H){add(x-2,y-14,1,1,HC);add(x+1,y-14,1,1,HC)}}
+  else if(H!=='hood'){if(dir==='r')add(x-3,y-11,2,3,HC);if(dir==='l')add(x+1,y-11,2,3,HC)}
+  if(H==='straw'){add(x-6,y-13,12,2,'#e8c66a');add(x-6,y-12,12,1,'#b8913e');add(x-3,y-16,6,3,'#f0d27a');add(x-3,y-14,6,1,'#c0392b')}
+  if(H==='bucket'){add(x-4,y-16,8,3,hat.c);add(x-5,y-13,10,2,hat.s);add(x-4,y-14,8,1,hat.s)}
+  if(H==='cap'){add(x-3,y-15,6,2,hat.c);add(x-4,y-13,8,2,hat.c);add(x-1,y-16,2,1,hat.s);if(dir==='d')add(x-3,y-11,6,1,hat.s);if(dir==='r')add(x+3,y-12,3,1,hat.s);if(dir==='l')add(x-6,y-12,3,1,hat.s)}
+  if(H==='kasa'){[2,4,6,9,12,15].forEach((w,i)=>add(x-Math.floor(w/2),y-18+i,w,1,i===3?hat.s:hat.c));add(x-7,y-12,15,1,hat.s)}
+  if(H==='hood'){add(x-4,y-14,8,8,hat.c);add(x-4,y-7,8,1,hat.s);if(dir==='d')add(x-2,y-12,4,4,SKIN,1);if(dir==='r')add(x+1,y-12,3,4,SKIN,1);if(dir==='l')add(x-4,y-12,3,4,SKIN,1)}
   return P;
 }
 function drawHero(c,o,dir,fr,x,y){
   const P=heroParts(o,dir,fr,x,y);c.fillStyle='#1a120a';P.forEach(p=>{if(!p[5])c.fillRect(p[0]-1,p[1]-1,p[2]+2,p[3]+2)});
   P.forEach(p=>{c.fillStyle=p[4];c.fillRect(p[0],p[1],p[2],p[3])});
-  const d=(a,b,col)=>{c.fillStyle=col;c.fillRect(a,b,1,1)},hood=o.hat==='hood',ey=hood?y-8:y-7;
-  if(dir==='d'){d(x-2,ey,'#2a1a0e');d(x+1,ey,'#2a1a0e');if(!hood){d(x-2,y-5,'#e8a080');d(x+1,y-5,'#e8a080')}}
+  const d=(a,b,col)=>{c.fillStyle=col;c.fillRect(a,b,1,1)},hood=o.hat==='hood',ey=hood?y-10:y-9;
+  if(dir==='d'){d(x-2,ey,'#2a1a0e');d(x+1,ey,'#2a1a0e');if(!hood){d(x-2,y-7,'#e8a080');d(x+1,y-7,'#e8a080')}}
   if(dir==='r')d(x+(hood?2:1),ey,'#2a1a0e');if(dir==='l')d(x-(hood?3:2),ey,'#2a1a0e');
-  if(o.hat==='kasa'&&dir!=='u'){c.fillStyle='#00000030';c.fillRect(x-3,y-9,6,1)}
+  if(o.hat==='kasa'&&dir!=='u'){c.fillStyle='#00000030';c.fillRect(x-3,y-11,6,1)}
 }
 function drawPlayer(cx,cy,camX,camY){
   const moving=S.mode==='idle'&&((S.joy&&Math.hypot(S.joy.x-S.joy.ox,S.joy.y-S.joy.oy)>8)||S.keys.u||S.keys.d||S.keys.l||S.keys.r);
@@ -992,7 +994,7 @@ function fuku(ownedOnly){
 function drawPreview(){const cvp=$('pv');if(!cvp)return;const pc=cvp.getContext('2d');pc.imageSmoothingEnabled=false;
   const gr=pc.createLinearGradient(0,0,0,130);gr.addColorStop(0,'#7cbb58');gr.addColorStop(1,'#62a548');pc.fillStyle=gr;pc.fillRect(0,0,400,130);
   const o={...save.wear};if(M.sel)o[M.slot]=M.sel;
-  pc.save();pc.scale(5,5);[['d',12],['r',32],['l',51],['u',70]].forEach(([d,x])=>{pc.fillStyle='rgba(0,0,0,.25)';pc.fillRect(x-5,20,11,2);drawHero(pc,o,d,0,x,15)});pc.restore()}
+  pc.save();pc.scale(5,5);[['d',12],['r',32],['l',51],['u',70]].forEach(([d,x])=>{pc.fillStyle='rgba(0,0,0,.25)';pc.fillRect(x-5,20,11,2);drawHero(pc,o,d,0,x,17)});pc.restore()}
 const bName=b=>b.u?uqName(b.f):(b.g?'きんいろ ':'')+FISH[b.f].n;
 const bagList=(mul,act)=>save.bag.length?`<div class="items">${save.bag.map((b,i)=>`<button class="btn" data-${act}="${i}"><span>${b.t?rkBadge(b.t)+' ':''}${bName(b)} ${b.s}cm</span><small>${Math.round(ival(b)*mul/10)*10}円</small></button>`).join('')}</div>`:'<p>ボックスは からっぽ。</p>';
 function renderMenu(){
