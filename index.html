@@ -687,16 +687,10 @@ function caught(){
   setMode('idle');
   const unl=before<UNLOCK&&known()>=UNLOCK;if(unl)bake();
   const rec2=save.c[f.n];rec2.bt=Math.max(rec2.bt||0,tt);const newRk=!rec2.rk.includes(tt);if(newRk)rec2.rk.push(tt);persist();
-  showCard(`<h2>${RR.uq?uqName(S.fish):(RR.gold?'きんいろ ':'')+f.n}<span>${S.size}cm</span></h2><div class="rar">${rkBadge(tt)}<span>${RAR[tt].n}</span><span class="tag">${RR.uq?'ユニーク！ うると 10ばい！ ':''}${newRk&&!isNew?'あたらしい ランク！ ':''}${RR.gold?'きんいろ！':''}${RR.sb===2?' おおもの！':RR.sb===1?' おおきい！':''}</span></div>${isNew?'<span class="stamp">ずかんに のった！</span>':best?'<span class="stamp">きろく こうしん！</span>':''}<canvas id="fc" width="800" height="300"></canvas><p>${f.d}</p><p class="money">${inBag?`ボックスに いれた（${save.bag.length}/${save.cap}）`:'ボックスが いっぱい。にがしてあげた'}</p>${unl?'<p style="color:#b3341c">7しゅるい つった！ おおいわが どいたよ。たきつぼへ いってみよう。</p>':''}${f.nushi?'<p style="color:#b3341c">ついに ふちのぬしを つりあげた！ おめでとう！</p>':''}<button class="btn" data-close>つぎへ</button>`,'rc'+rr);
-  const fc=$('fc').getContext('2d');fc.scale(2,2);
-  const gr=fc.createLinearGradient(0,0,0,150);gr.addColorStop(0,'#cfeef0');gr.addColorStop(1,'#7cc0cc');fc.fillStyle=gr;fc.fillRect(0,0,400,150);
-  fc.fillStyle='#ffffff55';for(let i=0;i<14;i++)fc.fillRect((i*67)%400,(i*29)%110,18,2);
-  if(rr>=2){const n=rr>=5?18:12;for(let i=0;i<n;i++){const a=i*Math.PI*2/n;fc.globalAlpha=0.12+0.05*rr;fc.fillStyle=tt===11?`hsl(${i*30},90%,60%)`:RAR[tt].c;fc.beginPath();fc.moveTo(200,64);fc.lineTo(200+Math.cos(a-0.12)*320,64+Math.sin(a-0.12)*320);fc.lineTo(200+Math.cos(a+0.12)*320,64+Math.sin(a+0.12)*320);fc.fill()}fc.globalAlpha=1}
-  const len=Math.min(330,70+S.size*1.9),ppc=len/S.size;
-  drawFish(fc,200,64,len,looksF(S.fish,RR.gold,RR.uq),1,false);
-  fc.fillStyle='#f6ecd0';fc.fillRect(200-len/2-6,118,len+12,22);fc.fillStyle='#2a1d12';fc.fillRect(200-len/2-6,118,len+12,2);
-  fc.font='11px DotGothic16, sans-serif';fc.textBaseline='top';
-  for(let cm=0;cm<=S.size;cm+=1){const x=200-len/2+cm*ppc;const big=cm%10===0;if(cm%5&&ppc<3)continue;fc.fillRect(x,120,1,big?9:cm%5===0?6:3);if(big&&cm>0)fc.fillText(cm,x+2,128)}
+  const tags=[RR.uq?'ユニーク！ 10ばい':'',RR.gold?'きんいろ！':'',RR.sb===2?'おおもの！':RR.sb===1?'おおきい！':''].filter(Boolean).join(' ');
+  const st=isNew?'ずかんに のった！':newRk?'あたらしい ランク！':best?'きろく こうしん！':'';
+  showCard(`${st?`<span class="stamp" style="margin-bottom:6px">${st}</span>`:''}${bigCard(S.fish,false,{s:S.size,t:tt,gold:RR.gold?1:0,uq:RR.uq,tags})}
+    <p class="money" style="margin-top:12px">${inBag?`ボックスに いれた（${save.bag.length}/${save.cap}）`:'ボックスが いっぱい。にがしてあげた'}</p>${unl?'<p style="color:#b3341c">7しゅるい つった！ おおいわが どいたよ。たきつぼへ いってみよう。</p>':''}${f.nushi?'<p style="color:#b3341c">ついに ふちのぬしを つりあげた！ おめでとう！</p>':''}<button class="btn" data-close>つぎへ</button>`,'rc'+rr);
 }
 function showCard(h,cls=''){$('mc').className='card '+cls;$('mc').innerHTML=h;$('modal').classList.add('show');S.keys={};S.joy=null}
 $('modal').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(b){S.bait=+b.dataset.b;save.bait=S.bait;persist();ui()}
@@ -708,7 +702,7 @@ const rkRange=f=>f.r>=11?[11]:Array.from({length:Math.min(10,f.r+4)-f.r+1},(_,i)
 const REW=[{n:5,m:1000},{n:12,bait:1},{n:20,m:5000},{n:30,bait:4},{n:40,reel:2},{n:55,m:20000},{n:70,rod:3},{n:85,m:50000},{n:105,m:150000}];
 const rewName=r=>r.m?r.m.toLocaleString()+'円':r.bait!=null?BAITS[r.bait]:r.reel!=null?REELS[r.reel].n:RODS[r.rod].n;
 function rkCount(){let got=0,all=0,uq=0;FISH.forEach(f=>{const L=rkRange(f),r=save.c[f.n];all+=L.length;if(r&&r.rk)got+=L.filter(t=>r.rk.includes(t)).length;if(r&&r.uq)uq++});return{got,all,uq}}
-const ART=new Map();function artURL(fi,uq){const k=fi+'|'+(uq?1:0);if(!ART.has(k)){const f=uq?uqF(FISH[fi],fi):FISH[fi],sp=fishSprite(f,56);ART.set(k,sp.cv.toDataURL())}return ART.get(k)}
+const ART=new Map();function artURL(fi,uq,gold){const k=fi+'|'+(uq?1:0)+(gold?'g':'');if(!ART.has(k)){const f=looksF(fi,gold,uq),sp=fishSprite(f,56);ART.set(k,sp.cv.toDataURL())}return ART.get(k)}
 const ZONEOF=fi=>ZONES.map((z,i)=>z.f.some(([j])=>j===fi)?z.n:null).filter(Boolean).join('・');
 const rcss=t=>t===11?'#ff9ad0':RAR[t].c;
 const BGC=new Map();function sceneURL(z){if(BGC.has(z))return BGC.get(z);const W=96,H=54,c2=document.createElement('canvas');c2.width=W;c2.height=H;const b=c2.getContext('2d'),R=(x,y,w,h,c)=>{b.fillStyle=c;b.fillRect(x,y,w,h)};
@@ -722,15 +716,15 @@ const BGC=new Map();function sceneURL(z){if(BGC.has(z))return BGC.get(z);const W
   const u=c2.toDataURL();BGC.set(z,u);return u}
 const zoneIdx=fi=>{const k=ZONES.findIndex(z=>z.f.some(([j])=>j===fi));return k<0?1:k};
 const FAM={trout:'サケの なかま',minnow:'かわの こざかな',carp:'コイの なかま',cat:'ナマズの なかま',eel:'ウナギの なかま',scul:'カジカの なかま',bass:'スズキの なかま',snake:'ライギョの なかま'};
-function bigCard(fi,uqv){const f=FISH[fi],r=save.c[f.n],no=String(fi+1).padStart(2,'0'),bt=r.bt||f.r,show=uqv&&r.uq,rk=r.rk||[];
+function bigCard(fi,uqv,CT){const f=FISH[fi],r=save.c[f.n],no=String(fi+1).padStart(2,'0'),bt=CT?CT.t:(r.bt||f.r),show=CT?CT.uq:uqv&&r.uq,rk=r.rk||[];
   const pw=Math.max(1,Math.min(5,Math.round(f.P/18))),likes=f.b.map((v,i)=>[v,i]).filter(([v,i])=>save.baits.includes(i)||i<4).sort((a,b)=>b[0]-a[0]).slice(0,2).map(([,i])=>BAITS[i]).join('・');
-  const tm=NOC.has(f.n)?'よる':TRT.has(f.n)?'あさ・ゆうがた':'いつでも',best=Math.round(price(fi,r.max)*(show?10:1)/10)*10;
-  return`<div class="fc2${bt>=5?' holo':''}${bt>=9?' gold':''}" style="--rc:${rcss(bt)}">${r.uq&&!show?'<span class="rib">ユニークも もってる</span>':''}<div class="in">
-   <div class="ttl">${rkBadge(bt)}<b>${show?uqName(fi):f.n}</b><em><small>さいだい</small>${r.max}<small>cm</small></em></div>
-   <div class="art"><img class="bg" src="${sceneURL(zoneIdx(fi))}" alt=""><img class="fs" src="${artURL(fi,show)}" alt=""></div>
+  const tm=NOC.has(f.n)?'よる':TRT.has(f.n)?'あさ・ゆうがた':'いつでも',best=CT?ival({f:fi,s:CT.s,g:CT.gold,u:CT.uq}):Math.round(price(fi,r.max)*(show?10:1)/10)*10;
+  return`<div class="fc2${bt>=5?' holo':''}${bt>=9?' gold':''}" style="--rc:${rcss(bt)}">${CT?(CT.tags?`<span class="rib">${CT.tags}</span>`:''):r.uq&&!show?'<span class="rib">ユニークも もってる</span>':''}<div class="in">
+   <div class="ttl">${rkBadge(bt)}${(nm=>`<b style="font-size:${nm.length>9?18:nm.length>6?22:28}px">${nm}</b>`)(show?uqName(fi):(CT&&CT.gold?'きんいろ ':'')+f.n)}<em>${CT?'':'<small>さいだい</small>'}${CT?CT.s:r.max}<small>cm</small></em></div>
+   <div class="art"><img class="bg" src="${sceneURL(zoneIdx(fi))}" alt=""><img class="fs" src="${artURL(fi,show,CT&&CT.gold)}" alt=""></div>
    <div class="rib2">No.${no}　${FAM[FTYPE(f.n)]}　${f.min}〜${f.max}cm</div>
    <div class="mv"><span class="ic">${'<i></i>'.repeat(Math.min(3,pw))}</span><b>ひきの つよさ<small>${'★'.repeat(pw)}${'☆'.repeat(5-pw)}</small></b><em>${pw*20}</em></div>
-   <div class="mv"><span class="ic"><i style="background:#f2c84a"></i></span><b>いちばん たかい<small>さいだいの 1ぴきの ねだん</small></b><em>${best.toLocaleString()}円</em></div>
+   <div class="mv"><span class="ic"><i style="background:#f2c84a"></i></span><b>${CT?'ねだん':'いちばん たかい'}<small>${CT?'じぶんの みせで うると':'さいだいの 1ぴきの ねだん'}</small></b><em>${best.toLocaleString()}円</em></div>
    <div class="bar"><span>ばしょ</span><span>${ZONEOF(fi)}</span><span>じかん</span><span>${tm}</span><span>すきな エサ</span><span>${likes}</span></div>
    <div class="fl">${f.d}</div>
    <div class="ft"><div class="dots">${rkRange(f).map(t=>`<i style="${rk.includes(t)?`background:${rcss(t)}`:''}"></i>`).join('')}</div><span>${r.n}ひき つった</span><span>No.${no}/${FISH.length} ${RAR[bt].k}</span></div>
