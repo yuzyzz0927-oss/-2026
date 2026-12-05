@@ -252,6 +252,17 @@ html:fullscreen #cv,html:-webkit-full-screen #cv{height:100%}
 #title .go{margin-top:18px;font-size:18px;animation:blink 1.2s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
 </style>
+<style>
+#pad[hidden]{display:none}
+#pad{position:fixed;inset:auto calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 52px) calc(env(safe-area-inset-left) + 12px);z-index:3;display:flex;align-items:flex-end;justify-content:space-between;pointer-events:none}
+#pad button{pointer-events:auto;touch-action:none;user-select:none;min-width:44px;min-height:44px;background:#30271de8;color:#fff7dd;border:2px solid #e4d8ad;border-radius:11px;font:bold 17px system-ui}
+#pad button:active{background:#665335}
+#arrows{display:grid;grid-template:repeat(2,44px)/repeat(3,44px);gap:2px}
+#arrows button:first-child{grid-column:2}
+#arrows button:nth-child(2){grid-column:1}
+#actions{display:grid;gap:6px}#actions button{padding:0 12px}
+</style>
+<div id="pad" hidden><div id="arrows"><button data-dir="u" aria-label="上に歩く">▲</button><button data-dir="l" aria-label="左に歩く">◀</button><button data-dir="d" aria-label="下に歩く">▼</button><button data-dir="r" aria-label="右に歩く">▶</button></div><div id="actions"><button id="takeLine" hidden>糸を戻す</button><button id="fishAction">投げる</button></div></div>
 <div class="modal" id="modal"><div class="card" id="mc"></div></div>
 <div id="title"><p>母さんとふたり、川べりの定食屋</p><h1>つりものがたり</h1><button class="btn win" id="fullPlay" type="button">全画面で遊ぶ</button><p id="screenHelp" hidden>iPhoneはSafariの共有メニューで「ホーム画面に追加」を選び、追加したアイコンから開いてね。「Webアプリとして開く」があればオンにしてね。</p><p class="go">― タップしてはじめる ―</p></div>
 
@@ -604,7 +615,9 @@ save.m=save.m||0;save.clock=save.clock??7;save.vol=save.vol??2;save.bag=save.bag
 const $=id=>document.getElementById(id);
 const hint=t=>{};
 function ui(){const full=save.bag.length>=save.cap;$('bag').textContent=`ボックス ${save.bag.length}/${save.cap}`;$('bag').classList.toggle('full',full);$('eqBtn').disabled=S.mode!=='idle';$('zkBtn').textContent=`ずかん ${known()}/${FISH.length}`;$('money').textContent=save.m.toLocaleString()+'円'}
-function setMode(m){S.mode=m;if(m!=='fight')S.hold=false;ui()}
+function setMode(m){S.mode=m;
+  $('fishAction').textContent=({wait:'合わせる',fight:'長押しで巻く',land:'取り込む'})[m]||'投げる';
+  $('takeLine').hidden=m!=='wait';if(m!=='fight')S.hold=false;ui()}
 function say(t,next='idle',d=1.6){S.msg=t;S.msgT=d;S.after=next;setMode('msg')}
 function banner(t,d=1.6){S.banner=t;S.bT=d}
 
@@ -702,6 +715,41 @@ function endPointer(e){
 }
 cv.addEventListener('pointerup',endPointer);function cancelPointer(e){if(S.joy?.id===e.pointerId){S.joy=null;S.hold=false;S.trail=[]}}
 cv.addEventListener('pointercancel',cancelPointer);cv.addEventListener('lostpointercapture',cancelPointer);
+const pad=$('pad');
+function wakeForPad(){
+  if(S.lying){S.lying=false;save.intro=1;persist()}
+}
+for(const button of pad.querySelectorAll('button')){
+  let timer,downAt=0,active=null;
+  const dir=button.dataset.dir;
+  button.addEventListener('pointerdown',e=>{
+    if(active!==null)return;
+    active=e.pointerId;e.preventDefault();button.setPointerCapture(e.pointerId);
+    au();wakeForPad();clearTimeout(timer);downAt=performance.now();
+    if(dir){S.keys[dir]=true;return}
+    if(button.id==='takeLine'){if(S.mode==='wait'){release();setMode('idle')}return}
+    if(S.mode==='idle'){
+      const facing=Math.atan2(S.fy,S.fx);
+      for(const offset of [0,1,-1,2,-2,3,-3,4]){
+        const angle=facing+offset*Math.PI/4,dx=Math.cos(angle),dy=Math.sin(angle);
+        if(castTarget(dx,dy,0.65)){cast(dx,dy,0.65);return}
+      }
+      banner('川に近づいてね',1.3);
+    }else if(S.mode==='wait')strike();
+    else if(S.mode==='fight')S.hold=true;
+    else if(S.mode==='land'&&S.landT>0.9)caught();
+  });
+  function stop(e){
+    if(active!==e.pointerId)return;
+    active=null;
+    if(dir){
+      const delay=e.type==='pointerup'?Math.max(0,120-(performance.now()-downAt)):0;
+      if(delay)timer=setTimeout(()=>{S.keys[dir]=false},delay);
+      else S.keys[dir]=false;
+    }else if(button.id==='fishAction')S.hold=false;
+  }
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,stop);
+}
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 const KEYMAP={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r',KeyW:'u',KeyS:'d',KeyA:'l',KeyD:'r'};
 addEventListener('keydown',e=>{if(e.target===fullPlay)return;if($('modal').classList.contains('show'))return;if(!S.started){startGame();return}if(S.lying){S.lying=false;save.intro=1;persist();return}
@@ -710,7 +758,7 @@ addEventListener('keydown',e=>{if(e.target===fullPlay)return;if($('modal').class
   else if(KEYMAP[e.code]){e.preventDefault();S.keys[KEYMAP[e.code]]=true}});
 addEventListener('keyup',e=>{if(e.code==='Space'&&S.mode==='fight')S.hold=false;else if(KEYMAP[e.code])S.keys[KEYMAP[e.code]]=false});
 addEventListener('blur',()=>{S.keys={};S.joy=null;S.hold=false});
-function startGame(){if(S.started)return;S.started=true;$('title').style.display='none';S.zone=-1}
+function startGame(){if(S.started)return;S.started=true;$('pad').hidden=false;$('title').style.display='none';S.zone=-1}
 const fullPlay=$('fullPlay');
 const isStandalone=()=>navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
 fullPlay.addEventListener('click',async()=>{
@@ -1632,11 +1680,7 @@ function townHud(){
   S.floats=S.floats.filter(f=>(f.t+=1/60)<1.4);
   S.floats.forEach(f=>{if(!!f.room!==(ROOM==='home'))return;const sx=(f.x-S.camX)*P/DPR,sy=(f.y-S.camY)*P/DPR-f.t*30;g.globalAlpha=Math.min(1,(1.4-f.t)*2);g.font='18px DotGothic16, sans-serif';g.textAlign='center';g.fillStyle='#1a120a';g.fillText(f.s,sx+2,sy+2);g.fillStyle='#ffd45a';g.fillText(f.s,sx,sy);g.globalAlpha=1;g.textAlign='left'});
   if(S.started&&S.lying){const t='母さん「釣れたら店のいけすへ！」',y=VH*0.7;g.font='19px DotGothic16, sans-serif';const w=g.measureText(t).width;win(VW/2-w/2-16,y,w+32,40);g.fillStyle='#f6ecd0';g.textAlign='center';g.textBaseline='middle';g.fillText(t,VW/2,y+21);g.textAlign='left'}
-  if(S.started&&!S.lying&&!save.flick&&S.mode==='idle'&&nearWater()){
-    const t='みずに むかって シュッ！',y=VH-110;g.font='18px DotGothic16, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#000a';const w=g.measureText(t).width;g.fillRect(VW/2-w/2-14,y-18,w+28,36);g.fillStyle='#f6ecd0';g.fillText(t,VW/2,y);g.textAlign='left';
-    const k=(S.t*0.9)%1,e=k<0.6?0:Math.min(1,(k-0.6)/0.25),hx=VW/2-50+e*110,hy=y-70;
-    if(e>0){g.strokeStyle=`rgba(246,236,208,${0.7*(1-e*0.5)})`;g.lineWidth=4;g.beginPath();g.moveTo(VW/2-50,hy);g.lineTo(hx,hy);g.stroke()}
-    g.fillStyle='#f6ecd0';g.strokeStyle='#1a120a';g.lineWidth=2;g.beginPath();g.arc(hx,hy,13,0,7);g.fill();g.stroke();g.fillStyle='#1a120a';g.beginPath();g.arc(hx,hy,4,0,7);g.fill()}
+
 }
 function drawWorld(){
   if(ROOM){g.setTransform(P,0,0,P,0,0);g.imageSmoothingEnabled=false;drawRoom();return}
