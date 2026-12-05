@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>つりものがたり</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
@@ -22,7 +25,7 @@ button{font:inherit;color:inherit}
 </head>
 <body>
 <style>
-#cv{position:fixed;inset:0;width:100vw;height:100dvh;display:block;touch-action:none;image-rendering:pixelated}
+#cv{position:fixed;inset:0;width:100%;height:100vh;height:100svh;display:block;touch-action:none;image-rendering:pixelated}
 .vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 48%,transparent 62%,rgba(8,24,14,.22))}
 .top{position:fixed;left:0;right:0;top:0;display:flex;gap:6px;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 8px) 0 calc(env(safe-area-inset-left) + 8px);pointer-events:none}
 .top>*{pointer-events:auto}
@@ -242,21 +245,24 @@ button{font:inherit;color:inherit}
 .eqh{margin:14px 0 0;font-size:15px;border-bottom:2px solid #d9c9a0}
 #title{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(#0e2a1ccc,#0e2a1c55 45%,#0e2a1ccc);cursor:pointer;text-align:center;padding:20px}
 #title h1{margin:0;white-space:nowrap;font-size:clamp(36px,11vw,72px);line-height:1;font-weight:400;color:#f6ecd0;text-shadow:0 4px 0 #2a1d12,4px 0 0 #2a1d12,-4px 0 0 #2a1d12,0 -4px 0 #2a1d12,0 8px 0 #0008}
+html:fullscreen #cv,html:-webkit-full-screen #cv{height:100%}
+@media (display-mode:standalone),(display-mode:fullscreen){#cv{height:100%}}
+#screenHelp{max-width:24em;padding:8px;background:#172b20;border-radius:6px}
 #title p{margin:0;font-size:16px}
 #title .go{margin-top:18px;font-size:18px;animation:blink 1.2s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
 </style>
 <div class="modal" id="modal"><div class="card" id="mc"></div></div>
-<div id="title"><p>母さんとふたり、川べりの定食屋</p><h1>つりものがたり</h1><p class="go">― タップしてはじめる ―</p></div>
+<div id="title"><p>母さんとふたり、川べりの定食屋</p><h1>つりものがたり</h1><button class="btn win" id="fullPlay" type="button">全画面で遊ぶ</button><p id="screenHelp" hidden>iPhoneはSafariの共有メニューで「ホーム画面に追加」を選び、追加したアイコンから開いてね。「Webアプリとして開く」があればオンにしてね。</p><p class="go">― タップしてはじめる ―</p></div>
 
 <script>
 {
 const T=16,COLS=32,ROWS=96,UNLOCK=7;
 const cv=document.getElementById('cv'),g=cv.getContext('2d');
 let DPR=1,VW=0,VH=0,P=3,W=0,H=0;
-function resize(){DPR=Math.min(2,devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);
+function resize(){DPR=Math.min(2,devicePixelRatio||1);VW=cv.clientWidth;VH=cv.clientHeight;if(cv.width===Math.round(VW*DPR)&&cv.height===Math.round(VH*DPR)&&W)return;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);
   P=Math.max(2,Math.round(Math.min(cv.width,cv.height)/190));W=cv.width/P;H=cv.height/P}
-addEventListener('resize',resize);resize();
+new ResizeObserver(resize).observe(cv);resize();
 
 /* ---- data ---- */
 const FISH=[
@@ -694,17 +700,32 @@ function endPointer(e){
   if((S.mode==='idle'||S.mode==='wait')&&dist>=45&&v>=0.7){cast(dx,dy,Math.max(0.1,Math.min(1,(v-0.5)/2.3)));return}
   if(S.mode==='wait'&&Math.hypot(j.x-j.ox,j.y-j.oy)>40){release();setMode('idle');banner('いとを まきとった',1)}
 }
-cv.addEventListener('pointerup',endPointer);cv.addEventListener('pointercancel',endPointer);
+cv.addEventListener('pointerup',endPointer);function cancelPointer(e){if(S.joy?.id===e.pointerId){S.joy=null;S.hold=false;S.trail=[]}}
+cv.addEventListener('pointercancel',cancelPointer);cv.addEventListener('lostpointercapture',cancelPointer);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 const KEYMAP={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r',KeyW:'u',KeyS:'d',KeyA:'l',KeyD:'r'};
-addEventListener('keydown',e=>{if($('modal').classList.contains('show'))return;if(!S.started){startGame();return}if(S.lying){S.lying=false;save.intro=1;persist();return}
+addEventListener('keydown',e=>{if(e.target===fullPlay)return;if($('modal').classList.contains('show'))return;if(!S.started){startGame();return}if(S.lying){S.lying=false;save.intro=1;persist();return}
   if(e.code==='Space'){e.preventDefault();if(e.repeat)return;
     if(S.mode==='idle')cast(S.fx,S.fy,0.6);else if(S.mode==='wait')strike();else if(S.mode==='fight')S.hold=true}
   else if(KEYMAP[e.code]){e.preventDefault();S.keys[KEYMAP[e.code]]=true}});
 addEventListener('keyup',e=>{if(e.code==='Space'&&S.mode==='fight')S.hold=false;else if(KEYMAP[e.code])S.keys[KEYMAP[e.code]]=false});
 addEventListener('blur',()=>{S.keys={};S.joy=null;S.hold=false});
 function startGame(){if(S.started)return;S.started=true;$('title').style.display='none';S.zone=-1}
-$('title').addEventListener('pointerdown',e=>{au();e.preventDefault();startGame()});
+const fullPlay=$('fullPlay');
+const isStandalone=()=>navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
+fullPlay.addEventListener('click',async()=>{
+  au();
+  const root=document.documentElement;
+  if(isStandalone()||document.fullscreenElement){startGame();return}
+  try{
+    const request=root.requestFullscreen||root.webkitRequestFullscreen;
+    if(!request)throw new Error();
+    await request.call(root);startGame();
+  }catch{
+    $('screenHelp').hidden=false;
+  }
+});
+$('title').addEventListener('pointerdown',e=>{if(e.target.closest('button,#screenHelp'))return;au();e.preventDefault();startGame()});
 
 /* ---- ambient life ---- */
 const FISHES=[],FLY=[{x:0,y:0,a:0,t:0},{x:0,y:0,a:2,t:1}],CLOUD=[0,1,2,3].map(i=>({x:i*160,y:i*380+100,r:70+i*12}));
@@ -748,7 +769,12 @@ function update(dt){
   if(ROOM&&S.mode==='idle'&&S.started)roomZones();
   {const foc=S.cp&&(S.mode==='wait'||S.mode==='fight'||S.mode==='fly'||(S.mode==='msg'&&S.after==='wait'));
    const tx=foc?S.x*0.45+S.cp.x*0.55:S.x,ty=foc?S.y*0.45+S.cp.y*0.55:S.y;
-   if(S.cx==null){S.cx=tx;S.cy=ty}const k=Math.min(1,dt*(foc?3:6));S.cx+=(tx-S.cx)*k;S.cy+=(ty-S.cy)*k}const m=S.mode;life(dt);
+   if(S.cx==null){S.cx=tx;S.cy=ty}
+   const marginX=foc?0:W*0.13,marginY=foc?0:H*0.12;
+   const follow=Math.min(1,dt*(foc?3:8));
+   const dx=tx-S.cx,dy=ty-S.cy;
+   S.cx+=Math.sign(dx)*Math.max(0,Math.abs(dx)-marginX)*follow;
+   S.cy+=Math.sign(dy)*Math.max(0,Math.abs(dy)-marginY)*follow}const m=S.mode;life(dt);
   if(!S.started){hint('');return}
   if(m==='idle'&&S.lying){}
   else if(m==='idle'){
@@ -1618,7 +1644,7 @@ function drawWorld(){
   const mw=COLS*T,mh=ROWS*T;
   let camX=W>=mw?(mw-W)/2:Math.max(0,Math.min(mw-W,S.cx-W/2)),camY=H>=mh?(mh-H)/2:Math.max(0,Math.min(mh-H,S.cy-H/2));
   camX=Math.round(camX*P)/P;camY=Math.round(camY*P)/P;S.camX=camX;S.camY=camY;
-  if(S.shake>0){camX+=Math.round((Math.random()-0.5)*S.shake*P)/P;camY+=Math.round((Math.random()-0.5)*S.shake*P)/P}
+  
   g.fillStyle='#1d3d22';g.fillRect(0,0,W,H);
   g.drawImage(BAKE,-camX,-camY);
   drawWater(camX,camY);drawAmb(camX,camY);
