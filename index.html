@@ -146,6 +146,7 @@ button{font:inherit;color:inherit}
 .face.back img{width:100%;height:100%;display:block;object-fit:fill}
 .fin.reveal{animation:reveal 1.2s cubic-bezier(.25,.8,.25,1) both}
 @keyframes reveal{0%{transform:rotateY(180deg) scale(.82)}40%{transform:rotateY(180deg) scale(.92)}100%{transform:rotateY(360deg) scale(1)}}
+.fin.showback .face.front{visibility:hidden}.fin:not(.showback) .face.back{visibility:hidden}
 .fliphint{font-size:12px;opacity:.65;text-align:center;margin:6px 0 0}
 .fc2{overflow:hidden}
 .fc2::before,.fc2::after{content:'';position:absolute;inset:0;border-radius:16px;pointer-events:none;z-index:3}
@@ -855,8 +856,9 @@ const MARK=['','●','●＋','★','★＋','★★','★★＋','★★★','�
 function sparks(t){const n=t>=11?20:t>=10?16:t>=9?12:t>=8?10:t>=7?8:t>=6?6:0;let h='';for(let i=0;i<n;i++){const x=(i*37+11)%92,y=(i*53+7)%86,d=((i*0.37)%1.6).toFixed(2);h+=`<i class="spk${t>=9&&i%2?' g':''}" style="left:${x}%;top:${y}%;animation-delay:${d}s"></i>`}return h}
 function flipWrap(front,reveal){return`<div class="flip"><div class="fin${reveal?' reveal':''}" id="fin"><div class="face front">${front}</div><div class="face back"><img src="${cardBack()}" alt=""></div></div></div>`}
 function bindFlip(){const f=$('fin');if(!f)return;let ang=f.classList.contains('reveal')?0:0,sx=null,base=0;
-  const set=a=>{f.style.transform=`rotateY(${a}deg)`;const k=((a%360)+360)%360;f.style.setProperty('--hx',`${50+Math.sin(a*Math.PI/180)*50}%`)};
-  f.addEventListener('animationend',()=>{f.classList.remove('reveal');set(0)});
+  const set=a=>{f.style.transform=`rotateY(${a}deg)`;const k=((a%360)+360)%360;f.classList.toggle('showback',k>90&&k<270);f.style.setProperty('--hx',`${50+Math.sin(a*Math.PI/180)*50}%`)};
+  if(f.classList.contains('reveal')){f.classList.add('showback');setTimeout(()=>f.classList.remove('showback'),720)}
+  f.addEventListener('animationend',e=>{if(e.target!==f)return;f.classList.remove('reveal');set(0)});
   f.addEventListener('pointerdown',e=>{sx=e.clientX;base=ang;f.classList.add('drag');f.setPointerCapture?.(e.pointerId)});
   f.addEventListener('pointermove',e=>{if(sx==null)return;ang=base+(e.clientX-sx)*0.9;set(ang)});
   const up=e=>{if(sx==null)return;const moved=Math.abs(e.clientX-sx);sx=null;f.classList.remove('drag');if(moved<6)ang=base+180;ang=Math.round(ang/180)*180;set(ang);SFX.pop()};
