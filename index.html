@@ -247,7 +247,7 @@ button{font:inherit;color:inherit}
 @keyframes blink{50%{opacity:0}}
 </style>
 <div class="modal" id="modal"><div class="card" id="mc"></div></div>
-<div id="title"><p>かわに ながれついた おとこのこの おはなし</p><h1>つりものがたり</h1><p class="go">― タップしてはじめる ―</p></div>
+<div id="title"><p>母さんとふたり、川べりの定食屋</p><h1>つりものがたり</h1><p class="go">― タップしてはじめる ―</p></div>
 
 <script>
 {
@@ -404,17 +404,21 @@ let save={c:{}};
 try{save=JSON.parse(localStorage.getItem('nushi-save'))||save;save.c=save.c||{}}catch(e){}
 const persist=()=>{try{localStorage.setItem('nushi-save',JSON.stringify(save))}catch(e){}};
 const known=()=>Object.keys(save.c).length;
-const HUTLV=[{n:'ボロや',p:0},
- {n:'なおした こや',p:6000,d:'あなを ふさぐ。おきゃくが ちょっと ふえる'},
- {n:'かわの さかなや',p:18000,d:'かんばんと のれんで おみせらしく。おきゃくが ふえる'},
- {n:'かわの さかなや ほんてん',p:50000,d:'りっぱに たてなおす。どんどん きて たかく うれる'}];
+const HUTLV=[{n:'川べり定食屋',p:0},
+ {n:'なおした 定食屋',p:6000,d:'あなを ふさぐ。おきゃくが ちょっと ふえる'},
+ {n:'かわの 定食屋',p:18000,d:'かんばんと のれんで おみせらしく。おきゃくが ふえる'},
+ {n:'かわの 定食屋 ほんてん',p:50000,d:'りっぱに たてなおす。どんどん きて たかく うれる'}];
 const SHOPK=[{every:1,no:0.35,mul:1,max:2},{every:1.3,no:0.28,mul:1,max:2},{every:1.7,no:0.2,mul:1.1,max:3},{every:2.3,no:0.12,mul:1.25,max:3}];
 const hutLv=()=>save.hut||0;
 const STAFF=[
  {id:'take',n:'タケシ',who:'きんじょの おにいちゃん',p:500,lv:0,cut:0.1,no:0.15,mul:0.9,d:'やすいけど つい おまけしちゃう。',sell:['まいど！','あ、おまけしときます','ありがとうございました！'],look:{hat:'cap',top:'run',bottom:'shorts',shoes:'sneak',hairC:'#2a1e14'}},
  {id:'hana',n:'おハナさん',who:'まちの おばあちゃん',p:3000,lv:1,cut:0.2,no:-0.12,mul:1,d:'にこにこ。よく かってもらえる。',sell:['ありがとねえ','また きてねえ','いい さかなでしょう'],look:{top:'samue',bottom:'ai',shoes:'zori',hairC:'#d8d6ce'}},
  {id:'gen',n:'ゲンさん',who:'もと りょうし',p:10000,lv:2,cut:0.25,no:0,mul:1.2,fish:1,d:'たかく うってくれる。ひまなら つってきて ならべてくれる。',sell:['へい、まいど','こいつは うまいぜ','まいどあり'],look:{hat:'kasa',top:'vest',bottom:'work',shoes:'boots',hairC:'#9a9a92'}}];
-const staffS=()=>STAFF.find(x=>x.id===save.staff)||null;
+const mother = {id:'mother', n:'母さん', cut:0, no:0, mul:1, look:{top:'samue',bottom:'ai',shoes:'zori',hairC:'#513927'}};
+const hiredStaff = () => STAFF.find(x => x.id === save.staff);
+const staffS = () => hiredStaff() || mother;
+const mealName = fish => FISH[fish.f].n + (/ウナギ|ナマズ/.test(FISH[fish.f].n) ? 'のかば焼き定食' : 'の塩焼き定食');
+const mealPrice = fish => 300 + Math.round(ival(fish) / 10) * 10;
 
 /* ---- map ---- */
 const hs=(c,r)=>{const v=Math.sin(c*127.1+r*311.7)*43758.5;return v-Math.floor(v)};
@@ -451,7 +455,7 @@ for(let r=48;r<=81;r++){setP(6,r);setP(7,r)}for(let c=2;c<=7;c++){setP(c,54);set
 for(const b of[HUT,FISHB,YORO,TACK,LURE,ESA])for(let r=b.r;r<=b.r+2;r++)for(let c=b.c;c<b.c+b.w;c++)MAP[r][c]='H';
 
 const DOOR={x:3.5*T,y:59*T+5};
-const DOORS=[{id:'home',x:3.5*T,y:59*T+5,n:'ボロや',ly:HUT.r*T-10},{id:'fish',x:4*T,y:80*T+5,n:'さかなや',ly:FISHB.r*T-10},{id:'yoro',x:10.5*T,y:80*T+5,n:'よろずや',ly:YORO.r*T-10},{id:'tackle',x:3.5*T,y:54*T+5,n:'つりぐや',ly:TACK.r*T-10},{id:'lure',x:18.5*T,y:47*T+5,n:'ルアーや',ly:LURE.r*T-10},{id:'esa',x:24*T,y:47*T+5,n:'えさや',ly:ESA.r*T-10}];
+const DOORS=[{id:'home',x:3.5*T,y:59*T+5,n:'川べり定食屋',ly:HUT.r*T-10},{id:'fish',x:4*T,y:80*T+5,n:'さかなや',ly:FISHB.r*T-10},{id:'yoro',x:10.5*T,y:80*T+5,n:'よろずや',ly:YORO.r*T-10},{id:'tackle',x:3.5*T,y:54*T+5,n:'つりぐや',ly:TACK.r*T-10},{id:'lure',x:18.5*T,y:47*T+5,n:'ルアーや',ly:LURE.r*T-10},{id:'esa',x:24*T,y:47*T+5,n:'えさや',ly:ESA.r*T-10}];
 /* signed distance to shore, per tile */
 const SD=[];{const q=[];for(let r=0;r<ROWS;r++){SD.push([]);for(let c=0;c<COLS;c++)SD[r].push(0)}
   for(const want of[true,false]){const D=MAP.map(row=>row.map(()=>-1));const qq=[];
@@ -590,7 +594,7 @@ if(save.p){const[c,r]=[Math.floor(save.p[0]/T),Math.floor(save.p[1]/T)];if(walk(
 if(save.bait!=null)S.bait=save.bait;
 S.lying=!save.intro;
 if(!(save.baits||[0]).includes(S.bait))S.bait=0;
-save.m=save.m||0;save.clock=save.clock??7;save.vol=save.vol??2;save.bag=save.bag||[];save.cap=save.cap||5;save.baits=save.baits||[0];save.shelf=save.shelf||[];save.own=save.own||['shorts'];save.wear=save.wear||{hat:null,top:null,bottom:'shorts',shoes:null};
+save.m=save.m||0;save.clock=save.clock??7;save.vol=save.vol??2;save.bag=save.bag||[];save.cap=save.cap||5;save.baits=save.baits||[0];save.caseN=save.caseN||2;save.servings=save.servings||0;save.shelf=save.shelf||[];save.own=save.own||['shorts'];save.wear=save.wear||{hat:null,top:null,bottom:'shorts',shoes:null};
 const $=id=>document.getElementById(id);
 const hint=t=>{};
 function ui(){const full=save.bag.length>=save.cap;$('bag').textContent=`ボックス ${save.bag.length}/${save.cap}`;$('bag').classList.toggle('full',full);$('eqBtn').disabled=S.mode!=='idle';$('zkBtn').textContent=`ずかん ${known()}/${FISH.length}`;$('money').textContent=save.m.toLocaleString()+'円'}
@@ -1251,7 +1255,7 @@ if(save.rods==null){save.rods=[...Array((save.rod||0)+1).keys()];save.rodEq=save
 save.reels=save.reels||[0];save.reelEq=save.reelEq||0;
 const rodS=()=>{const r=RODS[save.rodEq||0],l=REELS[save.reelEq||0];return{max:r.max,cast:r.cast,c:r.c,rk:r.rk,rc:l.c,rrk:l.rk,lim:100,reel:l.reel,dr:l.dr,tg:l.tg}};
 const maxT=m=>m>900?'どんな さかなも':m+'cmまで';
-const CASES=[{v:5,n:'ちいさい れいぞうケース',p:1500,d:'さかなを 5ひき ならべられる'},{v:8,n:'おおきい れいぞうケース',p:8000,d:'さかなを 8ひき ならべられる'},{v:12,n:'おみせの ショーケース',p:20000,d:'さかなを 12ひき ならべられる 大きな ケース'}];
+const CASES=[{v:5,n:'ちいさい いけす',p:1500,d:'さかなを 5ひき ならべられる'},{v:8,n:'おおきい いけす',p:8000,d:'さかなを 8ひき ならべられる'},{v:12,n:'おみせの いけす',p:20000,d:'さかなを 12ひき ならべられる 大きな ケース'}];
 const M={id:'',tab:'',slot:'hat',sel:null};
 const tabs=list=>`<div class="tabs">${list.map(([k,n])=>`<button class="btn" data-tab="${k}" aria-pressed="${M.tab===k}">${n}</button>`).join('')}</div>`;
 function openMenu(id,tab){S.keys={};S.joy=null;M.id=id;M.tab=tab||{home:'shelf',fish:'sell',yoro:'case',tackle:'rod'}[id]||'';M.sel=null;renderMenu()}
@@ -1270,7 +1274,7 @@ function drawPreview(){const cvp=$('pv');if(!cvp)return;const pc=cvp.getContext(
   const o={...save.wear};if(M.sel)o[M.slot]=M.sel;
   pc.save();pc.scale(5,5);[['d',12],['r',32],['l',51],['u',70]].forEach(([d,x])=>{pc.fillStyle='rgba(0,0,0,.25)';pc.fillRect(x-5,20,11,2);drawHero(pc,o,d,0,x,17)});pc.restore()}
 const bName=b=>b.u?uqName(b.f):(b.g?'きんいろ ':'')+FISH[b.f].n;
-const bagList=(mul,act)=>save.bag.length?`<div class="items">${save.bag.map((b,i)=>`<button class="btn" data-${act}="${i}"><span>${b.t?rkBadge(b.t)+' ':''}${bName(b)} ${b.s}cm</span><small>${Math.round(ival(b)*mul/10)*10}円</small></button>`).join('')}</div>`:'<p>ボックスは からっぽ。</p>';
+const bagList=(mul,act)=>save.bag.length?`<div class="items">${save.bag.map((b,i)=>`<button class="btn" data-${act}="${i}"><span>${b.t?rkBadge(b.t)+' ':''}${bName(b)} ${b.s}cm</span><small>${act==='put'?'いけすへ':Math.round(ival(b)*mul/10)*10+'円'}</small></button>`).join('')}</div>`:'<p>ボックスは からっぽ。</p>';
 function renderMenu(){
   let h='',body='';const yen=`<span>${save.m.toLocaleString()}円</span>`;
   const gear=(L,own,kind,stat)=>`<div class="items">${L.map((r,i)=>{const o=own.includes(i);return`<button class="btn" data-${kind}="${i}" ${o||save.m<r.p?'disabled':''}><span>${rkBadge(r.rk)} ${r.n}<br><small>${stat(r)}</small></span><small>${o?'もってる':r.p+'円'}</small></button>`}).join('')}</div>`;
@@ -1283,7 +1287,7 @@ function renderMenu(){
   }else if(M.id==='fish'){
     if(!save.riv&&hutLv()>=1)save.riv=1;const rv=save.riv||0,has=t=>save.bag.some(b=>(b.t||0)>=t),nushi=!!save.c['ふちのぬし'];
     const RL=['おう ぼうず。かってやるよ。……やすいけどな',
-      'ボロやで さかなを うってるそうだな。……SRいじょうの さかなを もってきたら、みとめてやる',
+      '川べり定食屋で さかなを うってるそうだな。……SRいじょうの さかなを もってきたら、みとめてやる',
       'なかなか やるな。だが つぎは URいじょうだ！ できるもんならな',
       'まいったよ。……ふちのぬしを つったら、まちじゅうに じまんしてやる',
       'よう、まちいちばんの つりびと！ いつでも こいよ'];
@@ -1300,8 +1304,8 @@ function renderMenu(){
   }else if(M.id==='lure'){
     h=`<h2>ルアーや${yen}</h2><p>「ピカピカで さかなを さそうんだ」</p>`;body=baitList(LURES);
   }else if(M.id==='yoro'){
-    h=`<h2>よろずや${yen}</h2><p>「${M.tab==='hito'?'みせばんを さがしてるのかい？':'いらっしゃい。なんでも あるよ'}」</p>`+tabs([['case','ショーケース'],['fuku','ふく'],['hito','ひとさがし']]);
-    if(M.tab==='hito'){const cur=staffS();
+    h=`<h2>よろずや${yen}</h2><p>「${M.tab==='hito'?'みせばんを さがしてるのかい？':'いらっしゃい。なんでも あるよ'}」</p>`+tabs([['case','いけす'],['fuku','ふく'],['hito','ひとさがし']]);
+    if(M.tab==='hito'){const cur=hiredStaff();
       body=(save.caseN?'':'<p>「まずは ケースを おかないとねえ」</p>')+`<div class="items">${STAFF.map((x,i)=>{const lock=hutLv()<x.lv,me=cur&&cur.id===x.id;
         return`<button class="btn" data-hire="${i}" ${me||cur||lock||!save.caseN||save.m<x.p?'disabled':''}><span>${lock?'？？？':x.n+'（'+x.who+'）'}<br><small>${lock?'おみせを なおすと きてくれるかも':x.d+'<br>うれたら '+Math.round(x.cut*100)+'% あげる'}</small></span><small>${me?'やとってる':lock?'':'やとう '+x.p+'円'}</small></button>`}).join('')}</div>`+(cur?`<p style="margin-top:10px">いまは${cur.n}が みせばんを してるよ。ひとりだけ やとえる。</p><button class="btn" data-act="fire">${cur.n}にやめてもらう</button>`:'');}
     else if(M.tab==='case')body=`<div class="items">${CASES.map((c,i)=>{const own=(save.caseN||0)>=c.v;return`<button class="btn" data-case="${i}" ${own||save.m<c.p?'disabled':''}><span>${c.n}<br><small>${c.d}</small></span><small>${own?'もってる':c.p+'円'}</small></button>`}).join('')}</div>`;
@@ -1310,11 +1314,11 @@ function renderMenu(){
     const lv=hutLv(),nx=HUTLV[lv+1],cur=staffS();
     h=`<h2>${HUTLV[lv].n}${yen}</h2>`+tabs([['shelf','おみせ'],['fix','なおす'],['kigae','きがえ']]);
     if(M.tab==='fix'){
-      body=`<p>${['あなだらけ。あまもりも ひどい。','あなは ふさいだ。でも まだ おみせっぽくない。','のれんの かかった さかなや。','まちいちばんの さかなや！'][lv]}</p>`+(nx?`<div class="items"><button class="btn" data-fix="1" ${save.m<nx.p?'disabled':''}><span>${nx.n}にする<br><small>${nx.d}</small></span><small>${nx.p.toLocaleString()}円</small></button></div>`:'<p>もう なおすところは ないよ。</p>');}
+      body=`<p>${['あなだらけ。あまもりも ひどい。','あなは ふさいだ。でも まだ おみせっぽくない。','のれんの かかった 定食屋。','まちいちばんの 定食屋！'][lv]}</p>`+(nx?`<div class="items"><button class="btn" data-fix="1" ${save.m<nx.p?'disabled':''}><span>${nx.n}にする<br><small>${nx.d}</small></span><small>${nx.p.toLocaleString()}円</small></button></div>`:'<p>もう なおすところは ないよ。</p>');}
     else if(M.tab==='shelf'){
-      if(!save.caseN)body='<p>がらんとした ボロや。すきまかぜが ぴゅう。</p><p>……ここで なにか うれたらな。</p>';
-      else{const sl=[];for(let i=0;i<save.caseN;i++){const f=save.shelf[i];sl.push(`<div>${f?`<strong>${bName(f)}</strong>${f.s}cm・${ival(f)}円`:'<strong>あき</strong>&nbsp;'}</div>`)}
-        body=`<p>ひょうばん：${'★'.repeat(repStars())}${'☆'.repeat(5-repStars())}　おきゃく：${SHOP.length}にん</p><p style="font-size:13px;opacity:.75">おきゃくさんが レジに ならんだら、レジの うしろに 立つと うれるよ</p><p>みせばん：${cur?cur.n+'（うれたら '+Math.round(cur.cut*100)+'% あげる）':'いない。るすだと おきゃくが かえっちゃう'}</p><p>ショーケース</p><div class="zk">${sl.join('')}</div><p style="margin-top:12px">ボックスの さかな</p>`+bagList(1,'put');}
+      if(!save.caseN)body='<p>がらんとした 川べり定食屋。すきまかぜが ぴゅう。</p><p>……ここで なにか うれたらな。</p>';
+      else{const sl=[];for(let i=0;i<save.caseN;i++){const f=save.shelf[i];sl.push(`<div>${f?`<strong>${bName(f)}</strong>${f.s}cm<br>${mealName(f)}・基本 ${mealPrice(f)}円`:'<strong>あき</strong>&nbsp;'}</div>`)}
+        body=`<p>ひょうばん：${'★'.repeat(repStars())}${'☆'.repeat(5-repStars())}　おきゃく：${SHOP.length}にん</p><p style="font-size:13px;opacity:.75">下の魚をタップして、いけすへ。釣りに出ている間も定食を出すよ。</p><p>みせばん：${cur.n}</p><p>席数：${tableCount()}席　出した定食：${save.servings}食</p><p>いけす</p><div class="zk">${sl.join('')}</div><p style="margin-top:12px">ボックスの さかな</p>`+bagList(1,'put');}
     }else body=fuku(true);
   }
   showCard(h+body+'<button class="btn" data-close>でる</button>');drawPreview();
@@ -1335,7 +1339,7 @@ $('mc').addEventListener('click',e=>{
   else if(sl){M.slot=sl.dataset.slot;M.sel=null}
   else if(it)M.sel=it.dataset.item;
   else if(se){SFX.coin();const b=save.bag.splice(+se.dataset.sell,1)[0];save.m+=Math.round(ival(b)*buyRate()/10)*10}
-  else if(pu){const i=[...Array(save.caseN).keys()].find(k=>!save.shelf[k]);if(i==null){banner('ショーケースがいっぱいだ',1.2)}else{save.shelf[i]=save.bag.splice(+pu.dataset.put,1)[0]}}
+  else if(pu){const i=[...Array(save.caseN).keys()].find(k=>!save.shelf[k]);if(i==null){banner('いけすがいっぱいだ',1.2)}else{save.shelf[i]=save.bag.splice(+pu.dataset.put,1)[0]}}
   else if(ca&&!ca.disabled){const c=CASES[+ca.dataset.case];save.m-=c.p;save.caseN=c.v;banner(`${c.n}を おいた`,1.8)}
   else if(ac&&!ac.disabled){const a=ac.dataset.act,i=item(M.slot,M.sel);
     if(a==='riv'){const rv=save.riv||0;SFX.land(4);
@@ -1354,7 +1358,7 @@ $('mc').addEventListener('click',e=>{
 let ROOM=null;
 const RW=11,RH=13,RDX=[4.5*T,6.5*T];
 const ROOMS={
- home:{n:'ボロや',obs:[[18,40,40,24],[124,38,30,18],[22,86,102,26],[134,118,30,14],[22,112,22,14]],
+ home:{n:'川べり定食屋',obs:[[18,40,40,24],[124,38,30,18],[22,86,102,26],[134,118,30,14],[22,112,22,14]],
    zones:[{x:139,y:66,a:'kigae'},{x:72,y:76,a:'shelf'},{x:38,y:72,a:'futon'}]},
  fish:{n:'さかなや',obs:[[24,52,128,16],[18,84,22,40],[136,84,22,40]],keeper:{x:88,y:44,look:{hat:'bucket',top:'vest',bottom:'work',shoes:'boots',hairC:'#6a6a62'}},
    zones:[{x:88,y:76,a:'fish:sell'}]},
@@ -1416,6 +1420,7 @@ refreshHut();
 function enterRoom(id){ROOM=id;S.ox=S.x;S.oy=S.y;S.x=(RDX[0]+RDX[1])/2;S.y=(RH-1)*T-4;S.fx=0;S.fy=-1;S.cx=null;S.atZone=null;S.keys={};banner(ROOMS[id].n,1.2)}
 function exitRoom(){const d=DOORS.find(d=>d.id===ROOM);ROOM=null;S.x=d.x;S.y=d.y+10;S.fx=0;S.fy=1;S.cx=null;S.atDoor=d.id}
 function roomBlocked(x,y){
+  if(ROOM==='home'&&tables.slice(0,tableCount()).some(t=>Math.abs(t.x-x)<14&&y>t.y-4&&y<t.y+10))return true;
   for(const[a,c]of[[-5,-3],[5,-3],[-5,6],[5,6]]){const px=x+a,py=y+c;
     if(px<T+1||px>(RW-1)*T-1||py<2*T+2)return true;
     if(py>(RH-1)*T&&(px<RDX[0]||px>RDX[1]))return true;
@@ -1436,11 +1441,11 @@ function drawShopRoom(camX,camY){const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(
   // big refrigerated case
   const n=save.caseN||0;
   if(!n){R(24,92,98,16,'#3a2414');R(25,93,96,6,'#6e5a42');R(28,99,3,10,'#3a2414');R(114,99,3,10,'#3a2414')}
-  else{R(21,82,104,32,'#1a120a');R(22,83,102,30,'#b8c4cc');R(22,83,102,3,'#e8eef0');R(23,86,100,20,'#cfe8f0');
+  else{R(21,82,104,32,'#1a120a');R(22,83,102,30,'#b8c4cc');R(22,83,102,3,'#e8eef0');R(23,86,100,20,'#408f99');
     for(let y=88;y<106;y+=2)for(let x=24;x<122;x+=2)if(((x+y)>>1)%3===0)R(x,y,1,1,'#ffffff');
     for(let i=0;i<n;i++){const[sx,sy]=slotPos(i),f=save.shelf[i];
       R(sx-6,sy+4,12,2,'#e8f6fa');
-      if(f){const L=Math.min(16,(100/Math.min(6,n))*0.78);g.save();g.translate(Math.round(sx-camX),Math.round(sy-camY));drawFish(g,0,0,L,looksF(f.f,f.g,f.u),1,false);g.restore();
+      if(f){const L=Math.min(16,(100/Math.min(6,n))*0.78);g.save();g.translate(Math.round(sx-camX+2*Math.sin(S.t*2+i)),Math.round(sy-camY+Math.sin(S.t+i)));drawFish(g,0,0,L,looksF(f.f,f.g,f.u),1,false);g.restore();
         R(sx-4,sy+5,8,3,'#ffffff');R(sx-4,sy+5,1,3,'#d84a3a');if(f.t)R(sx+2,sy+5,2,3,rcss(f.t))}}
     R(22,106,102,7,'#8a98a2');R(22,106,102,1,'#e8eef0');R(30,108,86,2,'#6a7880');
     g.globalAlpha=0.25;R(24,84,6,20,'#ffffff');g.globalAlpha=1;
@@ -1448,12 +1453,26 @@ function drawShopRoom(camX,camY){const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(
   // register counter
   R(133,116,32,18,'#2a1d12');R(134,117,30,16,'#8a5a32');R(134,117,30,3,'#b07a48');R(140,110,12,8,'#5a5a62');R(141,111,10,4,'#7ad07a');R(152,113,6,4,'#d8d8de');
   // who stands where (sorted by y)
-  const st=staffS(),meAt=Math.hypot(S.x-REG.x,S.y-REG.y)<14,list=[];
-  SHOP.forEach(c=>list.push({y:c.y,f:()=>{const dir=c.st==='queue'||c.st==='pick'?'u':Math.abs(c.fx)>Math.abs(c.fy)?(c.fx>0?'r':'l'):(c.fy>0?'d':'u'),fr=(c.st==='queue'||c.st==='pick')?0:Math.floor(c.step)%4,x=Math.round(c.x-camX),y=Math.round(c.y-camY);
-    g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x-5,y+6,11,2);drawHero(g,c.look,dir,fr,x,y);
-    if(c.st==='queue'||c.st==='toq'){const k=Math.max(0,1-c.wait/c.pat);g.fillStyle='#1a120a';g.fillRect(x-7,y-18,14,3);g.fillStyle=k>0.5?'#6ae07a':k>0.25?'#ffc83a':'#ff5a6a';g.fillRect(x-6,y-17,Math.round(12*k),1)}
-    if(c.slot>=0&&(c.st==='toq'||c.st==='queue')&&save.shelf[c.slot]){g.save();g.translate(x+5,y-2);drawFish(g,0,0,9,looksF(save.shelf[c.slot].f),1,false);g.restore()}}}));
-  if(st&&!meAt)list.push({y:REG.y,f:()=>{const x=Math.round(REG.x-camX),y=Math.round(REG.y-camY);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x-5,y+6,11,2);drawHero(g,st.look,'d',0,x,y)}});
+  const list=[];
+  for(const [i,table] of tables.slice(0,tableCount()).entries()){
+    const {x,y}=table;
+    R(x-6,y-5,12,9,'#643f2a');R(x-5,y-4,10,6,'#bf6552');
+    list.push({y:y+3,f:()=>{
+      R(x-11,y+7,3,4,'#503724');R(x+8,y+7,3,4,'#503724');
+      R(x-13,y+2,26,7,'#65402b');R(x-12,y+2,24,5,'#deb679');
+      if(SHOP.some(c=>c.seat===i&&c.st==='eating')){
+        R(x-9,y+2,18,4,'#773e2c');R(x-7,y+2,4,2,'#fff6dc');R(x,y+2,6,2,'#e4a65e');
+      }
+    }});
+  }
+  for(const c of SHOP)list.push({y:c.y,f:()=>{
+    const seated=['ordered','cooking','serving','eating'].includes(c.st);
+    const dir=seated?'d':Math.abs(c.fx)>Math.abs(c.fy)?(c.fx>0?'r':'l'):(c.fy>0?'d':'u');
+    drawHero(g,c.look,dir,seated?0:Math.floor(c.step)%4,Math.round(c.x-camX),Math.round(c.y-camY)+(seated?2:0));
+  }});
+  list.push({y:cook.y,f:()=>{drawHero(g,staffS().look,'d',Math.floor(cook.step||0)%4,Math.round(cook.x-camX),Math.round(cook.y-camY));
+    if(SHOP.some(c=>c.st==='serving'))R(cook.x-6,cook.y-5,12,3,'#ffe2a1');
+  }});
   list.push({y:S.y,f:()=>drawPlayer(S.x-camX,S.y-camY,camX,camY)});
   list.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
   S.coins=(S.coins||[]).filter(q=>{q.t+=1/60;q.x+=q.vx/60;q.y+=q.vy/60;q.vy+=200/60;return q.t<0.9});S.coins.forEach(q=>{R(q.x-1,q.y-1,3,3,'#ffd84a');R(q.x-1,q.y-1,1,1,'#fff6c0')});
@@ -1480,8 +1499,18 @@ const toast=t=>{S.toasts.push({s:t,t:0});if(S.toasts.length>3)S.toasts.shift()};
 const atHome=()=>ROOM==='home'||(!ROOM&&Math.hypot(S.x-DOORS[0].x,S.y-DOORS[0].y)<5*T);
 /* ---- the hut shop: browse -> queue at the register -> checkout ---- */
 const SHOP=[];save.rep=save.rep??30;if(save.caseN===3)save.caseN=5;if(save.caseN===6)save.caseN=8;(save.shelf||[]).forEach(f=>{if(f)delete f.res});
-const REG={x:150,y:106},QPOS=[[150,148],[150,164],[132,172],[114,178],[96,182],[78,184]],RDOOR=[88,190];
+const REG={x:150,y:106},RDOOR=[88,190];
 const repStars=()=>Math.max(1,Math.min(5,Math.round(save.rep/20)));
+const tables = [{x:50,y:148},{x:126,y:148},{x:50,y:174},{x:126,y:174}];
+const tableCount = () => Math.min(4, 2 + hutLv());
+const cook = {x:88,y:126};
+function stepToward(person,x,y,dt,speed){
+  const dx=x-person.x, dy=y-person.y, distance=Math.hypot(dx,dy);
+  if(distance<=dt*speed){person.x=x;person.y=y;return true}
+  person.x+=dx/distance*dt*speed;person.y+=dy/distance*dt*speed;
+  person.fx=dx/distance;person.fy=dy/distance;person.step=(person.step||0)+dt*8;
+  return false;
+}
 function slotPos(i){const n=save.caseN||1,cols=Math.min(6,n),row=Math.floor(i/6),c=i%6;return[24+(c+0.5)*(100/cols),94+(n>6?row*9:5)]}
 function npcUpdate(dt){
   npcT-=dt;STF.sT-=dt;const K=SHOPK[hutLv()],st=staffS();
@@ -1506,39 +1535,56 @@ function enterShop(n){const c={look:n.look,x:RDOOR[0],y:RDOOR[1],tx:RDOOR[0],ty:
   SHOP.push(c);if(ROOM!=='home')toast('おきゃくさんが おみせに きた')}
 function leaveShop(c,line,mood){c.st='out';c.tx=RDOOR[0];c.ty=RDOOR[1]+10;c.say=line;c.sT=2.2;if(c.slot>=0&&save.shelf[c.slot])delete save.shelf[c.slot].res;c.slot=-1;
   if(mood<0){save.rep=Math.max(0,save.rep+mood);if(ROOM!=='home')toast('おきゃくさんが まちくたびれて かえった…')}persist()}
-let regT=0;S.combo=0;S.lastSale=-99;S.coins=[];
-function shopUpdate(dt){const K=SHOPK[hutLv()],st=staffS();
-  const queue=SHOP.filter(c=>c.st==='queue'||c.st==='toq').sort((a,b)=>a.qi-b.qi);
-  queue.forEach((c,i)=>{c.qi=i;c.tx=QPOS[Math.min(i,QPOS.length-1)][0];c.ty=QPOS[Math.min(i,QPOS.length-1)][1]});
-  for(let k=SHOP.length-1;k>=0;k--){const c=SHOP[k];c.sT-=dt;c.t+=dt;
-    const dx=c.tx-c.x,dy=c.ty-c.y,l=Math.hypot(dx,dy),sp=40*dt;if(l>sp){c.x+=dx/l*sp;c.y+=dy/l*sp;c.fx=dx/l;c.fy=dy/l;c.step+=dt*8}else{c.x=c.tx;c.y=c.ty}
-    const at=l<=sp;
-    if(c.st==='in'&&at){const free=save.shelf.map((f,i)=>f&&!f.res?i:-1).filter(i=>i>=0);
-      if(!free.length){leaveShop(c,'うりきれか……',0);continue}
-      let pick=c.want!=null?free.find(i=>save.shelf[i].f===c.want):undefined;
-      if(c.want!=null&&pick==null){if(Math.random()<0.5){leaveShop(c,`${FISH[c.want].n} ないのか…`,-1);continue}c.want=null}
-      if(pick==null)pick=free[Math.floor(Math.random()*free.length)];
-      c.slot=pick;save.shelf[pick].res=1;const[sx]=slotPos(pick);c.tx=Math.max(30,Math.min(118,sx));c.ty=122;c.st='look'}
-    else if(c.st==='look'&&at){c.st='pick';c.t=0;c.fx=0;c.fy=-1}
-    else if(c.st==='pick'&&c.t>1.6+Math.random()*0.05){const f=save.shelf[c.slot];if(!f){leaveShop(c,'あれ？',0);continue}
-      c.say=c.want!=null?`あった！ ${FISH[f.f].n}！`:['これに しよう','おいしそう！','いい いろだね'][Math.floor(Math.random()*3)];c.sT=2;c.st='toq';c.qi=99}
-    else if(c.st==='toq'||c.st==='queue'){if(at&&c.st==='toq')c.st='queue';c.wait+=dt;c.fx=0;c.fy=-1;
-      if(c.wait>c.pat){leaveShop(c,'もう いいや…',-3);continue}
-      if(c.wait>c.pat*0.75&&!c.warned){c.warned=1;c.say='まだかなあ…';c.sT=2.5;if(ROOM!=='home')toast('レジで おきゃくさんが まってるよ！')}}
-    else if(c.st==='out'&&at){SHOP.splice(k,1);if(ROUTE.length){const p=ROUTE[ROUTE.length-1];NPC.push({i:ROUTE.length-2,x:p.x,y:p.y,look:c.look,st:'back',fx:0,fy:1,step:0,say:'',sT:0})}}}
-  // checkout at the register
-  const front=SHOP.find(c=>c.st==='queue'&&c.qi===0&&Math.hypot(c.x-QPOS[0][0],c.y-QPOS[0][1])<2);
-  const meAt=ROOM==='home'&&Math.hypot(S.x-REG.x,S.y-REG.y)<14,clerk=!meAt&&st;
-  if(front&&(meAt||clerk)){regT+=dt;if(regT>=(meAt?0.7:2.2)){regT=0;checkout(front,clerk?st:null)}}else regT=0;
+S.combo=0;S.lastSale=-99;S.coins=[];
+function shopUpdate(dt){
+  const order=SHOP.find(c=>c.st==='cooking'||c.st==='serving');
+  if(order){
+    const table=tables[order.seat];
+    if(order.st==='cooking'){
+      if(stepToward(cook,88,126,dt,48)){
+        order.t+=dt;
+        if(order.t>=3){order.st='serving';order.t=0}
+      }
+    }else if(stepToward(cook,table.x+(table.x<88?16:-16),table.y-4,dt,48)){
+      order.st='eating';order.t=0;order.say='いただきます！';order.sT=2;
+    }
+  }else stepToward(cook,88,126,dt,48);
+  for(const c of [...SHOP]){
+    c.sT-=dt;
+    if(c.st==='in'){
+      const seat=tables.slice(0,tableCount()).findIndex((_,i)=>!SHOP.some(g=>g.seat===i));
+      if(seat<0)continue;
+      const available=save.shelf.findIndex(f=>f&&!f.res&&(c.want==null||c.want===f.f));
+      c.slot=available>=0?available:save.shelf.findIndex(f=>f&&!f.res);
+      if(c.slot<0){leaveShop(c,'またくるね',0);continue}
+      save.shelf[c.slot].res=1;c.seat=seat;c.st='aisle';
+    }
+    if(c.st==='aisle'&&stepToward(c,88,tables[c.seat].y,dt,40))c.st='seating';
+    if(c.st==='seating'&&stepToward(c,tables[c.seat].x,tables[c.seat].y,dt,40)){
+      c.st='ordered';c.t=0;c.say=mealName(save.shelf[c.slot])+'！';c.sT=2;
+    }
+    if(c.st==='ordered'&&!SHOP.some(g=>g.st==='cooking'||g.st==='serving')){
+      c.st='cooking';c.t=0;
+    }
+    if(c.st==='eating'){
+      c.t+=dt;
+      if(c.t>=5){checkout(c,staffS());c.seat=null;c.st='exitAisle';c.say='ごちそうさま！'}
+    }
+    if(c.st==='exitAisle'&&stepToward(c,88,c.y,dt,40))c.st='out';
+    if(c.st==='out'&&stepToward(c,RDOOR[0],RDOOR[1]+10,dt,40)){
+      SHOP.splice(SHOP.indexOf(c),1);
+      if(ROUTE.length){const p=ROUTE[ROUTE.length-1];NPC.push({i:ROUTE.length-2,x:p.x,y:p.y,look:c.look,st:'back',fx:0,fy:1,step:0,say:'',sT:0})}
+    }
+  }
 }
 function checkout(c,st){const f=save.shelf[c.slot];if(!f){leaveShop(c,'あれ？',0);return}const K=SHOPK[hutLv()];
   const req=c.want!=null&&f.f===c.want,fast=c.wait<25,now=S.t;S.combo=now-S.lastSale<5?S.combo+1:1;S.lastSale=now;
-  let p=ival(f)*K.mul*(st?st.mul:1)*(req?1.5:1)*(1+Math.min(0.5,(S.combo-1)*0.05));p=Math.round(p/10)*10;const tip=fast&&!st?Math.round(p*0.1/10)*10:0,cut=st?Math.round(p*st.cut/10)*10:0;
-  save.shelf[c.slot]=null;c.slot=-1;save.m+=p+tip-cut;SFX.register(S.combo);c.heart=0;S.coins=S.coins||[];for(let i=0;i<6+Math.min(10,S.combo*2);i++)S.coins.push({x:REG.x+(Math.random()-0.5)*8,y:REG.y-6,vx:(Math.random()-0.5)*60,vy:-60-Math.random()*60,t:0});const mp=$('money');mp.classList.remove('bump');void mp.offsetWidth;mp.classList.add('bump');save.rep=Math.min(100,save.rep+(fast?2:1)+(req?2:0));persist();ui();SFX.coin();
+  let p=mealPrice(f)*K.mul*(st?st.mul:1)*(req?1.5:1)*(1+Math.min(0.5,(S.combo-1)*0.05));p=Math.round(p/10)*10;const tip=fast&&!st?Math.round(p*0.1/10)*10:0,cut=st?Math.round(p*st.cut/10)*10:0;
+  save.servings++;save.shelf[c.slot]=null;c.slot=-1;save.m+=p+tip-cut;SFX.register(S.combo);c.heart=0;S.coins=S.coins||[];for(let i=0;i<6+Math.min(10,S.combo*2);i++)S.coins.push({x:REG.x+(Math.random()-0.5)*8,y:REG.y-6,vx:(Math.random()-0.5)*60,vy:-60-Math.random()*60,t:0});const mp=$('money');mp.classList.remove('bump');void mp.offsetWidth;mp.classList.add('bump');save.rep=Math.min(100,save.rep+(fast?2:1)+(req?2:0));persist();ui();SFX.coin();
   S.floats.push({room:1,x:REG.x,y:REG.y-10,t:0,s:`+${p+tip-cut}円`});if(tip)S.floats.push({room:1,x:REG.x,y:REG.y-24,t:-0.2,s:`チップ +${tip}`});
   if(S.combo>=2)S.pop2={t:0,s:`れんぞく ×${S.combo}！`};
   c.st='out';c.tx=RDOOR[0];c.ty=RDOOR[1]+10;c.say=req?'さがしてたんだ！ ありがとう':['ありがとう！','また くるね','おいしく たべるよ'][Math.floor(Math.random()*3)];c.sT=2.2;
-  if(ROOM!=='home')toast(`${st?st.n+'が ':''}${FISH[f.f].n}が うれた +${p+tip-cut}円`)}
+  if(ROOM!=='home')toast(`${st?st.n+'が ':''}${mealName(f)}を 出した +${p+tip-cut}円`)}
 function drawNPC(camX,camY){
   NPC.forEach(n=>{const dir=Math.abs(n.fx)>Math.abs(n.fy)?(n.fx>0?'r':'l'):(n.fy>0?'d':'u'),fr=n.st==='buy'?0:Math.floor(n.step)%4,x=Math.round(n.x-camX),y=Math.round(n.y-camY);
     g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x-5,y+6,11,2);drawHero(g,n.look,dir,fr,x,y)});
@@ -1559,7 +1605,7 @@ function townHud(){
   S.toasts.forEach((q,i)=>{const y=70+i*30;g.globalAlpha=Math.min(1,(3.2-q.t)*2,q.t*6);g.font='14px DotGothic16, sans-serif';g.textAlign='center';g.textBaseline='middle';const w=g.measureText(q.s).width;win(VW/2-w/2-10,y-11,w+20,22);g.fillStyle='#ffd45a';g.fillText(q.s,VW/2,y+1);g.globalAlpha=1;g.textAlign='left'});
   S.floats=S.floats.filter(f=>(f.t+=1/60)<1.4);
   S.floats.forEach(f=>{if(!!f.room!==(ROOM==='home'))return;const sx=(f.x-S.camX)*P/DPR,sy=(f.y-S.camY)*P/DPR-f.t*30;g.globalAlpha=Math.min(1,(1.4-f.t)*2);g.font='18px DotGothic16, sans-serif';g.textAlign='center';g.fillStyle='#1a120a';g.fillText(f.s,sx+2,sy+2);g.fillStyle='#ffd45a';g.fillText(f.s,sx,sy);g.globalAlpha=1;g.textAlign='left'});
-  if(S.started&&S.lying){const t='……ここは、どこだ？',y=VH*0.7;g.font='19px DotGothic16, sans-serif';const w=g.measureText(t).width;win(VW/2-w/2-16,y,w+32,40);g.fillStyle='#f6ecd0';g.textAlign='center';g.textBaseline='middle';g.fillText(t,VW/2,y+21);g.textAlign='left'}
+  if(S.started&&S.lying){const t='母さん「釣れたら店のいけすへ！」',y=VH*0.7;g.font='19px DotGothic16, sans-serif';const w=g.measureText(t).width;win(VW/2-w/2-16,y,w+32,40);g.fillStyle='#f6ecd0';g.textAlign='center';g.textBaseline='middle';g.fillText(t,VW/2,y+21);g.textAlign='left'}
   if(S.started&&!S.lying&&!save.flick&&S.mode==='idle'&&nearWater()){
     const t='みずに むかって シュッ！',y=VH-110;g.font='18px DotGothic16, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#000a';const w=g.measureText(t).width;g.fillRect(VW/2-w/2-14,y-18,w+28,36);g.fillStyle='#f6ecd0';g.fillText(t,VW/2,y);g.textAlign='left';
     const k=(S.t*0.9)%1,e=k<0.6?0:Math.min(1,(k-0.6)/0.25),hx=VW/2-50+e*110,hy=y-70;
@@ -1626,10 +1672,10 @@ function shopHud(){
   if(ROOM==='home'){SHOP.forEach(c=>{if(c.sT<=0||!c.say)return;const sx=(c.x-S.camX)*P/DPR,sy=(c.y-34-S.camY)*P/DPR;g.font='13px DotGothic16, sans-serif';g.textAlign='center';g.textBaseline='middle';const w=g.measureText(c.say).width;
       g.fillStyle='#1a120a';g.fillRect(sx-w/2-8,sy-12,w+16,24);g.fillStyle='#fffaf0';g.fillRect(sx-w/2-6,sy-10,w+12,20);g.fillRect(sx-3,sy+10,6,4);g.fillStyle='#2a1d12';g.fillText(c.say,sx,sy+1);g.textAlign='left'});
     g.font='13px DotGothic16, sans-serif';g.textBaseline='middle';g.textAlign='left';const t=`ひょうばん ${'★'.repeat(repStars())}${'☆'.repeat(5-repStars())}`;win(10,58,g.measureText(t).width+16,22);g.fillStyle='#ffd45a';g.fillText(t,18,70);
-    const q=SHOP.filter(c=>c.st==='queue').length;if(q&&Math.hypot(S.x-REG.x,S.y-REG.y)>=14){const sx=(REG.x-S.camX)*P/DPR,sy=(REG.y-26-S.camY)*P/DPR+Math.sin(S.t*6)*3;bigText('レジへ！',sx,sy,16,'#ffd45a')}
+
     if(S.pop2){S.pop2.t+=1/60;if(S.pop2.t>1.2)S.pop2=null;else{const sx=(REG.x-S.camX)*P/DPR,sy=(REG.y-44-S.camY)*P/DPR-S.pop2.t*14;g.globalAlpha=Math.min(1,(1.2-S.pop2.t)*4);bigText(S.pop2.s,sx,sy,18,'#ff8ad0');g.globalAlpha=1}}}
-  else if(S.started&&!ROOM){const q=SHOP.filter(c=>c.st==='queue'||c.st==='toq').length,inside=SHOP.length;if(inside){const d=DOORS[0],sx=(d.x-S.camX)*P/DPR,sy=(d.ly-26-S.camY)*P/DPR,hurry=SHOP.some(c=>(c.st==='queue')&&c.wait>c.pat*0.75);
-      if(sx>-80&&sx<VW+80&&sy>-30&&sy<VH){const t=hurry?'いそいで！':`おきゃく ${inside}`;g.font='14px DotGothic16, sans-serif';g.textAlign='center';g.textBaseline='middle';const w=g.measureText(t).width;win(sx-w/2-8,sy-11+Math.sin(S.t*5)*2,w+16,22);g.fillStyle=hurry?'#ff6a6a':'#ffd45a';g.fillText(t,sx,sy+Math.sin(S.t*5)*2);g.textAlign='left'}}}}
+  else if(S.started&&!ROOM){const inside=SHOP.length;if(inside){const d=DOORS[0],sx=(d.x-S.camX)*P/DPR,sy=(d.ly-26-S.camY)*P/DPR;
+      if(sx>-80&&sx<VW+80&&sy>-30&&sy<VH){const t=`おきゃく ${inside}`;g.font='14px DotGothic16, sans-serif';g.textAlign='center';g.textBaseline='middle';const w=g.measureText(t).width;win(sx-w/2-8,sy-11+Math.sin(S.t*5)*2,w+16,22);g.fillStyle='#ffd45a';g.fillText(t,sx,sy+Math.sin(S.t*5)*2);g.textAlign='left'}}}}
 function catchNote(){const n=S.cnote;if(!n)return;n.t+=1/60;if(n.t>3.2){S.cnote=null;return}
   const a=Math.min(1,n.t*6,(3.2-n.t)*3),y=88-Math.max(0,0.2-n.t)*80,col=n.tt===11?'#ff8ad0':RAR[n.tt].c;g.globalAlpha=a;g.textBaseline='middle';
   g.font='18px DotGothic16, sans-serif';const main=`${n.name}  ${n.size}cm`,mw=g.measureText(main).width;g.font='13px DotGothic16, sans-serif';const sub=[n.tags,n.box].filter(Boolean).join('  '),sw=g.measureText(sub).width;
