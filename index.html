@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <title>つりものがたり</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Mochiy+Pop+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: スーファミ時代ののどかな釣りゲーム。夏休みの川べり
    IDEA: 画面いっぱいの川を見下ろすドット絵マップ。RPG風の木枠ウィンドウ
@@ -89,6 +89,7 @@ button{font:inherit;color:inherit}
 .pcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
 .pc{--rc:#c8c0b0;position:relative;border-radius:12px;padding:5px;background:linear-gradient(150deg,var(--rc),#fffbe8 45%,var(--rc));box-shadow:0 3px 0 #2a1d1260;border:2px solid #2a1d12;cursor:pointer;text-align:left;font:inherit;color:#2a1d12;width:100%}
 .pc .in{background:linear-gradient(#fff9e6,#f6ecd0);border-radius:7px;padding:5px 6px 6px;border:1px solid #2a1d1240}
+.pc{font-family:'M PLUS Rounded 1c',sans-serif;font-weight:500}.pc .nm span{font-weight:800}
 .pc .nm{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:14px;line-height:1.2}
 .pc .nm small{font-size:10px;opacity:.6}
 .pc .art{position:relative;height:66px;margin:4px 0;border:2px solid #c8a850;border-radius:5px;background:linear-gradient(#d8f2f6,#86c6d2);display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -115,6 +116,28 @@ button{font:inherit;color:inherit}
 .pc.sm .st{font-size:9px;white-space:nowrap}.pc.sm .nm span{white-space:nowrap;overflow:hidden;letter-spacing:-.5px}.pc.sm .dots i{width:6px;height:6px}.pc.sm .rib{font-size:8px;top:6px}
 .bnav{display:flex;align-items:center;justify-content:space-between;margin-top:10px}.bnav .btn{width:auto;margin:0;padding:4px 18px}.bnav span{font-size:15px}
 .rewpg{background:#fff6e4;border-radius:8px;padding:8px}
+.fc2{--rc:#c8c0b0;position:relative;border-radius:16px;padding:9px;margin-top:4px;background:linear-gradient(160deg,#f4f0e4,#cfc8b8 40%,#f4f0e4 60%,#bdb6a6);border:2px solid #2a1d12;box-shadow:0 6px 0 #0004}
+.fc2 .in{border-radius:9px;padding:8px 10px 8px;background:linear-gradient(170deg,color-mix(in srgb,var(--rc) 55%,#fff8e6),color-mix(in srgb,var(--rc) 25%,#fff8e6) 60%,color-mix(in srgb,var(--rc) 45%,#fff8e6));border:2px solid color-mix(in srgb,var(--rc) 70%,#2a1d12)}
+.fc2{font-family:'M PLUS Rounded 1c',sans-serif;font-weight:500;color:#1e1a14}.fc2 b,.fc2 em{font-weight:800}
+.fc2 .ttl{display:flex;align-items:flex-end;gap:8px}.fc2 .ttl .rk{flex:none;position:absolute;left:14px;top:2px;font-size:12px;padding:1px 8px;font-weight:800;box-shadow:0 2px 0 #2a1d12}.fc2 .ttl{padding-top:10px}
+.fc2 .ttl b{font-size:28px;line-height:1.05;flex:1;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc2 .ttl em{font-style:normal;font-size:30px;line-height:1;font-style:italic}.fc2 .ttl em small{font-style:normal;font-size:12px;margin-right:2px}
+.fc2 .art{position:relative;margin:7px 0 0;height:170px;border:3px solid color-mix(in srgb,var(--rc) 50%,#a08040);border-radius:3px;overflow:hidden;box-shadow:inset 0 0 0 2px #fff6}
+.fc2 .art .bg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.fc2 .art .fs{position:absolute;left:8%;width:84%;top:50%;transform:translateY(-50%);image-rendering:pixelated;filter:drop-shadow(0 3px 0 #0003)}
+.fc2.holo .art::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 44%,rgba(255,150,220,.35) 50%,rgba(150,220,255,.35) 56%,transparent 70%);background-size:260% 100%;animation:holo 2.6s linear infinite}
+.fc2.gold{animation:pcglow 1.6s ease-in-out infinite alternate}
+.fc2 .rib2{margin:-2px 4px 0;padding:3px 8px;font-size:11px;font-weight:800;text-align:center;border-radius:0 0 8px 8px;background:linear-gradient(#e8e4da,#c8c2b4);border:1px solid #8a8070;border-top:0}
+.fc2 .mv{display:flex;align-items:center;gap:8px;margin:9px 2px 0;font-size:15px}
+.fc2 .mv .ic{display:inline-flex;gap:2px}.fc2 .mv .ic i{width:18px;height:18px;border-radius:50%;border:2px solid #2a1d12;display:inline-block;background:var(--rc);box-shadow:inset -2px -2px 0 #0002}
+.fc2 .mv b{flex:1;font-size:18px;line-height:1.2}.fc2 .mv em{font-style:italic;font-size:24px}
+.fc2 .mv small{display:block;font-size:12px;font-weight:500;opacity:.7;margin-top:1px}
+.fc2 .bar span:nth-child(odd){font-weight:800;opacity:.75}.fc2 .bar{display:grid;grid-template-columns:auto 1fr;column-gap:8px;row-gap:1px;margin-top:9px;padding:4px 2px;border-top:2px solid color-mix(in srgb,var(--rc) 60%,#2a1d12);border-bottom:2px solid color-mix(in srgb,var(--rc) 60%,#2a1d12);font-size:12px}
+.fc2 .fl{margin-top:7px;font-size:13px;line-height:1.55;text-align:right}
+.fc2 .ft{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:11px;font-weight:800;opacity:.85}
+.fc2 .dots{display:flex;gap:3px}.fc2 .dots i{width:12px;height:12px;border-radius:50%;border:1px solid #2a1d1260;background:#e4dcc4}
+.fc2 .rib{position:absolute;right:16px;top:-8px;background:linear-gradient(90deg,#ff9ac0,#ffe08a,#9ae0ff);font-size:11px;padding:1px 8px;border-radius:6px;border:1px solid #2a1d12}
+.pc .art .bgs{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}.pc .art img.fsm{position:relative;width:88%}
 .pc.big{cursor:default;margin-top:6px}.pc.big .art{height:150px}.pc.big .nm{font-size:22px}.pc.big .st{font-size:13px}.pc.big .dots i{width:14px;height:14px}
 .pc.big .ds{font-size:13px;margin:6px 0 2px;padding:6px;background:#fff8;border-radius:5px}
 .tag{font-size:14px;color:#b3341c}
@@ -688,6 +711,30 @@ function rkCount(){let got=0,all=0,uq=0;FISH.forEach(f=>{const L=rkRange(f),r=sa
 const ART=new Map();function artURL(fi,uq){const k=fi+'|'+(uq?1:0);if(!ART.has(k)){const f=uq?uqF(FISH[fi],fi):FISH[fi],sp=fishSprite(f,56);ART.set(k,sp.cv.toDataURL())}return ART.get(k)}
 const ZONEOF=fi=>ZONES.map((z,i)=>z.f.some(([j])=>j===fi)?z.n:null).filter(Boolean).join('・');
 const rcss=t=>t===11?'#ff9ad0':RAR[t].c;
+const BGC=new Map();function sceneURL(z){if(BGC.has(z))return BGC.get(z);const W=96,H=54,c2=document.createElement('canvas');c2.width=W;c2.height=H;const b=c2.getContext('2d'),R=(x,y,w,h,c)=>{b.fillStyle=c;b.fillRect(x,y,w,h)};
+  const Z=ZONES[z],sky=z===3?['#cfe8e4','#a8d4cc']:['#e6f4f0','#cfe8d8'];for(let y=0;y<20;y++){R(0,y,W,1,y<10?sky[0]:sky[1])}
+  for(let i=0;i<9;i++){const x=i*12+((i*7)%5),h=10+((i*13)%8);R(x+4,20-h,2,h,'#6a4a2a');b.fillStyle=Z.gp[0];b.beginPath();b.arc(x+5,20-h,6+(i%3),0,7);b.fill();b.fillStyle=Z.gp[2];b.beginPath();b.arc(x+3,18-h,3,0,7);b.fill()}
+  R(0,18,W,4,Z.gp[1]);for(let x=0;x<W;x+=3)R(x,16+((x*7)%3),1,3,Z.gp[0]);
+  for(let y=22;y<H;y++){const k=(y-22)/(H-22),c=Z.wp[Math.min(7,Math.floor(1+k*5))];R(0,y,W,1,c)}
+  for(let i=0;i<14;i++)R((i*29)%W,24+((i*17)%28),5+(i%3)*2,1,'#ffffff50');
+  b.fillStyle='rgba(255,250,220,.18)';[[10,0],[40,0],[70,0]].forEach(([x])=>{b.beginPath();b.moveTo(x,0);b.lineTo(x+6,0);b.lineTo(x+20,H);b.lineTo(x+12,H);b.fill()});
+  R(0,H-5,W,5,'#00000018');for(let i=0;i<6;i++){const x=(i*19)%W;R(x,H-4,6,3,'#7a7466');R(x+1,H-5,4,1,'#9a9484')}
+  const u=c2.toDataURL();BGC.set(z,u);return u}
+const zoneIdx=fi=>{const k=ZONES.findIndex(z=>z.f.some(([j])=>j===fi));return k<0?1:k};
+const FAM={trout:'サケの なかま',minnow:'かわの こざかな',carp:'コイの なかま',cat:'ナマズの なかま',eel:'ウナギの なかま',scul:'カジカの なかま',bass:'スズキの なかま',snake:'ライギョの なかま'};
+function bigCard(fi,uqv){const f=FISH[fi],r=save.c[f.n],no=String(fi+1).padStart(2,'0'),bt=r.bt||f.r,show=uqv&&r.uq,rk=r.rk||[];
+  const pw=Math.max(1,Math.min(5,Math.round(f.P/18))),likes=f.b.map((v,i)=>[v,i]).filter(([v,i])=>save.baits.includes(i)||i<4).sort((a,b)=>b[0]-a[0]).slice(0,2).map(([,i])=>BAITS[i]).join('・');
+  const tm=NOC.has(f.n)?'よる':TRT.has(f.n)?'あさ・ゆうがた':'いつでも',best=Math.round(price(fi,r.max)*(show?10:1)/10)*10;
+  return`<div class="fc2${bt>=5?' holo':''}${bt>=9?' gold':''}" style="--rc:${rcss(bt)}">${r.uq&&!show?'<span class="rib">ユニークも もってる</span>':''}<div class="in">
+   <div class="ttl">${rkBadge(bt)}<b>${show?uqName(fi):f.n}</b><em><small>さいだい</small>${r.max}<small>cm</small></em></div>
+   <div class="art"><img class="bg" src="${sceneURL(zoneIdx(fi))}" alt=""><img class="fs" src="${artURL(fi,show)}" alt=""></div>
+   <div class="rib2">No.${no}　${FAM[FTYPE(f.n)]}　${f.min}〜${f.max}cm</div>
+   <div class="mv"><span class="ic">${'<i></i>'.repeat(Math.min(3,pw))}</span><b>ひきの つよさ<small>${'★'.repeat(pw)}${'☆'.repeat(5-pw)}</small></b><em>${pw*20}</em></div>
+   <div class="mv"><span class="ic"><i style="background:#f2c84a"></i></span><b>いちばん たかい<small>さいだいの 1ぴきの ねだん</small></b><em>${best.toLocaleString()}円</em></div>
+   <div class="bar"><span>ばしょ</span><span>${ZONEOF(fi)}</span><span>じかん</span><span>${tm}</span><span>すきな エサ</span><span>${likes}</span></div>
+   <div class="fl">${f.d}</div>
+   <div class="ft"><div class="dots">${rkRange(f).map(t=>`<i style="${rk.includes(t)?`background:${rcss(t)}`:''}"></i>`).join('')}</div><span>${r.n}ひき つった</span><span>No.${no}/${FISH.length} ${RAR[bt].k}</span></div>
+  </div></div>`}
 function pcard(fi,big,uqv){const f=FISH[fi],r=save.c[f.n],no=String(fi+1).padStart(2,'0');
   const sm=big?' big':' sm';
   if(!r)return`<button class="pc unk${sm}" data-zkc="${fi}"><div class="in"><div class="nm"><span>？？？</span><small>No.${no}</small></div><div class="art"><img src="${artURL(fi)}" alt=""></div><div class="st"><span>${big?'まだ みつけてない':'？'}</span></div><div class="dots">${rkRange(f).map(()=>'<i></i>').join('')}</div></div></button>`;
@@ -696,7 +743,7 @@ function pcard(fi,big,uqv){const f=FISH[fi],r=save.c[f.n],no=String(fi+1).padSta
   const tm=NOC.has(f.n)?'よる':TRT.has(f.n)?'あさ・ゆうがた':'いつでも';
   return`<button class="pc${holo?' holo':''}${gold?' gold':''}${sm}" data-zkc="${fi}" style="--rc:${rcss(bt)}">${r.uq&&!big?'<span class="rib">ユニーク</span>':''}<div class="in">
     <div class="nm"><span>${show?uqName(fi):f.n}</span><small>No.${no}</small></div>
-    <div class="art"><img src="${artURL(fi,show)}" alt="">${rkBadge(bt)}</div>
+    <div class="art"><img class="bgs" src="${sceneURL(zoneIdx(fi))}" alt=""><img class="fsm" src="${artURL(fi,show)}" alt="">${rkBadge(bt)}</div>
     <div class="st"><span>${big?'さいだい ':''}${r.max}cm</span><span>${r.n}ひき</span></div>
     ${big?`<div class="st"><span>ばしょ：${ZONEOF(fi)}</span><span>${tm}</span></div><div class="ds">${f.d}</div>`:''}
     <div class="dots">${dots}</div></div></button>`}
@@ -711,7 +758,7 @@ function openZk(pg,dir){const{got,all,uq}=rkCount(),done=save.rew||[];M.id='';co
     <button class="btn" data-close>とじる</button>`);
   const bd=$('binder');let sx=null;bd.addEventListener('pointerdown',e=>{sx=e.clientX});bd.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>45){S.zkSwipe=true;setTimeout(()=>S.zkSwipe=false,50);const d=dx<0?1:-1,np=pg+d;if(np>=0&&np<NP){SFX.pop();openZk(np,d)}}})}
 function openPc(fi,uqv){const f=FISH[fi],r=save.c[f.n];M.id='';
-  showCard(`${pcard(fi,true,uqv)}${r&&r.uq?`<button class="btn" data-zkuq="${fi}" data-v="${uqv?0:1}">${uqv?'ふつうの すがた':'ユニークの すがた'}を 見る</button>`:''}<button class="btn" data-zkback>ずかんに もどる</button>`)}
+  showCard(`${r?bigCard(fi,uqv):pcard(fi,true)}${r&&r.uq?`<button class="btn" data-zkuq="${fi}" data-v="${uqv?0:1}">${uqv?'ふつうの すがた':'ユニークの すがた'}を 見る</button>`:''}<button class="btn" data-zkback>ずかんに もどる</button>`)}
 $('mc').addEventListener('click',e=>{const c=e.target.closest('[data-zkc]'),bk=e.target.closest('[data-zkback]'),u=e.target.closest('[data-zkuq]'),zp=e.target.closest('[data-zkp]');if(S.zkSwipe)return;
   if(zp&&!zp.disabled){const d=+zp.dataset.zkp;SFX.pop();openZk((S.zkPage||0)+d,d);return}
   if(u){openPc(+u.dataset.zkuq,u.dataset.v==='1');SFX.pop();return}
