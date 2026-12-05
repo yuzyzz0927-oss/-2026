@@ -212,6 +212,10 @@ button{font:inherit;color:inherit}
 @keyframes shineA{0%{opacity:1;background-position:150% 0}100%{opacity:1;background-position:-50% 0}}
 .fc2 .art .fx.aura{left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;inset:auto;border-radius:50%;border:3px solid rgba(150,255,220,.8);box-shadow:0 0 18px rgba(150,255,220,.8);animation:auraA 2s var(--fd,1s) ease-out infinite}
 @keyframes auraA{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(3.2)}}
+.zst{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 8px}
+.zst div{background:#fffaf0;border:2px solid #2a1d12;border-radius:8px;padding:4px 6px 6px;text-align:center;box-shadow:0 2px 0 #2a1d1240}
+.zst small{display:block;font-size:12px;opacity:.75}.zst b{display:block;font-weight:400;font-size:22px;line-height:1.1}.zst b span{font-size:13px;opacity:.6}
+.zst i{display:block;height:6px;margin-top:3px;border-radius:3px;background:#e4d8b8;overflow:hidden}.zst u{display:block;height:100%}
 .cprog{margin:4px 0 2px;height:12px;border-radius:6px;background:#e4d8b8;border:2px solid #2a1d12;overflow:hidden}.cprog i{display:block;height:100%;background:linear-gradient(90deg,#6ae07a,#4ab8ff,#d080ff,#ffc830);background-size:200% 100%;animation:goldsh 4s linear infinite}
 .pgdone{position:absolute;z-index:6;left:50%;top:-12px;transform:translateX(-50%) rotate(-4deg);white-space:nowrap;padding:3px 14px;font-size:16px;border:3px solid #fff;border-radius:10px;background:linear-gradient(90deg,#ff9a3a,#ffd040,#ff9a3a);color:#5a2a00;font-size:20px;box-shadow:0 4px 0 #0006;pointer-events:none;animation:pcglow 1.4s ease-in-out infinite alternate}
 .medal{display:inline-block;margin-left:4px;padding:0 6px;border-radius:10px;background:linear-gradient(90deg,#ffe080,#fff4c0,#e0a020);border:1px solid #8a5a10;color:#6a3a00;font-size:11px;font-weight:800;vertical-align:2px}
@@ -948,7 +952,8 @@ function openZk(pg,dir){const{got,all,uq}=rkCount(),done=save.rew||[];M.id='';co
   if(pg<NP-1){const ids=[...Array(9).keys()].map(k=>pg*9+k);const done9=ids.filter(i=>i<FISH.length).every(i=>save.c[FISH[i].n]);inner=`<div class="page ${dir>0?'fn':dir<0?'fp':''}">${ids.map(i=>`<div class="pocket">${i<FISH.length?pcard(i):''}</div>`).join('')}</div>${done9?'<div class="pgdone">コンプリート！</div>':''}`}
   else{const rw=REW.map((r,i)=>{const ok=got>=r.n,dn=done.includes(i);return`<button class="btn" data-claim="${i}" ${!ok||dn?'disabled':''}><span>ランク ${r.n}こ<br><small>${rewName(r)}</small></span><small>${dn?'もらった':ok?'もらう！':'あと '+(r.n-got)}</small></button>`}).join('');
     inner=`<div class="page rewpg ${dir>0?'fn':dir<0?'fp':''}" style="display:block"><p style="margin:0 0 4px">ランク あつめの ごほうび</p><div class="items rew">${rw}</div></div>`}
-  showCard(`<h2>ずかん<span>${known()}/${FISH.length}</span></h2><p style="margin:2px 0">あつめた ランク ${got}/${all}・ユニーク ${uq}/${FISH.length-1}</p><div class="cprog"><i style="width:${Math.round((known()+got+uq)/(FISH.length+all+FISH.length-1)*100)}%"></i></div><p style="margin:0;font-size:12px;text-align:right">コレクション ${Math.round((known()+got+uq)/(FISH.length+all+FISH.length-1)*100)}%</p>
+  showCard(`<h2>ずかん<span>${known()}/${FISH.length}</span></h2><div class="zst">${[['しゅるい','🐟',known(),FISH.length,'#4ab8ff'],['カード','🃏',got,all,'#6ae07a'],['ユニーク','✨',uq,FISH.length-1,'#d080ff']].map(([n,ic,v,m,c])=>`<div><small>${n}</small><b>${v}<span>/${m}</span></b><i><u style="width:${Math.round(v/m*100)}%;background:${c}"></u></i></div>`).join('')}</div>
+    <div class="cprog"><i style="width:${Math.round((known()+got+uq)/(FISH.length+all+FISH.length-1)*100)}%"></i></div><p style="margin:0;font-size:12px;text-align:right">コレクション ${Math.round((known()+got+uq)/(FISH.length+all+FISH.length-1)*100)}%</p>
     <div class="binder" id="binder">${inner}</div>
     <div class="bnav"><button class="btn" data-zkp="-1" ${pg===0?'disabled':''}>◀</button><span>${pg<NP-1?`${pg+1} / ${NP-1} ページ`:'ごほうび'}</span><button class="btn" data-zkp="1" ${pg===NP-1?'disabled':''}>▶</button></div>
     <button class="btn" data-close>とじる</button>`);
