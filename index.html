@@ -1307,12 +1307,42 @@ function drawHero(c,o,dir,fr,x,y){
   if(dir==='r')d(x+(hood?2:1),ey,'#2a1a0e');if(dir==='l')d(x-(hood?3:2),ey,'#2a1a0e');
   if(o.hat==='kasa'&&dir!=='u'){c.fillStyle='#00000030';c.fillRect(x-3,y-11,6,1)}
 }
+
+/* Shared protagonist: approved 10 / 32-pixel straw hat. */
+const HERO10_ROWS={"d":[".......aaaaaa.......","......abccccba......",".....abcdccdcba.....",".....abcdccdcba.....",".....abccccccba.....","...aabbeeeeeeebaa...",".aabbbbbbbbbbbbbbaa.","abbfffbbbbbbbbfffbba","abbbbbaaaaaaaabbbbba","..aaaaaaaaaaaaaaaa..","....agggggggggga....","....aghhhhhhhhga....","....aghahhhhahga....","....aghahhhhahga....",".....aiigeegiia.....","......agggggga......",".....jjjjjjjjjj.....","....jjjjjkbjjjjj....","...ajjjjjkjjjjjja...","..ajjjlllkjllljjja..","..ajgjkkkkjkkkjgga..","..ajgjjjjkjjjjjgga..","..aagajjjkjjjjagga..","..aaaaaaaaaaaaaaaa..","...aamnnmaamnnmaa...",".....mnnmaamnnm.....",".....mnnmaamnnm.....",".....mmmmaammmm.....",".....aaaa.aaaaa.....","....aoooa.aaoooa....","...aapppa..apppaa...","...aapppa..apppaa..."],"r":[".......aaaaa......","......abcccba.....",".....abcdcdcba....",".....abcdcdcca....",".....abcdccccbaaa.","....aacceeeeebbbba","...aabeeeebbbbbbaa","..abbeebbbbbbaaa..",".abbbbbbbaaaaa....","abbbbbbaaaaagg....","abbbbaaaaggggga...","..aa..aaagghhaga..","......aahgghhaga..","......aahgghhha...","......aaaggggge...","........aaaaaa....",".......jjjjja.....","......ajjjjjja....",".....ajjllljja....",".....ajjllljja....",".....ajjllljja....",".....aajjgggja....","......ajjgggja....","......aaaaaaaa....","......amnnnma.....","......amnnnm......","......amnnnm......","......ammmmm......","......aaaaaa......","......appppaa.....",".....aapppoooa....",".....aaaaaaaaa...."],"u":[".......aaaaaa.......","......abccccba......",".....abcdccdcba.....",".....abcdccdcba.....",".....abccccccba.....","...aabbeeeeeeebaa...",".aabbbbbbbbbbbbbbaa.","abbfffbbbbbbbbfffbba","abbbbbaaaaaaaabbbbba","..aaaaaaaaaaaaaaaa..","....aaaaaaaaaaaa....","....aeeeeeeeeeea....","....aeeaeeeeaeea....","....aaaaaaaaaaaa....",".....aaaaaaaaaa.....","......agggggga......",".....jjjjjjjjjj.....","....jjjjjkbjjjjj....","...ajjjjjkjjjjjja...","..ajjjlllkjllljjja..","..ajgjkkkkjkkkjgga..","..ajgjjjjkjjjjjgga..","..aagajjjkjjjjagga..","..aaaaaaaaaaaaaaaa..","...aamnnmaamnnmaa...",".....mnnmaamnnm.....",".....mnnmaamnnm.....",".....mmmmaammmm.....",".....aaaa.aaaaa.....","....aoooa.aaoooa....","...aapppa..apppaa...","...aapppa..apppaa..."]};
+const HERO10_PALETTE=["#35261d","#deb078","#f2ce8d","#f9dda1","#715234","#9b6c40","#ebad77","#ffcc95","#d18260","#334765","#252f45","#50658a","#be9055","#dcb178","#c38b4f","#946032"];
+const HERO10_CACHE=new Map();
+function hero10Frame(direction,frame){
+ const dir=direction==='l'?'r':direction;
+ const key=dir+frame;
+ if(HERO10_CACHE.has(key))return HERO10_CACHE.get(key);
+ const rows=HERO10_ROWS[dir]||HERO10_ROWS.d,w=rows[0].length;
+ const pose=document.createElement('canvas');pose.width=w+4;pose.height=32;
+ const p=pose.getContext('2d');
+ const shift=frame===1?-1:frame===3?1:0;
+ for(let j=0;j<rows.length;j++)for(let i=0;i<w;i++){
+   const k=rows[j].charCodeAt(i)-97;if(k<0)continue;
+   const walk=shift&&j>=25;
+   if(walk&&dir==='r'){
+     if(j>=27){p.fillStyle=j===31?HERO10_PALETTE[0]:HERO10_PALETTE[5];p.fillRect(i+2-shift,j,1,1)}
+   }
+   const xx=i+2+(walk&&dir==='r'?shift:0);
+   const raised=walk&&dir!=='r'&&((i<w/2&&shift===-1)||(i>=w/2&&shift===1));
+   p.fillStyle=HERO10_PALETTE[k];p.fillRect(xx,raised?j-1:j,1,1);
+ }
+ HERO10_CACHE.set(key,pose);return pose;
+}
+function drawSharedPlayer(ctx,direction,frame,x,foot,scale=1){
+ const art=hero10Frame(direction,frame),h=20*scale,w=h*art.width/32;
+ ctx.save();ctx.translate(x,foot);if(direction==='l')ctx.scale(-1,1);
+ ctx.imageSmoothingEnabled=false;ctx.drawImage(art,-w/2,-h,w,h);ctx.restore();
+}
 function drawPlayer(cx,cy,camX,camY){
   const moving=S.mode==='idle'&&((S.joy&&Math.hypot(S.joy.x-S.joy.ox,S.joy.y-S.joy.oy)>8)||S.keys.u||S.keys.d||S.keys.l||S.keys.r);
   const fr=moving?Math.floor(S.step)%4:0,bob=moving&&(fr===1||fr===3)?-1:0;
   const dir=Math.abs(S.fx)>Math.abs(S.fy)?(S.fx>0?'r':'l'):(S.fy>0?'d':'u');
   const x=Math.round(cx),y=Math.round(cy)+bob;
-  if(S.lying){g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x-12,y+4,24,4);g.strokeStyle='#2a1a0e';g.lineWidth=2;g.beginPath();g.moveTo(x-4,y+9);g.lineTo(x+16,y+5);g.stroke();g.save();g.translate(x,y);g.rotate(-Math.PI/2);drawHero(g,save.wear,'d',0,-2,0);g.restore();return[x,y]}
+  if(S.lying){g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x-12,y+4,24,4);g.strokeStyle='#2a1a0e';g.lineWidth=2;g.beginPath();g.moveTo(x-4,y+9);g.lineTo(x+16,y+5);g.stroke();g.save();g.translate(x,y);g.rotate(-Math.PI/2);drawSharedPlayer(g,'d',0,-2,4);g.restore();return[x,y]}
   (S.dust||[]).forEach(d=>{const a=1-d.t/0.45;g.fillStyle=`rgba(230,215,170,${0.7*a})`;const z=Math.round(1+d.t*5);g.fillRect(Math.round(d.x-camX-z/2),Math.round(d.y-camY-z/2-d.t*4),z,z)});
   const sq=moving?(fr===1||fr===3?9:11):11;g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x-Math.floor(sq/2),y+6-bob,sq,2);g.fillRect(x-4,y+5-bob,9,4);
   const holding=S.mode==='land'&&S.landT>=0.45,q=rodS(),hold=!holding&&(['fly','wait','fight','land'].includes(S.mode)||(S.mode==='msg'&&S.after==='wait'));
@@ -1324,9 +1354,17 @@ function drawPlayer(cx,cy,camX,camY){
   const back=()=>{const s1=dir==='l'?1:-1,bx=x+s1*3,by=y+4+bob*0,ex=x-s1*7,ey=y-18+(moving&&fr%2?1:0);line(bx,by,(bx+ex)/2,(by+ey)/2,ex,ey);reel(bx+(ex-bx)*0.12,by+(ey-by)*0.12);
     if(q.rk>=5&&Math.sin(S.t*4)>0.6){g.fillStyle='#ffffff';const k=(S.t*1.5)%1;g.fillRect(Math.round(bx+(ex-bx)*k),Math.round(by+(ey-by)*k),1,1)}};
   const held=()=>{const bend=(S.mode==='fight'?-S.ten*0.03:2);line(hx,hy,(hx+tx)/2,(hy+ty)/2-bend,tx,ty);reel(hx+(tx-hx)*0.15,hy+(ty-hy)*0.15+1)};
-  if(holding){const yy=Math.round(y+hopY());back();drawHero(g,{...save.wear,pose:holdBig()?'hug':'up'},'d',0,x,yy)}
-  else if(hold){if(dir==='u')held();drawHero(g,save.wear,dir,fr,x,y);if(dir!=='u')held()}
-  else{if(dir!=='u')back();drawHero(g,save.wear,dir,fr,x,y);if(dir==='u')back()}
+  if(holding){
+    const yy=Math.round(y+hopY());back();drawSharedPlayer(g,'d',0,x,yy+5);
+    const big=holdBig();
+    for(const n of [-1,1]){
+      const xx=x+n*(big?4:5);g.fillStyle=HERO10_PALETTE[0];
+      g.fillRect(xx-1,yy+(big?-3:-17),3,big?5:12);
+      g.fillStyle=HERO10_PALETTE[9];g.fillRect(xx,yy+(big?-1:-14),1,big?3:8);
+    }
+  }
+  else if(hold){if(dir==='u')held();drawSharedPlayer(g,dir,fr,x,y+5);if(dir!=='u')held()}
+  else{if(dir!=='u')back();drawSharedPlayer(g,dir,fr,x,y+5);if(dir==='u')back()}
   if(S.mode==='fight'&&S.hold){const a=S.t*18;px(hx+Math.cos(a)*2,hy+2+Math.sin(a)*2,1,1,'#fff')}
   return[tx,ty];
 }
@@ -1954,6 +1992,7 @@ function drawDinerTank(c,R,t){
 
 function drawDiner(){
  const d=DINER,c=D_CTX,R=dinerPen(c),things=[];
+ const scale=Math.min((VW-18)/D_W,(VH-110)/D_H,3.25);
  c.drawImage(D_BACK,0,0,D_W,D_H);
  const add=(y,draw)=>things.push([y,draw]);
  function cabinet(x,y,w,h,face,side,edge){
@@ -2069,13 +2108,13 @@ function drawDiner(){
  add(d.y+3,()=>{
    const fr=d.walking?Math.floor(d.step)%4:0;
    const dir=Math.abs(d.dx)>Math.abs(d.dy)?(d.dx>0?'r':'l'):(d.dy>0?'d':'u');
-   R(d.x-4,d.y+2,8,2,'#49301d66');c.save();c.translate(d.x,d.y);c.scale(.9,.9);c.translate(0,-3-(fr%2));drawDinerSprite(R,dir,fr,false,true);c.restore();
+   R(d.x-4,d.y+2,8,2,'#49301d66');
+   drawSharedPlayer(c,dir,fr,d.x,d.y+3-(fr%2),P/(DPR*scale));
  });
  things.sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
  g.setTransform(DPR,0,0,DPR,0,0);
  g.imageSmoothingEnabled=false;
  g.fillStyle='#273e2d';g.fillRect(0,0,VW,VH);
- const scale=Math.min((VW-18)/D_W,(VH-110)/D_H,3.25);
  const x=Math.round((VW-D_W*scale)/2),y=Math.round((VH-D_H*scale)/2+17);
  d.view={x,y,scale};g.drawImage(D_ART,x,y,D_W*scale,D_H*scale);drawDinerSpeech(d.view);
 }
