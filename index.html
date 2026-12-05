@@ -33,6 +33,10 @@ button{font:inherit;color:inherit}
 .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #0009}
 .btn:focus-visible{outline:3px solid #ffd45a}
 .btn:disabled{opacity:.5}
+.bot{position:fixed;left:0;bottom:0;display:flex;gap:6px;padding:0 0 calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 8px);pointer-events:none}
+.bot .pill{font-size:16px;padding:7px 12px}
+#bag.full{animation:boxred .7s steps(2) infinite}
+@keyframes boxred{50%{background:#c0392b;border-color:#ffb0a0}}
 .hintw{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 14px);text-align:center;pointer-events:none}
 #hint{display:inline-block;padding:5px 14px;font-size:15px;background:#0d1a13c0;border-radius:999px;max-width:92vw}
 #hint:empty{display:none}
@@ -41,11 +45,13 @@ button{font:inherit;color:inherit}
 <div class="vig"></div>
 <div class="top">
   <span class="pill win" id="zone" hidden>なかほど</span>
-  <span class="pill win" id="money">0円</span>
-  <span class="pill win" id="bag">びく 0/5</span>
+  <button class="btn win" id="eqBtn">そうび</button>
   <span class="sp"></span>
-  <button class="btn win" id="baitBtn">ミミズ</button>
   <button class="btn win" id="zkBtn">ずかん</button>
+</div>
+<div class="bot">
+  <span class="pill win" id="bag">ボックス 0/5</span>
+  <span class="pill win" id="money">0円</span>
 </div>
 <div class="hintw"><span id="hint"></span></div>
 
@@ -73,6 +79,7 @@ button{font:inherit;color:inherit}
 .items .btn[aria-pressed=true]{border-color:#b3341c}.items small{opacity:.7}
 .items .btn>span{flex:1;text-align:left;white-space:normal}.items .btn>small{flex:none;white-space:nowrap;margin-left:10px}.items .btn>span small{display:block;margin-top:2px;line-height:1.4}
 .money{font-size:18px;color:#b3341c}
+.eqh{margin:14px 0 0;font-size:15px;border-bottom:2px solid #d9c9a0}
 #title{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(#0e2a1ccc,#0e2a1c55 45%,#0e2a1ccc);cursor:pointer;text-align:center;padding:20px}
 #title h1{margin:0;white-space:nowrap;font-size:clamp(36px,11vw,72px);line-height:1;font-weight:400;color:#f6ecd0;text-shadow:0 4px 0 #2a1d12,4px 0 0 #2a1d12,-4px 0 0 #2a1d12,0 -4px 0 #2a1d12,0 8px 0 #0008}
 #title p{margin:0;font-size:16px}
@@ -106,7 +113,8 @@ const FISH=[
  {n:'ウナギ',min:40,max:90,P:45,c:'#363c2c',bl:'#d8d4b0',b:[3,1,0.3,0.5],d:'にょろにょろ ねばる。',eel:1},
  {n:'オオウナギ',min:80,max:130,P:70,c:'#2e3024',bl:'#c8c09c',b:[3,0.5,0.3,1],d:'ふちの そこに いる ふとい かげ。',eel:1},
  {n:'ふちのぬし',min:110,max:150,P:90,c:'#353650',bl:'#bdb8c8',b:[1,0.5,0.3,2],d:'ふちの そこで ずっと いきてきた でっかい さかな。',nushi:1}];
-const BAITS=['ミミズ','かわむし','ねりエサ','ルアー'];
+const BAITS=['ミミズ','かわむし','ねりエサ','ルアー','スプーン','ミノー'];
+FISH.forEach(f=>{const t=f.b[3];f.b.push(t*(/ヤマメ|イワナ|ウグイ|オイカワ/.test(f.n)?1.6:0.6),t*(f.P>=38?1.8:0.5))});
 const ZONES=[
  {n:'かわかみ',f:[[0,4],[1,3],[2,3],[5,1]],wp:['#c8f3ea','#94dcd2','#63c2b6','#42a39a','#2e827c','#1f625e','#144642','#0b2e2b'],gp:['#3f7a3a','#4e8c43','#62a04f']},
  {n:'なかほど',f:[[3,4],[4,4],[5,3],[6,1.5],[0,1]],wp:['#cdf0e0','#98d8c8','#6abdab','#4a9e8e','#337f72','#225f55','#16443c','#0c2c27'],gp:['#4f8f3f','#62a548','#7cbb58']},
@@ -155,15 +163,16 @@ const isW=t=>t==='w'||t==='d';
 const wet=t=>t==='w'||t==='d'||t==='k'||t==='b';
 const startC=Math.floor(rcx(60)-rhw(60))-2;
 for(let r=58;r<=62;r++)for(let c=startC-1;c<=startC+1;c++)if(MAP[r][c]==='T')MAP[r][c]='.';
-const HUT={c:1,r:56,w:5},FISHB={c:2,r:77,w:4},YORO={c:8,r:77,w:5};
+const HUT={c:1,r:56,w:5},FISHB={c:2,r:77,w:4},YORO={c:8,r:77,w:5},TACK={c:1,r:51,w:5},LURE={c:16,r:44,w:5},ESA={c:22,r:44,w:4};
 const clearA=(c0,r0,c1,r1)=>{for(let r=r0;r<=r1;r++)for(let c=Math.max(1,c0);c<=Math.min(COLS-2,c1);c++)if(MAP[r][c]==='T')MAP[r][c]='.'};
-clearA(1,54,7,61);clearA(1,74,14,84);
+clearA(1,49,7,61);clearA(1,74,14,84);clearA(15,41,28,49);
 const setP=(c,r)=>{const t=MAP[r][c];if(t==='.'||t==='s'||t==='T')MAP[r][c]='p'};
 for(let r=59;r<=81;r++)setP(6,r);for(let c=3;c<=6;c++){setP(c,59);setP(c,60)}for(let r=80;r<=81;r++)for(let c=2;c<=13;c++)setP(c,r);
-for(const b of[HUT,FISHB,YORO])for(let r=b.r;r<=b.r+2;r++)for(let c=b.c;c<b.c+b.w;c++)MAP[r][c]='H';
+for(let r=50;r<=59;r++)setP(6,r);for(let c=2;c<=6;c++)setP(c,54);for(let c=14;c<=19;c++)setP(c,50);for(let r=47;r<=50;r++){setP(18,r);setP(19,r)}for(let c=16;c<=25;c++){setP(c,47);setP(c,48)}
+for(const b of[HUT,FISHB,YORO,TACK,LURE,ESA])for(let r=b.r;r<=b.r+2;r++)for(let c=b.c;c<b.c+b.w;c++)MAP[r][c]='H';
 
 const DOOR={x:3.5*T,y:59*T+5};
-const DOORS=[{id:'home',x:3.5*T,y:59*T+5,n:'ボロや',ly:HUT.r*T-10},{id:'fish',x:4*T,y:80*T+5,n:'さかなや',ly:FISHB.r*T-10},{id:'yoro',x:10.5*T,y:80*T+5,n:'よろずや',ly:YORO.r*T-10}];
+const DOORS=[{id:'home',x:3.5*T,y:59*T+5,n:'ボロや',ly:HUT.r*T-10},{id:'fish',x:4*T,y:80*T+5,n:'さかなや',ly:FISHB.r*T-10},{id:'yoro',x:10.5*T,y:80*T+5,n:'よろずや',ly:YORO.r*T-10},{id:'tackle',x:3.5*T,y:54*T+5,n:'つりぐや',ly:TACK.r*T-10},{id:'lure',x:18.5*T,y:47*T+5,n:'ルアーや',ly:LURE.r*T-10},{id:'esa',x:24*T,y:47*T+5,n:'えさや',ly:ESA.r*T-10}];
 /* signed distance to shore, per tile */
 const SD=[];{const q=[];for(let r=0;r<ROWS;r++){SD.push([]);for(let c=0;c<COLS;c++)SD[r].push(0)}
   for(const want of[true,false]){const D=MAP.map(row=>row.map(()=>-1));const qq=[];
@@ -278,6 +287,18 @@ function bake(){
    R(cx-6,y0+30,12,16,'#3a2414');R(cx+3,y0+38,1,1,'#e8c66a');win2(x0+7,y0+29);win2(x0+W-16,y0+29);
    R(cx-15,y0+5,30,10,'#2a1d12');R(cx-14,y0+6,28,8,'#f6ecd0');R(cx-10,y0+7,5,6,'#d8402c');R(cx-3,y0+7,6,6,'#e8c66a');R(cx+5,y0+7,5,6,'#3f6fb0');
    R(x0-4,y0+34,6,12,'#8a8a92');R(x0-4,y0+34,6,2,'#b0b0b8');R(x0+W,y0+38,5,8,'#c86a3a');R(x0+W,y0+38,5,1,'#e8956a')}
+  {const{x0,y0,W,cx}=bld(TACK,{wall:'#8a6a4a',wd:'#6e5236',r1:'#8a3a2a',r2:'#6a2a1e',r3:'#aa5a3a'});
+   R(cx-6,y0+30,12,16,'#3a2414');R(cx-7,y0+28,14,5,'#8a3a2a');win2(x0+8,y0+29);win2(x0+W-17,y0+29);
+   R(x0+10,y0+4,30,12,'#2a1d12');R(x0+11,y0+5,28,10,'#f6ecd0');for(let k=0;k<20;k++)R(x0+14+k,y0+12-Math.floor(k/3),1,1,'#6a4a2a');R(x0+15,y0+9,4,4,'#4a4a52');R(x0+16,y0+10,2,2,'#b8c0c8');
+   for(let k=0;k<3;k++){R(x0+W+1+k*3,y0+14+k,1,32-k,['#c8b060','#4a7ab8','#a07a48'][k])}}
+  {const{x0,y0,W,cx}=bld(LURE,{wall:'#d8c8a0',wd:'#c0ae84',r1:'#3a6a8a',r2:'#2a5068',r3:'#5a8aaa'});
+   R(cx-6,y0+30,12,16,'#3a2414');win2(x0+7,y0+29);win2(x0+W-16,y0+29);
+   R(cx-15,y0+4,30,12,'#2a1d12');R(cx-14,y0+5,28,10,'#f6ecd0');R(cx-8,y0+8,12,4,'#e84a3a');R(cx-8,y0+10,12,2,'#ffd45a');R(cx+4,y0+9,3,2,'#c0c0c8');R(cx-6,y0+8,1,1,'#1a120a');R(cx-10,y0+12,2,2,'#c0c0c8');
+   for(let k=0;k<4;k++)R(x0+6+k*18,y0+21,6,3,['#e84a3a','#ffd45a','#4ab8e8','#7ad07a'][k])}
+  {const{x0,y0,W,cx}=bld(ESA,{wall:'#8a7a5a',wd:'#6e6044',r1:'#6a7a3a',r2:'#4e5a2a',r3:'#8a9a5a'});
+   R(cx-6,y0+30,12,16,'#3a2414');R(cx-7,y0+28,14,5,'#6a7a3a');
+   R(cx-13,y0+4,26,11,'#2a1d12');R(cx-12,y0+5,24,9,'#f6ecd0');for(let k=0;k<16;k++)R(cx-8+k,y0+9+Math.round(Math.sin(k*0.8)*2),1,2,'#e88a9a');
+   R(x0-4,y0+37,7,9,'#8a8a92');R(x0-3,y0+38,5,3,'#6a4a2a');R(x0+W-2,y0+38,7,8,'#6a8a9a');R(x0+W-1,y0+39,5,2,'#4a3a2a')}
   BAKE=cvs;
 }
 bake();
@@ -292,7 +313,7 @@ if(!(save.baits||[0]).includes(S.bait))S.bait=0;
 save.m=save.m||0;save.bag=save.bag||[];save.cap=save.cap||5;save.baits=save.baits||[0];save.shelf=save.shelf||[];save.own=save.own||['shorts'];save.wear=save.wear||{hat:null,top:null,bottom:'shorts',shoes:null};
 const $=id=>document.getElementById(id);
 const hint=t=>{};
-function ui(){$('bag').textContent=`びく ${save.bag.length}/${save.cap}`;$('baitBtn').textContent=BAITS[S.bait];$('baitBtn').disabled=S.mode!=='idle';$('zkBtn').textContent=`ずかん ${known()}/${FISH.length}`;$('money').textContent=save.m.toLocaleString()+'円'}
+function ui(){const full=save.bag.length>=save.cap;$('bag').textContent=`ボックス ${save.bag.length}/${save.cap}`;$('bag').classList.toggle('full',full);$('eqBtn').disabled=S.mode!=='idle';$('zkBtn').textContent=`ずかん ${known()}/${FISH.length}`;$('money').textContent=save.m.toLocaleString()+'円'}
 function setMode(m){S.mode=m;if(m!=='fight')S.hold=false;ui()}
 function say(t,next='idle',d=1.6){S.msg=t;S.msgT=d;S.after=next;setMode('msg')}
 function banner(t,d=1.6){S.banner=t;S.bT=d}
@@ -326,7 +347,7 @@ function release(){if(S.tg){S.tg.st='swim';S.tg=null}}
 function flee(){if(S.tg){scare(S.tg,25);S.tg=null}}
 function waitTick(dt){
   if(!S.tg){S.chk-=dt;if(S.chk>0)return;S.chk=0.5;
-    let best=null,bd=1e9;for(const f of FISHES){if(f.st!=='swim'||f.wary>0)continue;const d=Math.hypot(f.x-S.cp.x,f.y-S.cp.y),R=(50+f.len*0.8)*(S.bait===3?1.4:1);if(d<R&&d<bd){bd=d;best=f}}
+    let best=null,bd=1e9;for(const f of FISHES){if(f.st!=='swim'||f.wary>0)continue;const d=Math.hypot(f.x-S.cp.x,f.y-S.cp.y),R=(50+f.len*0.8)*(S.bait>=3?1.4:1);if(f.size>rodS().max)continue;if(d<R&&d<bd){bd=d;best=f}}
     if(!best)return;const mt=FISH[best.f].b[S.bait];const big=Math.min(1,Math.max(0,(best.len-14)/36));if(Math.random()>0.35*mt*(1-0.6*big))return;
     S.tg=best;best.st='go';best.ga=Math.atan2(best.y-S.cp.y,best.x-S.cp.x);S.fish=best.f;S.size=best.size;S.arrT=null;S.biteAt=Infinity;S.nib=[];
     S.refuse=Math.random()<(mt<1?0.45:mt<2?0.2:0.08)+0.25*big;S.bw=BW-0.3*big;return}
@@ -448,7 +469,7 @@ function update(dt){
     const f=FISH[S.fish],sr=S.stam/100;
     S.runT-=dt;if(S.runT<=0){S.run=!S.run;S.runT=S.run?0.6+Math.random()*1.3*(0.4+sr):0.7+Math.random()*1.8}
     const sz=(S.size-f.min)/(f.max-f.min),pull=f.P*(0.75+0.6*sz)*(0.25+0.75*sr)*(S.run?1.5:0.55+0.25*Math.sin(S.t*3));
-    if(S.hold){S.ten+=(pull*0.95+16)*dt;S.dist-=9*rodS().reel*dt*(S.run?0.3:1);S.stam=Math.max(0,S.stam-(520/f.P)*dt*(S.run?0.5:1))}
+    if(S.hold){const q=rodS();S.ten+=(pull*0.95+16)*q.tg*dt;S.dist-=9*q.reel*dt*(S.run?0.3:1);S.stam=Math.max(0,S.stam-(520/f.P)*q.dr*dt*(S.run?0.5:1))}
     else{S.ten-=36*dt;S.dist=Math.min(S.maxD+15,S.dist+pull*0.15*dt);S.stam=Math.min(100,S.stam+5*dt)}
     S.ten=Math.max(0,S.ten);
     if(S.ten<4)S.slack+=dt;else S.slack=0;
@@ -468,7 +489,7 @@ function caught(){
   save.c[f.n]={max:best?S.size:rec.max,n:(rec?rec.n:0)+1};persist();
   setMode('idle');
   const unl=before<UNLOCK&&known()>=UNLOCK;if(unl)bake();
-  showCard(`<h2>${f.n}<span>${S.size}cm</span></h2>${isNew?'<span class="stamp">ずかんに のった！</span>':best?'<span class="stamp">きろく こうしん！</span>':''}<canvas id="fc" width="800" height="300"></canvas><p>${f.d}</p><p class="money">${inBag?`びくに いれた（${save.bag.length}/${save.cap}）`:'びくが いっぱい。にがしてあげた'}</p>${unl?'<p style="color:#b3341c">7しゅるい つった！ おおいわが どいたよ。たきつぼへ いってみよう。</p>':''}${f.nushi?'<p style="color:#b3341c">ついに ふちのぬしを つりあげた！ おめでとう！</p>':''}<button class="btn" data-close>つぎへ</button>`);
+  showCard(`<h2>${f.n}<span>${S.size}cm</span></h2>${isNew?'<span class="stamp">ずかんに のった！</span>':best?'<span class="stamp">きろく こうしん！</span>':''}<canvas id="fc" width="800" height="300"></canvas><p>${f.d}</p><p class="money">${inBag?`ボックスに いれた（${save.bag.length}/${save.cap}）`:'ボックスが いっぱい。にがしてあげた'}</p>${unl?'<p style="color:#b3341c">7しゅるい つった！ おおいわが どいたよ。たきつぼへ いってみよう。</p>':''}${f.nushi?'<p style="color:#b3341c">ついに ふちのぬしを つりあげた！ おめでとう！</p>':''}<button class="btn" data-close>つぎへ</button>`);
   const fc=$('fc').getContext('2d');fc.scale(2,2);
   const gr=fc.createLinearGradient(0,0,0,150);gr.addColorStop(0,'#cfeef0');gr.addColorStop(1,'#7cc0cc');fc.fillStyle=gr;fc.fillRect(0,0,400,150);
   fc.fillStyle='#ffffff55';for(let i=0;i<14;i++)fc.fillRect((i*67)%400,(i*29)%110,18,2);
@@ -481,7 +502,7 @@ function caught(){
 function showCard(h){$('mc').innerHTML=h;$('modal').classList.add('show');S.keys={};S.joy=null}
 $('modal').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(b){S.bait=+b.dataset.b;save.bait=S.bait;persist();ui()}
   if(b||e.target.closest('[data-close]')||e.target.id==='modal'){$('modal').classList.remove('show');ui()}});
-$('baitBtn').onclick=()=>showCard(`<h2>エサを えらぶ</h2><div class="bl">${save.baits.map(i=>`<button class="btn" data-b="${i}" aria-pressed="${S.bait===i}">${BAITS[i]}</button>`).join('')}</div>`);
+$('eqBtn').onclick=()=>openMenu('eq');
 $('zkBtn').onclick=()=>showCard(`<h2>ずかん<span>${known()}/${FISH.length}</span></h2><div class="zk">${FISH.map(f=>{const r=save.c[f.n];return r?`<div><strong>${f.n}</strong>さいだい ${r.max}cm・${r.n}ひき</div>`:'<div class="no"><strong>？？？</strong>まだ みつけてない</div>'}).join('')}</div><button class="btn" data-close>とじる</button>`);
 
 /* ---- drawing ---- */
@@ -632,13 +653,19 @@ function drawPlayer(cx,cy,camX,camY){
 /* ---- town: menus ---- */
 const price=(f,sz)=>Math.max(10,Math.round(FISH[f].P*sz*0.3/10)*10);
 const FISHBUY=0.3;
-const RODS=[{n:'ふるい さお',p:0,lim:100,reel:1,cast:1,c:'#a07a48'},{n:'たけざお',p:3000,lim:115,reel:1.15,cast:1.1,c:'#c8b060'},{n:'グラスロッド',p:9000,lim:130,reel:1.3,cast:1.2,c:'#4a7ab8'},{n:'カーボンロッド',p:25000,lim:150,reel:1.45,cast:1.35,c:'#2a2a2a'}];
-const rodS=()=>RODS[save.rod||0];
-const TOOLS=[{k:'bait',i:1,n:'かわむし',p:400},{k:'bait',i:2,n:'ねりエサ',p:600},{k:'bait',i:3,n:'ルアー',p:1500},{k:'cap',v:8,n:'おおきな びく',p:2500}];
+const RODS=[{n:'ふるい さお',p:0,max:40,cast:1,c:'#a07a48'},{n:'たけざお',p:3000,max:60,cast:1.1,c:'#c8b060'},{n:'グラスロッド',p:9000,max:95,cast:1.2,c:'#4a7ab8'},{n:'カーボンロッド',p:25000,max:999,cast:1.35,c:'#2a2a2a'}];
+const REELS=[{n:'ふるい リール',p:0,reel:1,dr:1,tg:1},{n:'ぎんの リール',p:2500,reel:1.1,dr:1.25,tg:0.9},{n:'はやまき リール',p:8000,reel:1.2,dr:1.5,tg:0.8},{n:'プロの リール',p:20000,reel:1.3,dr:1.9,tg:0.68}];
+const BOXES=[{v:8,n:'おおきな ボックス',p:2500},{v:12,n:'でっかい ボックス',p:8000}];
+const ESAS=[{i:1,p:400,d:'ヤマメや イワナが すき'},{i:2,p:600,d:'コイや フナが すき'}];
+const LURES=[{i:3,p:1500,d:'とおくの さかなも よってくる'},{i:4,p:3000,d:'ヤマメや イワナに よくきく'},{i:5,p:6000,d:'おおきい さかなに よくきく'}];
+if(save.rods==null){save.rods=[...Array((save.rod||0)+1).keys()];save.rodEq=save.rod||0}
+save.reels=save.reels||[0];save.reelEq=save.reelEq||0;
+const rodS=()=>{const r=RODS[save.rodEq||0],l=REELS[save.reelEq||0];return{max:r.max,cast:r.cast,c:r.c,lim:100,reel:l.reel,dr:l.dr,tg:l.tg}};
+const maxT=m=>m>900?'どんな さかなも':m+'cmまで';
 const CASES=[{v:3,n:'ちいさい れいぞうケース',p:1500,d:'さかなを 3びき ならべられる'},{v:6,n:'おおきい れいぞうケース',p:8000,d:'さかなを 6ぴき ならべられる'}];
 const M={id:'',tab:'',slot:'hat',sel:null};
 const tabs=list=>`<div class="tabs">${list.map(([k,n])=>`<button class="btn" data-tab="${k}" aria-pressed="${M.tab===k}">${n}</button>`).join('')}</div>`;
-function openMenu(id,tab){S.keys={};S.joy=null;M.id=id;M.tab=tab||{home:'shelf',fish:'sell',yoro:'case'}[id];M.sel=null;renderMenu()}
+function openMenu(id,tab){S.keys={};S.joy=null;M.id=id;M.tab=tab||{home:'shelf',fish:'sell',yoro:'case',tackle:'rod'}[id]||'';M.sel=null;renderMenu()}
 function fuku(ownedOnly){
   const list=ITEMS[M.slot].filter(i=>!ownedOnly||save.own.includes(i.id)),sel=M.sel?item(M.slot,M.sel):null,owned=id=>save.own.includes(id),worn=save.wear[M.slot];
   let btn='';
@@ -653,13 +680,28 @@ function drawPreview(){const cvp=$('pv');if(!cvp)return;const pc=cvp.getContext(
   const gr=pc.createLinearGradient(0,0,0,130);gr.addColorStop(0,'#7cbb58');gr.addColorStop(1,'#62a548');pc.fillStyle=gr;pc.fillRect(0,0,400,130);
   const o={...save.wear};if(M.sel)o[M.slot]=M.sel;
   pc.save();pc.scale(5,5);[['d',12],['r',32],['l',51],['u',70]].forEach(([d,x])=>{pc.fillStyle='rgba(0,0,0,.25)';pc.fillRect(x-5,20,11,2);drawHero(pc,o,d,0,x,15)});pc.restore()}
-const bagList=(mul,act)=>save.bag.length?`<div class="items">${save.bag.map((b,i)=>`<button class="btn" data-${act}="${i}"><span>${FISH[b.f].n} ${b.s}cm</span><small>${Math.round(price(b.f,b.s)*mul/10)*10}円</small></button>`).join('')}</div>`:'<p>びくは からっぽ。</p>';
+const bagList=(mul,act)=>save.bag.length?`<div class="items">${save.bag.map((b,i)=>`<button class="btn" data-${act}="${i}"><span>${FISH[b.f].n} ${b.s}cm</span><small>${Math.round(price(b.f,b.s)*mul/10)*10}円</small></button>`).join('')}</div>`:'<p>ボックスは からっぽ。</p>';
 function renderMenu(){
   let h='',body='';const yen=`<span>${save.m.toLocaleString()}円</span>`;
-  if(M.id==='fish'){
-    h=`<h2>さかなや${yen}</h2><p>「${M.tab==='sell'?'おう ぼうず。かってやるよ。……やすいけどな':'どうぐなら あるぞ。タダじゃねえぞ'}」</p>`+tabs([['sell','さかなを うる'],['tool','どうぐ']]);
-    if(M.tab==='sell'){const tot=save.bag.reduce((a,b)=>a+Math.round(price(b.f,b.s)*FISHBUY/10)*10,0);body=bagList(FISHBUY,'sell')+(save.bag.length?`<button class="btn" data-act="sellall">ぜんぶ うる（${tot}円）</button>`:'')}
-    else body=`<p>さお</p><div class="items">${RODS.slice(1).map((r,k)=>{const i=k+1,own=(save.rod||0)>=i;return`<button class="btn" data-rod="${i}" ${own||save.m<r.p||(save.rod||0)<i-1?'disabled':''}><span>${r.n}<br><small>いと${r.lim}・まき${Math.round(r.reel*100)}%・とぶ${Math.round(r.cast*100)}%</small></span><small>${own?'もってる':(save.rod||0)<i-1?'？？？':r.p+'円'}</small></button>`}).join('')}</div><p style="margin-top:12px">エサ・びく</p><div class="items">${TOOLS.map((t,i)=>{const own=t.k==='bait'?save.baits.includes(t.i):save.cap>=t.v;return`<button class="btn" data-tool="${i}" ${own||save.m<t.p?'disabled':''}><span>${t.n}</span><small>${own?'もってる':t.p+'円'}</small></button>`}).join('')}</div>`;
+  const gear=(L,own,kind,stat)=>`<div class="items">${L.map((r,i)=>{const o=own.includes(i);return`<button class="btn" data-${kind}="${i}" ${o||save.m<r.p?'disabled':''}><span>${r.n}<br><small>${stat(r)}</small></span><small>${o?'もってる':r.p+'円'}</small></button>`}).join('')}</div>`;
+  const baitList=L=>`<div class="items">${L.map(x=>{const o=save.baits.includes(x.i);return`<button class="btn" data-buybait="${x.i}" ${o||save.m<x.p?'disabled':''}><span>${BAITS[x.i]}<br><small>${x.d}</small></span><small>${o?'もってる':x.p+'円'}</small></button>`}).join('')}</div>`;
+  const star=n=>'★'.repeat(n)+'☆'.repeat(4-n),rodStat=r=>`${maxT(r.max)} つれる`,reelStat=r=>`つよさ ${star(REELS.indexOf(r)+1)}`;
+  if(M.id==='eq'){
+    h='<h2>そうび</h2>';
+    const sel=(L,eq,kind,stat)=>`<div class="items">${L.map((r,i)=>`<button class="btn" data-${kind}="${i}" aria-pressed="${eq===i}"><span>${r.n}<br><small>${stat(r)}</small></span><small>${eq===i?'つかってる':''}</small></button>`).join('')}</div>`;
+    body=`<p class="eqh">さお</p>${sel(save.rods.map(i=>RODS[i]),save.rods.indexOf(save.rodEq||0),'eqrod',rodStat)}<p class="eqh">リール</p>${sel(save.reels.map(i=>REELS[i]),save.reels.indexOf(save.reelEq||0),'eqreel',reelStat)}<p class="eqh">エサ</p><div class="bl">${save.baits.map(i=>`<button class="btn" data-eqbait="${i}" aria-pressed="${S.bait===i}">${BAITS[i]}</button>`).join('')}</div>`;
+  }else if(M.id==='fish'){
+    h=`<h2>さかなや${yen}</h2><p>「おう ぼうず。かってやるよ。……やすいけどな」</p>`;
+    {const tot=save.bag.reduce((a,b)=>a+Math.round(price(b.f,b.s)*FISHBUY/10)*10,0);body=bagList(FISHBUY,'sell')+(save.bag.length?`<button class="btn" data-act="sellall">ぜんぶ うる（${tot}円）</button>`:'')}
+  }else if(M.id==='tackle'){
+    h=`<h2>つりぐや${yen}</h2><p>「${{rod:'いい さおなら でかいのも つれるぞ',reel:'いい リールは さかなが すぐ つかれるぞ',box:'たくさん いれられるぞ'}[M.tab]}」</p>`+tabs([['rod','さお'],['reel','リール'],['box','ボックス']]);
+    if(M.tab==='rod')body=gear(RODS,save.rods,'buyrod',rodStat);
+    else if(M.tab==='reel')body=gear(REELS,save.reels,'buyreel',reelStat);
+    else body=`<div class="items">${BOXES.map((x,i)=>{const o=save.cap>=x.v;return`<button class="btn" data-buybox="${i}" ${o||save.m<x.p?'disabled':''}><span>${x.n}<br><small>さかなが ${x.v}ひき はいる</small></span><small>${o?'もってる':x.p+'円'}</small></button>`}).join('')}</div>`;
+  }else if(M.id==='esa'){
+    h=`<h2>えさや${yen}</h2><p>「いきの いい エサ あるよ」</p>`;body=baitList(ESAS)+'<p>ミミズは いつでも つかえるよ</p>';
+  }else if(M.id==='lure'){
+    h=`<h2>ルアーや${yen}</h2><p>「ピカピカで さかなを さそうんだ」</p>`;body=baitList(LURES);
   }else if(M.id==='yoro'){
     h=`<h2>よろずや${yen}</h2><p>「${M.tab==='hito'?'みせばんを さがしてるのかい？':'いらっしゃい。なんでも あるよ'}」</p>`+tabs([['case','ショーケース'],['fuku','ふく'],['hito','ひとさがし']]);
     if(M.tab==='hito'){const cur=staffS();
@@ -675,23 +717,28 @@ function renderMenu(){
     else if(M.tab==='shelf'){
       if(!save.caseN)body='<p>がらんとした ボロや。すきまかぜが ぴゅう。</p><p>……ここで なにか うれたらな。</p>';
       else{const sl=[];for(let i=0;i<save.caseN;i++){const f=save.shelf[i];sl.push(`<div>${f?`<strong>${FISH[f.f].n}</strong>${f.s}cm・${price(f.f,f.s)}円`:'<strong>あき</strong>&nbsp;'}</div>`)}
-        body=`<p>みせばん：${cur?cur.n+'（うれたら '+Math.round(cur.cut*100)+'% あげる）':'いない。るすだと おきゃくが かえっちゃう'}</p><p>ショーケース</p><div class="zk">${sl.join('')}</div><p style="margin-top:12px">びくの さかな</p>`+bagList(1,'put');}
+        body=`<p>みせばん：${cur?cur.n+'（うれたら '+Math.round(cur.cut*100)+'% あげる）':'いない。るすだと おきゃくが かえっちゃう'}</p><p>ショーケース</p><div class="zk">${sl.join('')}</div><p style="margin-top:12px">ボックスの さかな</p>`+bagList(1,'put');}
     }else body=fuku(true);
   }
   showCard(h+body+'<button class="btn" data-close>でる</button>');drawPreview();
 }
 $('mc').addEventListener('click',e=>{
   if(!M.id||!$('modal').classList.contains('show'))return;
-  const q=k=>e.target.closest(`[data-${k}]`),hi=q('hire'),fx=q('fix'),rd=q('rod'),tb=q('tab'),sl=q('slot'),it=q('item'),ac=q('act'),se=q('sell'),pu=q('put'),to=q('tool'),ca=q('case');
+  const q=k=>e.target.closest(`[data-${k}]`),hi=q('hire'),fx=q('fix'),br=q('buyrod'),bl=q('buyreel'),bb=q('buybox'),be=q('buybait'),er=q('eqrod'),el=q('eqreel'),eb=q('eqbait'),tb=q('tab'),sl=q('slot'),it=q('item'),ac=q('act'),se=q('sell'),pu=q('put'),ca=q('case');
   if(hi&&!hi.disabled){const x=STAFF[+hi.dataset.hire];save.m-=x.p;save.staff=x.id;STF.say='よろしく！';STF.sT=2;banner(`${x.n}が みせばんに きてくれた！`,2)}
   else if(fx&&!fx.disabled){const nx=HUTLV[hutLv()+1];if(!nx||save.m<nx.p)return;save.m-=nx.p;save.hut=hutLv()+1;bake();refreshHut();banner(`${nx.n}になった！`,2.2)}
-  else if(rd&&!rd.disabled){const r=RODS[+rd.dataset.rod];save.m-=r.p;save.rod=+rd.dataset.rod;banner(`${r.n}を てにいれた！`,1.6)}
+  else if(br&&!br.disabled){const i=+br.dataset.buyrod,r=RODS[i];save.m-=r.p;save.rods.push(i);save.rodEq=i;banner(`${r.n}を てにいれた！`,1.6)}
+  else if(bl&&!bl.disabled){const i=+bl.dataset.buyreel,r=REELS[i];save.m-=r.p;save.reels.push(i);save.reelEq=i;banner(`${r.n}を てにいれた！`,1.6)}
+  else if(bb&&!bb.disabled){const x=BOXES[+bb.dataset.buybox];save.m-=x.p;save.cap=x.v;banner(`${x.n}を てにいれた！`,1.6)}
+  else if(be&&!be.disabled){const i=+be.dataset.buybait,x=[...ESAS,...LURES].find(x=>x.i===i);save.m-=x.p;save.baits.push(i);S.bait=i;save.bait=i;banner(`${BAITS[i]}を てにいれた！`,1.6)}
+  else if(er){save.rodEq=save.rods[+er.dataset.eqrod]}
+  else if(el){save.reelEq=save.reels[+el.dataset.eqreel]}
+  else if(eb){S.bait=+eb.dataset.eqbait;save.bait=S.bait}
   else if(tb){M.tab=tb.dataset.tab;M.sel=null}
   else if(sl){M.slot=sl.dataset.slot;M.sel=null}
   else if(it)M.sel=it.dataset.item;
   else if(se){const b=save.bag.splice(+se.dataset.sell,1)[0];save.m+=Math.round(price(b.f,b.s)*FISHBUY/10)*10}
   else if(pu){const i=[...Array(save.caseN).keys()].find(k=>!save.shelf[k]);if(i==null){banner('ショーケースがいっぱいだ',1.2)}else{save.shelf[i]=save.bag.splice(+pu.dataset.put,1)[0]}}
-  else if(to&&!to.disabled){const t=TOOLS[+to.dataset.tool];save.m-=t.p;if(t.k==='bait')save.baits.push(t.i);else save.cap=t.v;banner(`${t.n}を てにいれた`,1.4)}
   else if(ca&&!ca.disabled){const c=CASES[+ca.dataset.case];save.m-=c.p;save.caseN=c.v;banner(`${c.n}を おいた`,1.8)}
   else if(ac&&!ac.disabled){const a=ac.dataset.act,i=item(M.slot,M.sel);
     if(a==='fire'){const c=staffS();save.staff=null;if(c)banner(`${c.n}にやめてもらった`,1.6)}
@@ -709,18 +756,21 @@ const ROOMS={
  home:{n:'ボロや',obs:[[18,40,40,24],[124,38,30,18],[104,118,34,18],[22,112,22,14],[80,74,10,10]],
    zones:[{x:139,y:66,a:'kigae'},{x:121,y:110,a:'shelf'},{x:38,y:72,a:'futon'}]},
  fish:{n:'さかなや',obs:[[24,52,128,16],[18,84,22,40],[136,84,22,40]],keeper:{x:88,y:44,look:{hat:'bucket',top:'vest',bottom:'work',shoes:'boots',hairC:'#6a6a62'}},
-   zones:[{x:88,y:76,a:'fish:sell'},{x:126,y:96,a:'fish:tool'},{x:50,y:96,a:'fish:tool'}]},
+   zones:[{x:88,y:76,a:'fish:sell'}]},
+ tackle:{n:'つりぐや',obs:[[40,52,96,16],[18,90,14,48],[144,90,14,48]],keeper:{x:88,y:44,look:{hat:'cap',top:'vest',bottom:'denim',shoes:'boots',hairC:'#3a2a1a'}},zones:[{x:88,y:76,a:'tackle'}]},
+ lure:{n:'ルアーや',obs:[[40,52,96,16],[124,100,34,24]],keeper:{x:88,y:44,look:{hat:'bucket',top:'yel',bottom:'denim',shoes:'sneak',hairC:'#2a1e14'}},zones:[{x:88,y:76,a:'lure'}]},
+ esa:{n:'えさや',obs:[[40,52,96,16],[18,100,40,20],[130,104,28,30]],keeper:{x:88,y:44,look:{hat:'straw',top:'blue',bottom:'work',shoes:'zori',hairC:'#8a8a82'}},zones:[{x:88,y:76,a:'esa'}]},
  yoro:{n:'よろずや',obs:[[96,52,60,16],[18,80,40,18],[18,112,24,26],[134,100,24,38]],keeper:{x:126,y:44,look:{top:'samue',bottom:'ai',shoes:'zori',hairC:'#5a3a2a',hat:null}},
    zones:[{x:122,y:76,a:'yoro:case'},{x:38,y:104,a:'yoro:fuku'},{x:50,y:124,a:'yoro:case'},{x:128,y:118,a:'yoro:case'}]}};
 function paintRoom(id){
   const cvs=document.createElement('canvas');cvs.width=RW*T;cvs.height=RH*T;const b=cvs.getContext('2d');
   const R=(x,y,w,h,c)=>{b.fillStyle=c;b.fillRect(Math.round(x),Math.round(y),w,h)};
   const lv=id==='home'?hutLv():0;
-  const W=RW*T,H=RH*T,fl={home:lv<2?['#8a7a62','#7a6a52','#6a5c46']:lv<3?['#a08460','#907450','#806644']:['#c8a878','#b89868','#a88858'],fish:['#9aa8ae','#8a989e','#7a888e'],yoro:['#b48c58','#a47c4a','#946e40']}[id];
+  const W=RW*T,H=RH*T,fl={home:lv<2?['#8a7a62','#7a6a52','#6a5c46']:lv<3?['#a08460','#907450','#806644']:['#c8a878','#b89868','#a88858'],fish:['#9aa8ae','#8a989e','#7a888e'],tackle:['#a47c4a','#946e40','#845e34'],lure:['#c8b48c','#b8a47c','#a8946c'],esa:['#8a8478','#7a7468','#6a6458'],yoro:['#b48c58','#a47c4a','#946e40']}[id];
   for(let y=2*T;y<H-T;y+=4)for(let x=T;x<W-T;x+=1){const n=ih(x>>4,y>>2,id.length),k=ih(x,y,3);R(x,y,1,4,fl[(n*3|0)%3]);if(((x+(y>>2)*7)%(id==='fish'?16:24))===0)R(x,y,1,4,'#00000040');if(k>0.995)R(x,y+1,1,1,'#00000050')}
   for(let y=2*T;y<H-T;y+=4)R(T,y,W-2*T,1,'#00000030');
   if(id==='fish')for(let y=2*T;y<H-T;y+=16)for(let x=T;x<W-T;x+=16){R(x,y,16,1,'#ffffff30');R(x,y,1,16,'#ffffff30')}
-  const wl={home:lv===0?['#7a6a52','#5e5040']:lv<3?['#8a7658','#6e5c44']:['#ece4d0','#ddd3bc'],fish:['#e8e4d8','#cfcabb'],yoro:['#e0cfa8','#c8b48c']}[id];
+  const wl={home:lv===0?['#7a6a52','#5e5040']:lv<3?['#8a7658','#6e5c44']:['#ece4d0','#ddd3bc'],fish:['#e8e4d8','#cfcabb'],tackle:['#6e5236','#5a4228'],lure:['#e8eef0','#cfd8dc'],esa:['#9a8a6a','#7e6e50'],yoro:['#e0cfa8','#c8b48c']}[id];
   R(0,0,W,2*T,wl[0]);for(let x=0;x<W;x+=id==='home'?5:8)R(x,0,1,2*T,wl[1]);R(0,2*T-3,W,3,'#2a1d12');
   R(0,0,T,H,'#3a2a1c');R(W-T,0,T,H,'#3a2a1c');R(T-2,2*T,2,H-3*T,'#2a1d12');R(W-T,2*T,2,H-3*T,'#2a1d12');
   R(0,H-T,W,T,'#3a2a1c');R(RDX[0],H-T,RDX[1]-RDX[0],T,'#d9c08a');R(RDX[0]+3,H-T+3,RDX[1]-RDX[0]-6,10,'#a0503a');R(RDX[0]+5,H-T+5,RDX[1]-RDX[0]-10,6,'#c07050');
@@ -748,6 +798,16 @@ function paintRoom(id){
     R(18,80,40,2,'#3a2a1c');R(20,80,1,18,'#3a2a1c');R(56,80,1,18,'#3a2a1c');['#3f6fb0','#f2c63a','#f2f0e6','#2f4f7a','#d8402c'].forEach((c,k)=>{R(22+k*7,82,6,11,c);R(24+k*7,81,2,2,'#2a1d12')});
     R(18,112,24,26,'#8a98a2');R(19,113,22,24,'#e8eef0');R(20,115,20,16,'#bfe4ec');R(21,116,1,8,'#fff');
     R(134,100,24,38,'#6b4a2a');for(let k=0;k<4;k++){R(135,102+k*9,22,1,'#4a321c');for(let j=0;j<4;j++)R(136+j*5,104+k*9,4,5,['#c86a3a','#8a8a92','#5b8a46','#e8c66a'][(j+k)%4])}}
+  if(id==='tackle'||id==='lure'||id==='esa'){R(40,52,96,16,'#5a3a1e');R(40,52,96,4,'#8a6038')}
+  if(id==='tackle'){for(let k=0;k<14;k++){const c=['#a07a48','#c8b060','#4a7ab8','#2a2a2a'][k%4];R(20+k*10,3,1,24,c);R(19+k*10,22,3,3,'#3a3a42')}
+    for(const x of[18,144]){R(x,90,14,48,'#6b4a2a');for(let k=0;k<4;k++){R(x+1,92+k*12,12,1,'#4a321c');R(x+3,94+k*12,4,4,'#4a4a52');R(x+8,94+k*12,4,4,'#8a8a92')}}
+    for(let k=0;k<3;k++){R(56+k*24,56,8,6,'#4a4a52');R(58+k*24,57,4,4,'#b8c0c8')}}
+  if(id==='lure'){for(let row=0;row<2;row++)for(let k=0;k<16;k++){const c=['#e84a3a','#ffd45a','#4ab8e8','#7ad07a','#e88ad0','#f6f6f6'][(k+row*2)%6];R(16+k*9,6+row*12,1,3,'#8a8a92');R(14+k*9,9+row*12,5,3,c)}
+    R(124,100,34,24,'#8a98a2');R(125,101,32,22,'#e8eef0');R(126,103,30,12,'#bfe4ec');for(let k=0;k<5;k++)R(128+k*6,106,4,2,['#e84a3a','#ffd45a','#4ab8e8','#7ad07a','#e88ad0'][k]);
+    for(let k=0;k<4;k++)R(54+k*20,57,8,3,['#e84a3a','#ffd45a','#4ab8e8','#7ad07a'][k])}
+  if(id==='esa'){R(18,100,40,20,'#5a4a3a');for(let k=0;k<3;k++){R(20+k*13,102,11,14,'#6a8a9a');R(21+k*13,103,9,5,'#4a3a2a');R(22+k*13,104,3,1,'#e88a9a');R(26+k*13,106,3,1,'#e88a9a')}
+    R(130,104,28,30,'#8a6a42');R(131,105,26,1,'#6a4a2a');R(131,118,26,1,'#6a4a2a');R(134,108,8,8,'#c8b070');R(145,108,8,8,'#d8c8a0');
+    for(let k=0;k<3;k++){R(56+k*24,56,10,6,'#6a8a9a');R(58+k*24,57,6,3,'#4a3a2a')}}
   return cvs;
 }
 const RBAKE={};for(const id in ROOMS)RBAKE[id]=paintRoom(id);
@@ -766,6 +826,7 @@ function roomZones(){
   for(const z of ROOMS[ROOM].zones){const d=Math.hypot(S.x-z.x,S.y-z.y),k=z.x+','+z.y;
     if(d<11&&S.atZone!==k&&!$('modal').classList.contains('show')){S.atZone=k;zoneAct(z.a)}else if(d>20&&S.atZone===k)S.atZone=null}}
 function zoneAct(a){
+  if(a==='tackle'||a==='lure'||a==='esa'){openMenu(a);return}
   if(a==='futon'){banner('わらの ふとん。ぐっすり ねむれそう',1.8);return}
   if(a==='kigae'){openMenu('home','kigae');return}
   if(a==='shelf'){openMenu('home','shelf');return}
