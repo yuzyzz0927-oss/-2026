@@ -46,7 +46,9 @@ button{font:inherit;color:inherit}
 <div class="top">
   <span class="pill win" id="zone" hidden>なかほど</span>
   <button class="btn win" id="eqBtn">そうび</button>
+  <span class="pill win" id="tod">あさ</span>
   <span class="sp"></span>
+  <button class="btn win" id="sndBtn" aria-label="おと">♪</button>
   <button class="btn win" id="zkBtn">ずかん</button>
 </div>
 <div class="bot">
@@ -81,6 +83,9 @@ button{font:inherit;color:inherit}
 .money{font-size:18px;color:#b3341c}
 .rar{display:flex;align-items:center;gap:8px;margin:6px 0 2px;font-size:17px;font-weight:400}
 .rar{flex-wrap:wrap}.rk{display:inline-block;font-weight:400;font-size:22px;line-height:1;padding:4px 10px;border:2px solid #2a1d12;border-radius:6px;color:#1a120a;box-shadow:0 3px 0 #2a1d12}.zk .rk{font-size:13px;padding:1px 6px;border-width:1px;box-shadow:none;vertical-align:2px}.zk div.rks{background:none;border:0;padding:0}.rks{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}.zk .rk.no{background:#e4dcc4;color:#a89a7a;border-color:#c8bc9c}.zk .no .rks{opacity:1}
+.uqb{display:inline-block;font-size:12px;padding:1px 6px;border-radius:6px;border:1px solid #c8bc9c;color:#a89a7a;margin-top:4px}.uqb.on{background:linear-gradient(90deg,#ff9ac0,#ffe08a,#9ae0ff);color:#2a1d12;border-color:#2a1d12}
+.rew{display:grid;gap:6px;margin-top:8px}
+.items .rk{font-size:13px;padding:1px 6px;border-width:1px;box-shadow:none;vertical-align:1px}
 .tag{font-size:14px;color:#b3341c}
 .card.rc2{outline-color:#6ae07a}.card.rc3{outline-color:#4ab8ff;box-shadow:0 0 24px #4ab8ff,0 10px 0 #0008}
 .card.rc4{outline-color:#d080ff;box-shadow:0 0 34px #d080ff,0 10px 0 #0008}
@@ -136,10 +141,27 @@ const RAR=[null,{k:'N',n:'ノーマル',c:'#c8c0b0'},{k:'N＋',n:'ノーマル',
  {k:'SSR',n:'スーパースペシャルレア',c:'#d080ff'},{k:'SSR＋',n:'スーパースペシャルレア',c:'#a850ff'},{k:'UR',n:'ウルトラレア',c:'#ff6aa0'},{k:'LR',n:'レジェンド',c:'#ffc830'},{k:'GOD',n:'かみ',c:'rainbow'}];
 const RBASE={'ウグイ':1,'オイカワ':1,'フナ':1,'カジカ':2,'アユ':3,'ヤマメ':3,'ニゴイ':4,'イワナ':4,'コイ':5,'ナマズ':5,'ウナギ':6,'オオウナギ':8,'ふちのぬし':11,'タナゴ':2,'ドジョウ':1,'カワムツ':1,'ギギ':3,'ブラックバス':5,'ニジマス':4,'サクラマス':7,'ライギョ':6,'アマゴ':3,'イトウ':9};
 FISH.forEach(f=>f.r=RBASE[f.n]||1);
-function rarOf(fi,size,gold){const f=FISH[fi];if(f.r>=11)return{t:11,r:6,sb:0,gold:false};
-  const k=(size-f.min)/Math.max(1,f.max-f.min),sb=k>=0.9?2:k>=0.6?1:0,t=Math.min(10,f.r+sb+(gold?2:0));return{t,r:t<=2?1:t<=4?2:t<=6?3:t<=8?4:t<=10?5:6,sb,gold:!!gold}}
+let AC=null;
+function au(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume();return AC}
+function tone(f,d,type='sine',v=0.12,t0=0,f2){const a=AC;if(!a||!save.snd)return;const t=a.currentTime+t0,o=a.createOscillator(),gg=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);gg.gain.setValueAtTime(v,t);gg.gain.exponentialRampToValueAtTime(0.0008,t+d);o.connect(gg);gg.connect(a.destination);o.start(t);o.stop(t+d+0.03)}
+function noise(d,v=0.15,t0=0,fq=1200){const a=AC;if(!a||!save.snd)return;const n=Math.floor(a.sampleRate*d),bf=a.createBuffer(1,n,a.sampleRate),dt=bf.getChannelData(0);for(let i=0;i<n;i++)dt[i]=(Math.random()*2-1)*(1-i/n);const sr=a.createBufferSource(),fl=a.createBiquadFilter(),gg=a.createGain();sr.buffer=bf;fl.type='bandpass';fl.frequency.value=fq;gg.gain.value=v;sr.connect(fl);fl.connect(gg);gg.connect(a.destination);sr.start(a.currentTime+t0)}
+const SFX={cast:()=>noise(0.28,0.25,0,1800),plop:()=>{tone(620,0.14,'sine',0.16,0,180);noise(0.12,0.12,0,700)},nib:()=>tone(1100,0.05,'triangle',0.06),
+  hit:()=>{tone(660,0.07,'square',0.08);tone(990,0.08,'square',0.08,0.06);tone(1480,0.2,'triangle',0.12,0.12)},reel:()=>tone(1500+Math.random()*200,0.025,'square',0.025),
+  heart:()=>{tone(900,0.08,'triangle',0.1,0,500)},snap:()=>{noise(0.25,0.3,0,400);tone(300,0.3,'sawtooth',0.06,0,80)},
+  land:r=>{const sc=[523,659,784,1047,1319,1568,2093];for(let i=0;i<Math.min(7,2+r);i++)tone(sc[i],0.3,'triangle',0.12,i*0.07);if(r>=5)tone(2093,0.8,'sine',0.08,0.5)},
+  coin:()=>{tone(1320,0.06,'square',0.06);tone(1760,0.18,'square',0.06,0.06)},pop:()=>tone(700,0.1,'triangle',0.1,0,1200)};
+function rarOf(fi,size,gold,uq){const f=FISH[fi];if(f.r>=11)return{t:11,r:6,sb:0,gold:false,uq:false};
+  const k=(size-f.min)/Math.max(1,f.max-f.min),sb=k>=0.9?2:k>=0.6?1:0,t=Math.min(10,f.r+sb+(gold?2:0)+(uq?3:0));return{t,r:t<=2?1:t<=4?2:t<=6?3:t<=8?4:t<=10?5:6,sb,gold:!!gold,uq:!!uq}}
 const rcol=(t,i=0)=>RAR[t].c==='rainbow'?`hsl(${(i*47+performance.now()/6)%360},95%,62%)`:RAR[t].c;
 const goldF=f=>({...f,c:'#d8a020',bl:'#fff2a8'});
+const UQT=[{k:'hoshi',n:'ほしぞら'},{k:'shiro',n:'まっしろ'},{k:'kuro',n:'まっくろ'},{k:'momo',n:'ももいろ'},{k:'heart',n:'ハートの'},{k:'niji',n:'にじいろ'}];
+const uqOf=fi=>UQT[(fi*5+2)%UQT.length],uqName=fi=>uqOf(fi).n+' '+FISH[fi].n;
+const uqF=(f,fi)=>{const k=uqOf(fi).k,o={...f,uq:k};if(k==='shiro'){o.c='#ece6dc';o.bl='#ffffff';o.eyeC='#e04050'}if(k==='kuro'){o.c='#2e2c34';o.bl='#55525e'}if(k==='momo'){o.c='#f0a0b8';o.bl='#ffe4ee'}if(k==='hoshi'){o.c='#2a3a7a';o.bl='#8aa0e8'}if(k==='niji'){o.bl='#f4f0ff'}return o};
+const looksF=(fi,gold,uq)=>uq?uqF(FISH[fi],fi):gold?goldF(FISH[fi]):FISH[fi];
+const NOC=new Set(['ナマズ','ウナギ','オオウナギ','ギギ','ライギョ','ドジョウ']),TRT=new Set(['ヤマメ','イワナ','アマゴ','ニジマス','サクラマス','イトウ']);
+const todOf=h=>h<5||h>=19?3:h<10?0:h<17?1:2,TODN=['あさ','ひる','ゆうがた','よる'];
+const todMul=F=>{const d=todOf(save.clock);if(NOC.has(F.n))return d===3?3:d===1?0.3:1;if(TRT.has(F.n))return d===0||d===2?1.8:d===3?0.5:1;return d===3?0.6:1};
+const ival=b=>price(b.f,b.s)*(b.g?3:1)*(b.u?10:1);
 const rkBadge=t=>`<b class="rk" style="background:${t===11?'linear-gradient(90deg,#ff5050,#ffd040,#50e070,#50a0ff,#d080ff)':RAR[t].c}">${RAR[t].k}</b>`;
 const stars=r=>'★'.repeat(r);
 const BAITS=['ミミズ','かわむし','ねりエサ','ルアー','スプーン','ミノー'];
@@ -340,7 +362,7 @@ if(save.p){const[c,r]=[Math.floor(save.p[0]/T),Math.floor(save.p[1]/T)];if(walk(
 if(save.bait!=null)S.bait=save.bait;
 S.lying=!save.intro;
 if(!(save.baits||[0]).includes(S.bait))S.bait=0;
-save.m=save.m||0;save.bag=save.bag||[];save.cap=save.cap||5;save.baits=save.baits||[0];save.shelf=save.shelf||[];save.own=save.own||['shorts'];save.wear=save.wear||{hat:null,top:null,bottom:'shorts',shoes:null};
+save.m=save.m||0;save.clock=save.clock??7;save.snd=save.snd??1;save.bag=save.bag||[];save.cap=save.cap||5;save.baits=save.baits||[0];save.shelf=save.shelf||[];save.own=save.own||['shorts'];save.wear=save.wear||{hat:null,top:null,bottom:'shorts',shoes:null};
 const $=id=>document.getElementById(id);
 const hint=t=>{};
 function ui(){const full=save.bag.length>=save.cap;$('bag').textContent=`ボックス ${save.bag.length}/${save.cap}`;$('bag').classList.toggle('full',full);$('eqBtn').disabled=S.mode!=='idle';$('zkBtn').textContent=`ずかん ${known()}/${FISH.length}`;$('money').textContent=save.m.toLocaleString()+'円'}
@@ -358,7 +380,7 @@ function castTarget(dx,dy,power){if(ROOM)return null;
   return last;
 }
 function nearWater(){if(ROOM)return false;for(let a=0;a<8;a++){const dx=Math.cos(a*Math.PI/4),dy=Math.sin(a*Math.PI/4);for(let k=10;k<=40;k+=6)if(isW(tile(Math.floor((S.x+dx*k)/T),Math.floor((S.y+dy*k)/T))))return true}return false}
-function cast(dx,dy,power){
+function cast(dx,dy,power){SFX.cast();
   const l=Math.hypot(dx,dy);dx/=l;dy/=l;
   const cp=castTarget(dx,dy,power);
   if(!cp){banner('そっちに みずが ないよ');return}
@@ -368,7 +390,7 @@ function cast(dx,dy,power){
 }
 const fishLen=s=>Math.max(4,s*0.42);
 const BW=0.65;
-function startWait(){
+function startWait(){if(S.mode==='fly')SFX.plop();
   S.wt=0;S.tg=null;S.chk=0.6;S.arrT=null;S.biteAt=Infinity;S.nib=[];
   for(const f of FISHES)if(f.st!=='go'&&Math.hypot(f.x-S.cp.x,f.y-S.cp.y)<5+f.len*0.3)scare(f,8);
   if(S.mode!=='wait')setMode('wait')}
@@ -397,12 +419,12 @@ function pick(){
   const w=z.f.map(([i,rr])=>{const f=FISH[i];let v=rr*f.b[S.bait];if(f.P>=38)v*=deep?2.2:0.5;if(f.nushi&&!deep)v=0;tot+=v;return v});
   let x=Math.random()*tot;for(let k=0;k<w.length;k++){x-=w[k];if(x<=0)return z.f[k][0]}return z.f[0][0];
 }
-function hitFx(){S.m50=0;S.m90=0;S.hc=5;S.pop=null;S.hlost=null;S.gold=Math.random()<0.06;S.hitT=0;S.stop=0.1;S.shake=4;S.flash={c:'#ffffff',a:0.25};
+function hitFx(){S.m50=0;S.m90=0;S.hc=5;S.pop=null;S.hlost=null;S.uq=!FISH[S.fish].nushi&&Math.random()<0.025;S.gold=!S.uq&&Math.random()<0.06;SFX.hit();S.hitT=0;S.stop=0.1;S.shake=4;S.flash={c:'#ffffff',a:0.25};
   for(let i=0;i<34;i++){const a=Math.random()*Math.PI*2,v=20+Math.random()*70;S.drops.push({x:S.cp.x,y:S.cp.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v*0.6,z:1,vz:80+Math.random()*130})}
   S.splash.push({x:S.cp.x,y:S.cp.y,l:0.5,s:0},{x:S.cp.x,y:S.cp.y,l:0.5,s:2});try{navigator.vibrate&&navigator.vibrate([40,30,60])}catch(e){}}
-function startLand(){const p=fishPos();S.land={x0:p[0],y0:p[1]};S.rar=rarOf(S.fish,S.size,S.gold);S.landT=0;S.burst=false;S.landD=1.1+0.32*S.rar.r;S.hitT=null;setMode('land')}
+function startLand(){const p=fishPos();S.land={x0:p[0],y0:p[1]};S.rar=rarOf(S.fish,S.size,S.gold,S.uq);S.landT=0;S.burst=false;S.landD=1.1+0.32*S.rar.r;S.hitT=null;setMode('land')}
 function landPos(){const k=Math.min(1,S.landT/0.45),e=1-(1-k)*(1-k),x1=S.x,y1=S.y-30;return[S.land.x0+(x1-S.land.x0)*e,S.land.y0+(y1-S.land.y0)*e-Math.sin(k*Math.PI)*46+(k>=1?Math.sin(S.t*4)*1.5:0),k]}
-function burst(){S.burst=true;const r=S.rar.r,tt=S.rar.t,[lx,ly]=landPos(),sx=(lx-S.camX)*P/DPR,sy=(ly-S.camY)*P/DPR;S.flash={c:rcol(tt),a:r>=4?0.6:0.35};S.shake=r>=5?12:r>=4?8:r>=3?4:0;S.stop=r>=4?0.12:0;
+function burst(){S.burst=true;SFX.land(S.rar.r);const r=S.rar.r,tt=S.rar.t,[lx,ly]=landPos(),sx=(lx-S.camX)*P/DPR,sy=(ly-S.camY)*P/DPR;S.flash={c:rcol(tt),a:r>=4?0.6:0.35};S.shake=r>=5?12:r>=4?8:r>=3?4:0;S.stop=r>=4?0.12:0;
   for(let i=0;i<6+r*12;i++){const a=Math.random()*Math.PI*2,v=120+Math.random()*(160+r*70);S.sparks.push({x:sx,y:sy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,l:0.9+Math.random()*(0.5+r*0.15),c:i,r:tt,s:r>=4&&i%3===0})}
   try{navigator.vibrate&&navigator.vibrate(r>=4?[60,40,120]:[50])}catch(e){}}
 function strike(){
@@ -414,7 +436,7 @@ function strike(){
 }
 
 /* ---- input: floating stick + flick ---- */
-cv.addEventListener('pointerdown',e=>{
+cv.addEventListener('pointerdown',e=>{au();
   e.preventDefault();if(S.joy)return;
   if(S.lying&&S.started){S.lying=false;save.intro=1;persist();return}
   cv.setPointerCapture?.(e.pointerId);
@@ -448,13 +470,13 @@ addEventListener('keydown',e=>{if($('modal').classList.contains('show'))return;i
 addEventListener('keyup',e=>{if(e.code==='Space'&&S.mode==='fight')S.hold=false;else if(KEYMAP[e.code])S.keys[KEYMAP[e.code]]=false});
 addEventListener('blur',()=>{S.keys={};S.joy=null;S.hold=false});
 function startGame(){if(S.started)return;S.started=true;$('title').style.display='none';S.zone=-1}
-$('title').addEventListener('pointerdown',e=>{e.preventDefault();startGame()});
+$('title').addEventListener('pointerdown',e=>{au();e.preventDefault();startGame()});
 
 /* ---- ambient life ---- */
 const FISHES=[],FLY=[{x:0,y:0,a:0,t:0},{x:0,y:0,a:2,t:1}],CLOUD=[0,1,2,3].map(i=>({x:i*160,y:i*380+100,r:70+i*12}));
 function spawnFish(){if(ROOM)return;const c=Math.floor(S.x/T+(Math.random()-0.5)*(W/T+6)),r=Math.floor(S.y/T+(Math.random()-0.5)*(H/T+6)),t=tile(c,r);if(!isW(t))return;
   const deep=t==='d',z=ZONES[zoneOf(r)];let tot=0;const hasN=FISHES.some(f=>FISH[f.f].nushi);
-  const w=z.f.map(([i,rr])=>{const F=FISH[i];let v=rr;if(F.P>=38)v*=deep?2.2:0.35;if(F.nushi&&(!deep||hasN))v=0;tot+=v;return v});
+  const w=z.f.map(([i,rr])=>{const F=FISH[i];let v=rr*todMul(F);if(F.P>=38)v*=deep?2.2:0.35;if(F.nushi&&(!deep||hasN))v=0;tot+=v;return v});
   let x=Math.random()*tot,fi=z.f[0][0];for(let k=0;k<w.length;k++){x-=w[k];if(x<=0){fi=z.f[k][0];break}}
   const F=FISH[fi],size=Math.round((F.min+(F.max-F.min)*Math.pow(Math.random(),1.8))*10)/10,len=fishLen(size);
   FISHES.push({x:(c+0.5)*T,y:(r+0.5)*T,a:Math.random()*6.3,s:len>30?4+Math.random()*4:6+Math.random()*9,f:fi,size,len,st:'swim',wary:0,fl:0,ph:Math.random()*6,v:0,bend:0,off:(Math.random()-0.5)*1.2,dart:0,gl:0})}
@@ -481,9 +503,11 @@ function life(dt){if(ROOM)return;
 /* ---- update ---- */
 function blocked(x,y){if(ROOM)return roomBlocked(x,y)?'#':null;for(const[a,b]of[[-5,-3],[5,-3],[-5,6],[5,6]]){const t=tile(Math.floor((x+a)/T),Math.floor((y+b)/T));if(!walk(t))return t;}return null}
 function update(dt){
+  if(S.started){save.clock=(save.clock+dt/30)%24;const d=todOf(save.clock);if(d!==S.tod){if(S.tod!=null)toast(`${TODN[d]}に なった`);S.tod=d;$('tod').textContent=TODN[d];persist()}}
   S.shake=Math.max(0,S.shake-dt*16);if(S.hitT!=null){S.hitT+=dt;if(S.hitT>1.1)S.hitT=null}if(S.flash){S.flash.a-=dt*2.2;if(S.flash.a<=0)S.flash=null}
   S.drops=S.drops.filter(d=>{d.vz-=330*dt;d.z+=d.vz*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;return d.z>0});
   S.sparks=S.sparks.filter(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=260*dt;q.vx*=1-dt*1.5;return(q.l-=dt)>0});
+  if(S.dust)S.dust=S.dust.filter(d=>(d.t+=dt)<0.45);
   if(S.stop>0){S.stop-=dt;return}
   S.t+=dt;S.bT-=dt;S.zbT-=dt;if(S.flee)S.flee.t+=dt;npcUpdate(dt);
   if(ROOM&&S.mode==='idle'&&S.started)roomZones();
@@ -499,12 +523,12 @@ function update(dt){
     if(vx||vy){const sp=80*dt;let b;const l=Math.hypot(vx,vy);S.fx=vx/l;S.fy=vy/l;
       if(!(b=blocked(S.x+vx*sp,S.y)))S.x+=vx*sp;else if(b==='g')banner(`おおいわで とおれない（あと${UNLOCK-known()}しゅるい）`);
       if(!(b=blocked(S.x,S.y+vy*sp)))S.y+=vy*sp;else if(b==='g')banner(`おおいわで とおれない（あと${UNLOCK-known()}しゅるい）`);
-      S.step+=dt*9*l;}
+      S.step+=dt*9*l;const si=Math.floor(S.step);if(si!==S.lastSi&&si%2===0&&!ROOM){S.dust=S.dust||[];S.dust.push({x:S.x-vx*4+(Math.random()-0.5)*3,y:S.y+6,t:0})}S.lastSi=si;}
     if(!ROOM){const z=zoneOf(Math.floor(S.y/T));if(z!==S.zone){S.zb=ZONES[z].n;S.zbT=2.4;S.zone=z;$('zone').textContent=ZONES[z].n}
     for(const d of DOORS){const dd=Math.hypot(S.x-d.x,S.y-d.y);if(dd<8&&S.atDoor!==d.id&&!$('modal').classList.contains('show')){enterRoom(d.id);break}else if(dd>18&&S.atDoor===d.id)S.atDoor=null}}
   }
   else if(m==='fly'){S.ft+=dt;hint('');if(S.ft>0.6)startWait()}
-  else if(m==='wait'){S.wt+=dt;waitTick(dt);
+  else if(m==='wait'){if(S.nib.some(n=>S.wt<n&&S.wt+dt>=n))SFX.nib();S.wt+=dt;waitTick(dt);
     if(S.wt>S.biteAt+(S.bw||BW)){flee();say('エサだけ とられた…')}}
   else if(m==='msg'){S.msgT-=dt;if(S.msgT<=0){if(S.after==='wait')startWait();else setMode(S.after)}}
   else if(m==='land'){S.landT+=dt;if(!S.burst&&S.landT>=0.45)burst();if(S.landT>=S.landD)caught()}
@@ -517,11 +541,12 @@ function update(dt){
     else{S.ten-=36*dt;S.dist=Math.min(S.maxD+15,S.dist+pull*0.15*dt);S.stam=Math.min(100,S.stam+5*dt)}
     S.ten=Math.max(0,S.ten);
     {const fr=1-S.dist/S.maxD;if(!S.m50&&fr>=0.5){S.m50=1;S.pop={t:0,s:'はんぶん！'}}if(!S.m90&&S.dist<7){S.m90=1;S.pop={t:0,s:'あと すこし！'};S.shake=Math.max(S.shake,3)}
-     const hc=Math.ceil(S.stam/20-1e-6);if(hc<S.hc){S.hc=hc;S.hlost={i:hc,t:0};S.shake=Math.max(S.shake,3);try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}if(hc===0)S.pop={t:0,s:'へとへと！ いまだ！'}}}
+     const hc=Math.ceil(S.stam/20-1e-6);if(hc<S.hc){S.hc=hc;S.hlost={i:hc,t:0};SFX.heart();S.shake=Math.max(S.shake,3);try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}if(hc===0)S.pop={t:0,s:'へとへと！ いまだ！'}}}
     if(S.pop){S.pop.t+=dt;if(S.pop.t>1.3)S.pop=null}if(S.hlost){S.hlost.t+=dt;if(S.hlost.t>0.6)S.hlost=null}
     if(S.ten<4)S.slack+=dt;else S.slack=0;
     if(S.run&&Math.random()<dt*10){const p=fishPos();S.splash.push({x:p[0],y:p[1],l:0.5,s:Math.random()*6})}
-    if(S.ten>=rodS().lim)say('いとが きれた！','idle',1.8);
+    if(S.hold){S.rk=(S.rk||0)+dt;if(S.rk>0.09){S.rk=0;SFX.reel()}}
+    if(S.ten>=rodS().lim){SFX.snap();say('いとが きれた！','idle',1.8)}
     else if(S.slack>2.4)say('ゆるめすぎて はずれた…','idle',1.8);
     else if(S.dist<=0)startLand();
   }
@@ -532,18 +557,19 @@ function fishPos(){const tp=tipPos(),k=Math.max(0.05,S.dist/S.maxD);return[tp[0]
 /* ---- catch card ---- */
 function caught(){
   const f=FISH[S.fish],rec=save.c[f.n],isNew=!rec,best=!rec||S.size>rec.max,before=known();
-  const inBag=save.bag.length<save.cap;if(inBag)save.bag.push({f:S.fish,s:S.size});
-  save.c[f.n]={max:best?S.size:rec.max,n:(rec?rec.n:0)+1,bt:rec?rec.bt:0,rk:rec&&rec.rk||[]};persist();
+  const RR=S.rar||rarOf(S.fish,S.size,false,false),rr=RR.r,tt=RR.t;S.rar=null;
+  const inBag=save.bag.length<save.cap;if(inBag)save.bag.push({f:S.fish,s:S.size,t:tt,g:RR.gold?1:0,u:RR.uq?1:0});
+  save.c[f.n]={max:best?S.size:rec.max,n:(rec?rec.n:0)+1,bt:rec?rec.bt:0,rk:rec&&rec.rk||[],uq:(rec&&rec.uq)||RR.uq};persist();
   setMode('idle');
   const unl=before<UNLOCK&&known()>=UNLOCK;if(unl)bake();
-  const RR=S.rar||rarOf(S.fish,S.size,false),rr=RR.r,tt=RR.t;S.rar=null;const rec2=save.c[f.n];rec2.bt=Math.max(rec2.bt||0,tt);const newRk=!rec2.rk.includes(tt);if(newRk)rec2.rk.push(tt);persist();
-  showCard(`<h2>${RR.gold?'きんいろ ':''}${f.n}<span>${S.size}cm</span></h2><div class="rar">${rkBadge(tt)}<span>${RAR[tt].n}</span><span class="tag">${newRk&&!isNew?'あたらしい ランク！ ':''}${RR.gold?'きんいろ！':''}${RR.sb===2?' おおもの！':RR.sb===1?' おおきい！':''}</span></div>${isNew?'<span class="stamp">ずかんに のった！</span>':best?'<span class="stamp">きろく こうしん！</span>':''}<canvas id="fc" width="800" height="300"></canvas><p>${f.d}</p><p class="money">${inBag?`ボックスに いれた（${save.bag.length}/${save.cap}）`:'ボックスが いっぱい。にがしてあげた'}</p>${unl?'<p style="color:#b3341c">7しゅるい つった！ おおいわが どいたよ。たきつぼへ いってみよう。</p>':''}${f.nushi?'<p style="color:#b3341c">ついに ふちのぬしを つりあげた！ おめでとう！</p>':''}<button class="btn" data-close>つぎへ</button>`,'rc'+rr);
+  const rec2=save.c[f.n];rec2.bt=Math.max(rec2.bt||0,tt);const newRk=!rec2.rk.includes(tt);if(newRk)rec2.rk.push(tt);persist();
+  showCard(`<h2>${RR.uq?uqName(S.fish):(RR.gold?'きんいろ ':'')+f.n}<span>${S.size}cm</span></h2><div class="rar">${rkBadge(tt)}<span>${RAR[tt].n}</span><span class="tag">${RR.uq?'ユニーク！ うると 10ばい！ ':''}${newRk&&!isNew?'あたらしい ランク！ ':''}${RR.gold?'きんいろ！':''}${RR.sb===2?' おおもの！':RR.sb===1?' おおきい！':''}</span></div>${isNew?'<span class="stamp">ずかんに のった！</span>':best?'<span class="stamp">きろく こうしん！</span>':''}<canvas id="fc" width="800" height="300"></canvas><p>${f.d}</p><p class="money">${inBag?`ボックスに いれた（${save.bag.length}/${save.cap}）`:'ボックスが いっぱい。にがしてあげた'}</p>${unl?'<p style="color:#b3341c">7しゅるい つった！ おおいわが どいたよ。たきつぼへ いってみよう。</p>':''}${f.nushi?'<p style="color:#b3341c">ついに ふちのぬしを つりあげた！ おめでとう！</p>':''}<button class="btn" data-close>つぎへ</button>`,'rc'+rr);
   const fc=$('fc').getContext('2d');fc.scale(2,2);
   const gr=fc.createLinearGradient(0,0,0,150);gr.addColorStop(0,'#cfeef0');gr.addColorStop(1,'#7cc0cc');fc.fillStyle=gr;fc.fillRect(0,0,400,150);
   fc.fillStyle='#ffffff55';for(let i=0;i<14;i++)fc.fillRect((i*67)%400,(i*29)%110,18,2);
   if(rr>=2){const n=rr>=5?18:12;for(let i=0;i<n;i++){const a=i*Math.PI*2/n;fc.globalAlpha=0.12+0.05*rr;fc.fillStyle=tt===11?`hsl(${i*30},90%,60%)`:RAR[tt].c;fc.beginPath();fc.moveTo(200,64);fc.lineTo(200+Math.cos(a-0.12)*320,64+Math.sin(a-0.12)*320);fc.lineTo(200+Math.cos(a+0.12)*320,64+Math.sin(a+0.12)*320);fc.fill()}fc.globalAlpha=1}
   const len=Math.min(330,70+S.size*1.9),ppc=len/S.size;
-  drawFish(fc,200,64,len,RR.gold?goldF(f):f,1,false);
+  drawFish(fc,200,64,len,looksF(S.fish,RR.gold,RR.uq),1,false);
   fc.fillStyle='#f6ecd0';fc.fillRect(200-len/2-6,118,len+12,22);fc.fillStyle='#2a1d12';fc.fillRect(200-len/2-6,118,len+12,2);
   fc.font='11px DotGothic16, sans-serif';fc.textBaseline='top';
   for(let cm=0;cm<=S.size;cm+=1){const x=200-len/2+cm*ppc;const big=cm%10===0;if(cm%5&&ppc<3)continue;fc.fillRect(x,120,1,big?9:cm%5===0?6:3);if(big&&cm>0)fc.fillText(cm,x+2,128)}
@@ -552,11 +578,23 @@ function showCard(h,cls=''){$('mc').className='card '+cls;$('mc').innerHTML=h;$(
 $('modal').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(b){S.bait=+b.dataset.b;save.bait=S.bait;persist();ui()}
   if(b||e.target.closest('[data-close]')||e.target.id==='modal'){$('modal').classList.remove('show');ui()}});
 $('eqBtn').onclick=()=>openMenu('eq');
+const sndUI=()=>{$('sndBtn').textContent=save.snd?'♪':'♪×';$('sndBtn').style.opacity=save.snd?1:0.6};sndUI();
+$('sndBtn').onclick=()=>{au();save.snd=save.snd?0:1;persist();sndUI();SFX.pop()};
 const rkRange=f=>f.r>=11?[11]:Array.from({length:Math.min(10,f.r+4)-f.r+1},(_,i)=>f.r+i);
-$('zkBtn').onclick=()=>{let got=0,all=0;FISH.forEach(f=>{const L=rkRange(f),r=save.c[f.n];all+=L.length;if(r&&r.rk)got+=L.filter(t=>r.rk.includes(t)).length});
-  showCard(`<h2>ずかん<span>${known()}/${FISH.length}</span></h2><p>あつめた ランク ${got}/${all}</p><div class="zk">${FISH.map(f=>{const r=save.c[f.n],rk=(r&&r.rk)||[];
-    const strip=`<div class="rks">${rkRange(f).map(t=>rk.includes(t)?rkBadge(t):'<b class="rk no">？</b>').join('')}</div>`;
-    return r?`<div><strong>${f.n}</strong>さいだい ${r.max}cm・${r.n}ひき${strip}</div>`:`<div class="no"><strong>？？？</strong>まだ みつけてない${strip}</div>`}).join('')}</div><button class="btn" data-close>とじる</button>`)};
+const REW=[{n:5,m:1000},{n:12,bait:1},{n:20,m:5000},{n:30,bait:4},{n:40,reel:2},{n:55,m:20000},{n:70,rod:3},{n:85,m:50000},{n:105,m:150000}];
+const rewName=r=>r.m?r.m.toLocaleString()+'円':r.bait!=null?BAITS[r.bait]:r.reel!=null?REELS[r.reel].n:RODS[r.rod].n;
+function rkCount(){let got=0,all=0,uq=0;FISH.forEach(f=>{const L=rkRange(f),r=save.c[f.n];all+=L.length;if(r&&r.rk)got+=L.filter(t=>r.rk.includes(t)).length;if(r&&r.uq)uq++});return{got,all,uq}}
+function openZk(){const{got,all,uq}=rkCount(),done=save.rew||[];M.id='';
+  const rw=REW.map((r,i)=>{const ok=got>=r.n,dn=done.includes(i);return`<button class="btn" data-claim="${i}" ${!ok||dn?'disabled':''}><span>ランク ${r.n}こ<br><small>${rewName(r)}</small></span><small>${dn?'もらった':ok?'もらう！':'あと '+(r.n-got)}</small></button>`}).join('');
+  showCard(`<h2>ずかん<span>${known()}/${FISH.length}</span></h2><p>あつめた ランク ${got}/${all}・ユニーク ${uq}/${FISH.length-1}</p><div class="zk">${FISH.map(f=>{const r=save.c[f.n],rk=(r&&r.rk)||[];
+    const strip=`<div class="rks">${rkRange(f).map(t=>rk.includes(t)?rkBadge(t):'<b class="rk no">？</b>').join('')}</div>${f.nushi?'':`<span class="uqb ${r&&r.uq?'on':''}">${r&&r.uq?uqOf(FISH.indexOf(f)).n:'？'} ユニーク</span>`}`;
+    const tm=NOC.has(f.n)?'<br><small>よるに よく いる</small>':TRT.has(f.n)?'<br><small>あさと ゆうがたに よく いる</small>':'';
+    return r?`<div><strong>${f.n}</strong>さいだい ${r.max}cm・${r.n}ひき${tm}${strip}</div>`:`<div class="no"><strong>？？？</strong>まだ みつけてない${strip}</div>`}).join('')}</div>
+    <p class="eqh">ランク あつめの ごほうび</p><div class="items rew">${rw}</div><button class="btn" data-close>とじる</button>`)}
+$('zkBtn').onclick=openZk;
+$('mc').addEventListener('click',e=>{const c=e.target.closest('[data-claim]');if(!c||c.disabled)return;const i=+c.dataset.claim,r=REW[i];save.rew=save.rew||[];if(save.rew.includes(i))return;save.rew.push(i);
+  if(r.m)save.m+=r.m;else if(r.bait!=null){if(save.baits.includes(r.bait))save.m+=3000;else save.baits.push(r.bait)}else if(r.reel!=null){if(save.reels.includes(r.reel))save.m+=8000;else save.reels.push(r.reel)}else if(r.rod!=null){if(save.rods.includes(r.rod))save.m+=25000;else save.rods.push(r.rod)}
+  SFX.land(3);banner(`${rewName(r)}を もらった！`,2);persist();ui();openZk()});
 
 /* ---- drawing ---- */
 function shade(h,k){const c=hex(h);return`rgb(${c.map(v=>Math.max(0,Math.min(255,Math.round(v*k)))).join(',')})`}
@@ -593,6 +631,10 @@ function drawFish(c,x,y,L,f,dir,shadow){
   if(f.n==='ギギ'){c.fillStyle='#3a2a1080';for(let i=0;i<4;i++)c.fillRect(-L*0.28+i*L*0.16,-Hh*0.5,L*0.06,Hh)}
   if(f.n==='イトウ'){c.fillStyle='#c84a3a80';c.fillRect(-L*0.36,Hh*0.1,L*0.35,Hh*0.4);c.fillStyle='#2a201890';for(let i=0;i<24;i++){c.beginPath();c.arc(-L*0.3+(i*41%100)/100*L*0.72,-Hh*0.4+(i*29%70)/100*Hh,Math.max(1.2,L*0.01),0,7);c.fill()}}
   if(f.nushi){c.strokeStyle='#ffffff40';c.lineWidth=1.5;c.beginPath();c.moveTo(-L*0.1,-Hh*0.3);c.lineTo(L*0.05,-Hh*0.05);c.moveTo(-L*0.05,-Hh*0.32);c.lineTo(L*0.1,-Hh*0.08);c.stroke()}
+  if(f.uq==='hoshi'){for(let i=0;i<14;i++){const sx=-L*0.3+(i*41%100)/100*L*0.7,sy=-Hh*0.42+(i*29%80)/100*Hh,z=Math.max(1.5,L*(i%3?0.012:0.022));c.fillStyle=i%4?'#ffffff':'#ffe066';c.fillRect(sx-z,sy-z*0.3,z*2,z*0.6);c.fillRect(sx-z*0.3,sy-z,z*0.6,z*2)}}
+  if(f.uq==='heart'){const hx=-L*0.02,hy=Hh*0.02,r=Hh*0.16;c.fillStyle='#ff5a8a';c.beginPath();c.arc(hx-r,hy-r*0.4,r,Math.PI,0);c.arc(hx+r,hy-r*0.4,r,Math.PI,0);c.lineTo(hx,hy+r*1.6);c.closePath();c.fill()}
+  if(f.uq==='niji'){['#ff6a6a','#ffb04a','#ffe04a','#6ae07a','#4ab8ff','#b070ff'].forEach((cc,i)=>{c.fillStyle=cc+'70';c.fillRect(-L*0.36,-Hh*0.45+i*Hh*0.15,L*0.85,Hh*0.15)})}
+  if(f.uq==='kuro'){c.fillStyle='#ffd04a';for(let i=0;i<3;i++)c.fillRect(-L*0.2+i*L*0.15,-Hh*0.05,L*0.06,Hh*0.08)}
   c.fillStyle='#ffffff30';c.beginPath();c.ellipse(L*0.05,-Hh*0.42,L*0.22,Hh*0.1,-0.08,0,7);c.fill();
   c.restore();
   c.strokeStyle=OL;c.lineWidth=lw;body();c.stroke();
@@ -603,7 +645,7 @@ function drawFish(c,x,y,L,f,dir,shadow){
   c.fillStyle='#ffa0b070';c.beginPath();c.ellipse(ex-er*0.1,ey+er*1.35,er*0.75,er*0.38,0,0,7);c.fill();
   c.fillStyle=f.nushi?'#f2d64a':'#ffffff';c.strokeStyle=OL;c.lineWidth=lw;c.beginPath();c.arc(ex,ey,er,0,7);c.fill();c.stroke();
   const pdx=er*([0.25,0.35,-0.1,0.3][hsh%4]),pdy=er*([0.15,-0.1,0.2,0.25][(hsh>>2)%4]);
-  c.fillStyle='#14100c';c.beginPath();c.arc(ex+pdx,ey+pdy,er*0.55,0,7);c.fill();c.fillStyle='#ffffff';c.beginPath();c.arc(ex+pdx-er*0.18,ey+pdy-er*0.2,er*0.18,0,7);c.fill();
+  c.fillStyle=f.eyeC||'#14100c';c.beginPath();c.arc(ex+pdx,ey+pdy,er*0.55,0,7);c.fill();c.fillStyle='#ffffff';c.beginPath();c.arc(ex+pdx-er*0.18,ey+pdy-er*0.2,er*0.18,0,7);c.fill();
   if(hsh%3!==0){c.fillStyle=shade(f.c,0.9);c.beginPath();c.arc(ex,ey,er+lw*0.3,Math.PI*1.05,Math.PI*1.95);c.closePath();c.fill();c.strokeStyle=OL;c.lineWidth=lw;c.beginPath();c.moveTo(ex-er*1.02,ey-er*0.3);c.lineTo(ex+er*1.02,ey-er*0.3);c.stroke();c.beginPath();c.arc(ex,ey,er,Math.PI*1.05,Math.PI*1.95);c.stroke()}
   const mx=L*(f.eel?0.48:0.47),my=Hh*(f.eel?0.08:0.08),mr=Math.max(1.5,Hh*(f.eel?0.2:0.13));
   c.fillStyle='#f08a90';c.strokeStyle=OL;c.lineWidth=lw*0.8;c.beginPath();c.ellipse(mx,my,mr*0.7,mr,0,0,7);c.fill();c.stroke();c.beginPath();c.moveTo(mx-mr*0.5,my);c.lineTo(mx+mr*0.3,my);c.stroke();
@@ -674,11 +716,11 @@ const SLOTS=[['hat','ぼうし'],['top','うわぎ'],['bottom','ズボン'],['sh
 const item=(slot,id)=>ITEMS[slot].find(i=>i.id===id)||null;
 const SKIN='#f2c79a',SKS='#d9a878',HAIR='#2a1e14';
 function heroParts(o,dir,fr,x,y){
-  const HC=o.hairC||HAIR,P=[],add=(a,b,w,h,c,n)=>P.push([a,b,w,h,c,n]),L1=fr===1?-1:0,L2=fr===3?-1:0;
+  const HC=o.hairC||HAIR,P=[],add=(a,b,w,h,c,n)=>P.push([a,b,w,h,c,n]),side=dir==='l'||dir==='r',sw=fr===1?1:fr===3?-1:0,fw=dir==='l'?-1:1,L1=fr===1?-1:0,L2=fr===3?-1:0,X1=side?sw*fw:0,X2=side?-sw*fw:0;
   const hat=item('hat',o.hat),top=item('top',o.top),bot=item('bottom',o.bottom)||ITEMS.bottom[0],sh=item('shoes',o.shoes);
   const lc=bot.shorts?SKIN:bot.c;
-  add(x-3,y+2+L1,2,4,lc);add(x+1,y+2+L2,2,4,lc);
-  if(sh){const hh=sh.tall?3:1;add(x-3,y+6-hh+L1,2,hh,sh.c);add(x+1,y+6-hh+L2,2,hh,sh.c)}
+  add(x-3+X1,y+2+L1,2,4,lc);add(x+1+X2,y+2+L2,2,4,lc);
+  if(sh){const hh=sh.tall?3:1;add(x-3+X1,y+6-hh+L1,2,hh,sh.c);add(x+1+X2,y+6-hh+L2,2,hh,sh.c)}
   add(x-4,y,8,bot.shorts?3:2,bot.c);add(x+(dir==='l'?-4:2),y,2,bot.shorts?3:2,bot.s);
   if(top&&top.coat){add(x-5,y-4,10,8,top.c);add(x+(dir==='l'?-5:3),y-4,2,8,top.s);add(x-5,y+3,10,1,top.s);if(dir==='d')add(x,y-3,1,6,top.s)}
   else{add(x-4,y-4,8,5,SKIN);add(x+(dir==='l'?-4:2),y-4,2,5,SKS);
@@ -687,8 +729,8 @@ function heroParts(o,dir,fr,x,y){
     if(top&&top.vest){if(dir==='u')add(x-4,y-4,8,5,top.vest);else if(dir==='d'){add(x-4,y-4,3,5,top.vest);add(x+1,y-4,3,5,top.vest);add(x-4,y-2,2,1,top.vs);add(x+2,y-2,2,1,top.vs)}else add(x-4,y-4,8,5,top.vest)}
     if(top&&top.belt)add(x-4,y,8,1,top.belt);}
   const ac=top&&top.coat?top.s:SKIN,sl=top&&!top.tank&&!top.coat?top.c:null;
-  if(dir==='d'||dir==='u'){add(x-5,y-3,1,4,ac);add(x+4,y-3,1,4,ac);if(sl){add(x-5,y-4,1,2,sl);add(x+4,y-4,1,2,sl)}}
-  else{add(x+(dir==='r'?3:-4),y-3,2,3,ac);if(sl)add(x+(dir==='r'?3:-4),y-4,2,1,sl)}
+  if(dir==='d'||dir==='u'){const a1=fr===3?-1:0,a2=fr===1?-1:0;add(x-5,y-3+a1,1,4,ac);add(x+4,y-3+a2,1,4,ac);if(sl){add(x-5,y-4+a1,1,2,sl);add(x+4,y-4+a2,1,2,sl)}}
+  else{const ax=x+(dir==='r'?3:-4)-sw*fw;add(ax,y-3,2,3,ac);if(sl)add(ax,y-4,2,1,sl)}
   add(x-3,y-9,6,5,dir==='u'?HC:SKIN);
   const H=hat&&hat.id;
   if(!H||H==='cap'){add(x-3,y-11,6,2,HC);if(dir==='d')add(x-3,y-9,6,1,HC);if(dir==='r')add(x-3,y-9,2,3,HC);if(dir==='l')add(x+1,y-9,2,3,HC);if(!H){add(x-2,y-12,1,1,HC);add(x+1,y-12,1,1,HC)}}
@@ -714,27 +756,33 @@ function drawPlayer(cx,cy,camX,camY){
   const dir=Math.abs(S.fx)>Math.abs(S.fy)?(S.fx>0?'r':'l'):(S.fy>0?'d':'u');
   const x=Math.round(cx),y=Math.round(cy)+bob;
   if(S.lying){g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x-12,y+4,24,4);g.strokeStyle='#2a1a0e';g.lineWidth=2;g.beginPath();g.moveTo(x-4,y+9);g.lineTo(x+16,y+5);g.stroke();g.save();g.translate(x,y);g.rotate(-Math.PI/2);drawHero(g,save.wear,'d',0,-2,0);g.restore();return[x,y]}
-  g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x-5,y+6-bob,11,2);g.fillRect(x-4,y+5-bob,9,4);
-  const hx=x+(dir==='r'?5:dir==='l'?-5:S.fx*3),hy=y-2;
-  const [tx,ty]=rodTip(hx,hy);
-  const rod=()=>{const bend=(S.mode==='fight'?-S.ten*0.03:2);for(const[c,w]of[['#2a1a0e',2],[rodS().c,1]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(hx,hy);g.quadraticCurveTo((hx+tx)/2,(hy+ty)/2-bend,tx,ty);g.stroke()}};
-  if(dir==='u')rod();
-  drawHero(g,save.wear,dir,fr,x,y);
-  if(dir!=='u')rod();
+  (S.dust||[]).forEach(d=>{const a=1-d.t/0.45;g.fillStyle=`rgba(230,215,170,${0.7*a})`;const z=Math.round(1+d.t*5);g.fillRect(Math.round(d.x-camX-z/2),Math.round(d.y-camY-z/2-d.t*4),z,z)});
+  const sq=moving?(fr===1||fr===3?9:11):11;g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x-Math.floor(sq/2),y+6-bob,sq,2);g.fillRect(x-4,y+5-bob,9,4);
+  const q=rodS(),hold=['fly','wait','fight','land'].includes(S.mode)||(S.mode==='msg'&&S.after==='wait');
+  const rc=q.rk>=9?`hsl(${(S.t*120)%360},90%,62%)`:q.c,glow=q.rk>=5;
+  const line=(x1,y1,cxp,cyp,x2,y2)=>{if(glow){g.globalAlpha=0.35+0.15*Math.sin(S.t*6);g.strokeStyle=rc;g.lineWidth=3.5;g.beginPath();g.moveTo(x1,y1);g.quadraticCurveTo(cxp,cyp,x2,y2);g.stroke();g.globalAlpha=1}
+    for(const[c,w]of[['#2a1a0e',2],[rc,1]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.quadraticCurveTo(cxp,cyp,x2,y2);g.stroke()}};
+  const reel=(rx,ry)=>{g.fillStyle='#1a120a';g.fillRect(Math.round(rx)-2,Math.round(ry)-2,4,4);g.fillStyle=q.rc;g.fillRect(Math.round(rx)-1,Math.round(ry)-1,2,2)};
+  const hx=x+(dir==='r'?5:dir==='l'?-5:S.fx*3),hy=y-2;const[tx,ty]=rodTip(hx,hy);
+  const back=()=>{const s1=dir==='l'?1:-1,bx=x+s1*3,by=y+4+bob*0,ex=x-s1*7,ey=y-18+(moving&&fr%2?1:0);line(bx,by,(bx+ex)/2,(by+ey)/2,ex,ey);reel(bx+(ex-bx)*0.12,by+(ey-by)*0.12);
+    if(q.rk>=5&&Math.sin(S.t*4)>0.6){g.fillStyle='#ffffff';const k=(S.t*1.5)%1;g.fillRect(Math.round(bx+(ex-bx)*k),Math.round(by+(ey-by)*k),1,1)}};
+  const held=()=>{const bend=(S.mode==='fight'?-S.ten*0.03:2);line(hx,hy,(hx+tx)/2,(hy+ty)/2-bend,tx,ty);reel(hx+(tx-hx)*0.15,hy+(ty-hy)*0.15+1)};
+  if(hold){if(dir==='u')held();drawHero(g,save.wear,dir,fr,x,y);if(dir!=='u')held()}
+  else{if(dir!=='u')back();drawHero(g,save.wear,dir,fr,x,y);if(dir==='u')back()}
   if(S.mode==='fight'&&S.hold){const a=S.t*18;px(hx+Math.cos(a)*2,hy+2+Math.sin(a)*2,1,1,'#fff')}
   return[tx,ty];
 }
 /* ---- town: menus ---- */
 const price=(f,sz)=>Math.max(10,Math.round(FISH[f].P*sz*0.3/10)*10);
-const FISHBUY=0.3;
-const RODS=[{n:'ふるい さお',p:0,max:40,cast:1,c:'#a07a48'},{n:'たけざお',p:3000,max:60,cast:1.1,c:'#c8b060'},{n:'グラスロッド',p:9000,max:95,cast:1.2,c:'#4a7ab8'},{n:'カーボンロッド',p:25000,max:999,cast:1.35,c:'#2a2a2a'}];
-const REELS=[{n:'ふるい リール',p:0,reel:1,dr:1,tg:1},{n:'ぎんの リール',p:2500,reel:1.1,dr:1.25,tg:0.9},{n:'はやまき リール',p:8000,reel:1.2,dr:1.5,tg:0.8},{n:'プロの リール',p:20000,reel:1.3,dr:1.9,tg:0.68}];
+const buyRate=()=>[0.3,0.3,0.45,0.6,0.6][save.riv||0];
+const RODS=[{n:'ふるい さお',p:0,max:40,cast:1,c:'#a07a48',rk:1},{n:'たけざお',p:3000,max:60,cast:1.1,c:'#3ec86a',rk:3},{n:'グラスロッド',p:9000,max:95,cast:1.2,c:'#3a8aff',rk:5},{n:'カーボンロッド',p:25000,max:999,cast:1.35,c:'#ffc830',rk:9}];
+const REELS=[{n:'ふるい リール',rk:1,c:'#9a9aa2',p:0,reel:1,dr:1,tg:1},{n:'ぎんの リール',rk:3,c:'#3ec86a',p:2500,reel:1.1,dr:1.25,tg:0.9},{n:'はやまき リール',rk:5,c:'#3a8aff',p:8000,reel:1.2,dr:1.5,tg:0.8},{n:'プロの リール',rk:7,c:'#b050ff',p:20000,reel:1.3,dr:1.9,tg:0.68}];
 const BOXES=[{v:8,n:'おおきな ボックス',p:2500},{v:12,n:'でっかい ボックス',p:8000}];
 const ESAS=[{i:1,p:400,d:'ヤマメや イワナが すき'},{i:2,p:600,d:'コイや フナが すき'}];
 const LURES=[{i:3,p:1500,d:'とおくの さかなも よってくる'},{i:4,p:3000,d:'ヤマメや イワナに よくきく'},{i:5,p:6000,d:'おおきい さかなに よくきく'}];
 if(save.rods==null){save.rods=[...Array((save.rod||0)+1).keys()];save.rodEq=save.rod||0}
 save.reels=save.reels||[0];save.reelEq=save.reelEq||0;
-const rodS=()=>{const r=RODS[save.rodEq||0],l=REELS[save.reelEq||0];return{max:r.max,cast:r.cast,c:r.c,lim:100,reel:l.reel,dr:l.dr,tg:l.tg}};
+const rodS=()=>{const r=RODS[save.rodEq||0],l=REELS[save.reelEq||0];return{max:r.max,cast:r.cast,c:r.c,rk:r.rk,rc:l.c,rrk:l.rk,lim:100,reel:l.reel,dr:l.dr,tg:l.tg}};
 const maxT=m=>m>900?'どんな さかなも':m+'cmまで';
 const CASES=[{v:3,n:'ちいさい れいぞうケース',p:1500,d:'さかなを 3びき ならべられる'},{v:6,n:'おおきい れいぞうケース',p:8000,d:'さかなを 6ぴき ならべられる'}];
 const M={id:'',tab:'',slot:'hat',sel:null};
@@ -754,19 +802,27 @@ function drawPreview(){const cvp=$('pv');if(!cvp)return;const pc=cvp.getContext(
   const gr=pc.createLinearGradient(0,0,0,130);gr.addColorStop(0,'#7cbb58');gr.addColorStop(1,'#62a548');pc.fillStyle=gr;pc.fillRect(0,0,400,130);
   const o={...save.wear};if(M.sel)o[M.slot]=M.sel;
   pc.save();pc.scale(5,5);[['d',12],['r',32],['l',51],['u',70]].forEach(([d,x])=>{pc.fillStyle='rgba(0,0,0,.25)';pc.fillRect(x-5,20,11,2);drawHero(pc,o,d,0,x,15)});pc.restore()}
-const bagList=(mul,act)=>save.bag.length?`<div class="items">${save.bag.map((b,i)=>`<button class="btn" data-${act}="${i}"><span>${FISH[b.f].n} ${b.s}cm</span><small>${Math.round(price(b.f,b.s)*mul/10)*10}円</small></button>`).join('')}</div>`:'<p>ボックスは からっぽ。</p>';
+const bName=b=>b.u?uqName(b.f):(b.g?'きんいろ ':'')+FISH[b.f].n;
+const bagList=(mul,act)=>save.bag.length?`<div class="items">${save.bag.map((b,i)=>`<button class="btn" data-${act}="${i}"><span>${b.t?rkBadge(b.t)+' ':''}${bName(b)} ${b.s}cm</span><small>${Math.round(ival(b)*mul/10)*10}円</small></button>`).join('')}</div>`:'<p>ボックスは からっぽ。</p>';
 function renderMenu(){
   let h='',body='';const yen=`<span>${save.m.toLocaleString()}円</span>`;
-  const gear=(L,own,kind,stat)=>`<div class="items">${L.map((r,i)=>{const o=own.includes(i);return`<button class="btn" data-${kind}="${i}" ${o||save.m<r.p?'disabled':''}><span>${r.n}<br><small>${stat(r)}</small></span><small>${o?'もってる':r.p+'円'}</small></button>`}).join('')}</div>`;
+  const gear=(L,own,kind,stat)=>`<div class="items">${L.map((r,i)=>{const o=own.includes(i);return`<button class="btn" data-${kind}="${i}" ${o||save.m<r.p?'disabled':''}><span>${rkBadge(r.rk)} ${r.n}<br><small>${stat(r)}</small></span><small>${o?'もってる':r.p+'円'}</small></button>`}).join('')}</div>`;
   const baitList=L=>`<div class="items">${L.map(x=>{const o=save.baits.includes(x.i);return`<button class="btn" data-buybait="${x.i}" ${o||save.m<x.p?'disabled':''}><span>${BAITS[x.i]}<br><small>${x.d}</small></span><small>${o?'もってる':x.p+'円'}</small></button>`}).join('')}</div>`;
   const star=n=>'★'.repeat(n)+'☆'.repeat(4-n),rodStat=r=>`${maxT(r.max)} つれる`,reelStat=r=>`つよさ ${star(REELS.indexOf(r)+1)}`;
   if(M.id==='eq'){
     h='<h2>そうび</h2>';
-    const sel=(L,eq,kind,stat)=>`<div class="items">${L.map((r,i)=>`<button class="btn" data-${kind}="${i}" aria-pressed="${eq===i}"><span>${r.n}<br><small>${stat(r)}</small></span><small>${eq===i?'つかってる':''}</small></button>`).join('')}</div>`;
+    const sel=(L,eq,kind,stat)=>`<div class="items">${L.map((r,i)=>`<button class="btn" data-${kind}="${i}" aria-pressed="${eq===i}"><span>${rkBadge(r.rk)} ${r.n}<br><small>${stat(r)}</small></span><small>${eq===i?'つかってる':''}</small></button>`).join('')}</div>`;
     body=`<p class="eqh">さお</p>${sel(save.rods.map(i=>RODS[i]),save.rods.indexOf(save.rodEq||0),'eqrod',rodStat)}<p class="eqh">リール</p>${sel(save.reels.map(i=>REELS[i]),save.reels.indexOf(save.reelEq||0),'eqreel',reelStat)}<p class="eqh">エサ</p><div class="bl">${save.baits.map(i=>`<button class="btn" data-eqbait="${i}" aria-pressed="${S.bait===i}">${BAITS[i]}</button>`).join('')}</div>`;
   }else if(M.id==='fish'){
-    h=`<h2>さかなや${yen}</h2><p>「おう ぼうず。かってやるよ。……やすいけどな」</p>`;
-    {const tot=save.bag.reduce((a,b)=>a+Math.round(price(b.f,b.s)*FISHBUY/10)*10,0);body=bagList(FISHBUY,'sell')+(save.bag.length?`<button class="btn" data-act="sellall">ぜんぶ うる（${tot}円）</button>`:'')}
+    if(!save.riv&&hutLv()>=1)save.riv=1;const rv=save.riv||0,has=t=>save.bag.some(b=>(b.t||0)>=t),nushi=!!save.c['ふちのぬし'];
+    const RL=['おう ぼうず。かってやるよ。……やすいけどな',
+      'ボロやで さかなを うってるそうだな。……SRいじょうの さかなを もってきたら、みとめてやる',
+      'なかなか やるな。だが つぎは URいじょうだ！ できるもんならな',
+      'まいったよ。……ふちのぬしを つったら、まちじゅうに じまんしてやる',
+      'よう、まちいちばんの つりびと！ いつでも こいよ'];
+    const show=rv===1&&has(5)?'SRの さかなを みせる':rv===2&&has(9)?'URの さかなを みせる':rv===3&&nushi?'ぬしを つったよ！':'';
+    h=`<h2>さかなや${yen}</h2><p>「${RL[rv]}」</p>${rv>=1&&rv<4?`<p class="tag">かいとり ${Math.round(buyRate()*100)}%</p>`:''}${show?`<button class="btn" data-act="riv" style="background:#b3341c">${show}</button>`:''}`;
+    {const tot=save.bag.reduce((a,b)=>a+Math.round(ival(b)*buyRate()/10)*10,0);body=bagList(buyRate(),'sell')+(save.bag.length?`<button class="btn" data-act="sellall">ぜんぶ うる（${tot}円）</button>`:'')}
   }else if(M.id==='tackle'){
     h=`<h2>つりぐや${yen}</h2><p>「${{rod:'いい さおなら でかいのも つれるぞ',reel:'いい リールは さかなが すぐ つかれるぞ',box:'たくさん いれられるぞ'}[M.tab]}」</p>`+tabs([['rod','さお'],['reel','リール'],['box','ボックス']]);
     if(M.tab==='rod')body=gear(RODS,save.rods,'buyrod',rodStat);
@@ -790,7 +846,7 @@ function renderMenu(){
       body=`<p>${['あなだらけ。あまもりも ひどい。','あなは ふさいだ。でも まだ おみせっぽくない。','のれんの かかった さかなや。','まちいちばんの さかなや！'][lv]}</p>`+(nx?`<div class="items"><button class="btn" data-fix="1" ${save.m<nx.p?'disabled':''}><span>${nx.n}にする<br><small>${nx.d}</small></span><small>${nx.p.toLocaleString()}円</small></button></div>`:'<p>もう なおすところは ないよ。</p>');}
     else if(M.tab==='shelf'){
       if(!save.caseN)body='<p>がらんとした ボロや。すきまかぜが ぴゅう。</p><p>……ここで なにか うれたらな。</p>';
-      else{const sl=[];for(let i=0;i<save.caseN;i++){const f=save.shelf[i];sl.push(`<div>${f?`<strong>${FISH[f.f].n}</strong>${f.s}cm・${price(f.f,f.s)}円`:'<strong>あき</strong>&nbsp;'}</div>`)}
+      else{const sl=[];for(let i=0;i<save.caseN;i++){const f=save.shelf[i];sl.push(`<div>${f?`<strong>${bName(f)}</strong>${f.s}cm・${ival(f)}円`:'<strong>あき</strong>&nbsp;'}</div>`)}
         body=`<p>みせばん：${cur?cur.n+'（うれたら '+Math.round(cur.cut*100)+'% あげる）':'いない。るすだと おきゃくが かえっちゃう'}</p><p>ショーケース</p><div class="zk">${sl.join('')}</div><p style="margin-top:12px">ボックスの さかな</p>`+bagList(1,'put');}
     }else body=fuku(true);
   }
@@ -811,12 +867,16 @@ $('mc').addEventListener('click',e=>{
   else if(tb){M.tab=tb.dataset.tab;M.sel=null}
   else if(sl){M.slot=sl.dataset.slot;M.sel=null}
   else if(it)M.sel=it.dataset.item;
-  else if(se){const b=save.bag.splice(+se.dataset.sell,1)[0];save.m+=Math.round(price(b.f,b.s)*FISHBUY/10)*10}
+  else if(se){SFX.coin();const b=save.bag.splice(+se.dataset.sell,1)[0];save.m+=Math.round(ival(b)*buyRate()/10)*10}
   else if(pu){const i=[...Array(save.caseN).keys()].find(k=>!save.shelf[k]);if(i==null){banner('ショーケースがいっぱいだ',1.2)}else{save.shelf[i]=save.bag.splice(+pu.dataset.put,1)[0]}}
   else if(ca&&!ca.disabled){const c=CASES[+ca.dataset.case];save.m-=c.p;save.caseN=c.v;banner(`${c.n}を おいた`,1.8)}
   else if(ac&&!ac.disabled){const a=ac.dataset.act,i=item(M.slot,M.sel);
+    if(a==='riv'){const rv=save.riv||0;SFX.land(4);
+      if(rv===1){save.riv=2;banner('おやじが みとめた！ かいとりが あがった',2.4)}
+      else if(rv===2){save.riv=3;const had=save.reels.includes(3);if(had)save.m+=20000;else{save.reels.push(3);save.reelEq=3}banner(had?'おやじから 20000円 もらった！':'おやじから プロの リールを もらった！',2.4)}
+      else if(rv===3){save.riv=4;save.m+=50000;banner('まちいちばんの つりびとに なった！ 50000円！',3)}}
     if(a==='fire'){const c=staffS();save.staff=null;if(c)banner(`${c.n}にやめてもらった`,1.6)}
-    if(a==='sellall'){for(const b of save.bag)save.m+=Math.round(price(b.f,b.s)*FISHBUY/10)*10;save.bag=[]}
+    if(a==='sellall'){for(const b of save.bag)save.m+=Math.round(ival(b)*buyRate()/10)*10;save.bag=[]}
     if(a==='buyfuku'&&save.m>=i.p){save.m-=i.p;save.own.push(i.id);save.wear[M.slot]=i.id}
     if(a==='wear')save.wear[M.slot]=i.id;
     if(a==='off')save.wear[M.slot]=null;}
@@ -932,7 +992,7 @@ function npcUpdate(dt){
   npcT-=dt;STF.sT-=dt;const K=SHOPK[hutLv()],st=staffS();
   if(st&&st.fish&&save.caseN&&S.started){S.genT-=dt;if(S.genT<=0){S.genT=70+Math.random()*40;const i=[...Array(save.caseN).keys()].find(k=>!save.shelf[k]);
     if(i!=null){const pool=[3,5,6,7,8],f=pool[Math.floor(Math.random()*pool.length)],F=FISH[f];save.shelf[i]={f,s:Math.round(F.min+(F.max-F.min)*(0.2+Math.random()*0.5))};persist();STF.say='いっぴき つってきたぜ';STF.sT=2.2;toast(`ゲンさんが${F.n}を つってきて ならべた`)}}}
-  if(npcT<=0&&save.caseN&&save.shelf.some(Boolean)&&(atHome()||st)&&NPC.length<K.max&&ROUTE.length){npcT=(12+Math.random()*14)/K.every;const p=ROUTE[0];NPC.push({i:1,x:p.x,y:p.y,dir:1,look:LOOKS[Math.floor(Math.random()*LOOKS.length)],st:'go',t:0,fx:0,fy:-1,step:0,say:'',sT:0})}
+  if(npcT<=0&&save.caseN&&save.shelf.some(Boolean)&&(atHome()||st)&&NPC.length<K.max&&ROUTE.length){npcT=(12+Math.random()*14)/K.every*(todOf(save.clock)===3?2:1);const p=ROUTE[0];NPC.push({i:1,x:p.x,y:p.y,dir:1,look:LOOKS[Math.floor(Math.random()*LOOKS.length)],st:'go',t:0,fx:0,fy:-1,step:0,say:'',sT:0})}
   else if(npcT<=0)npcT=2;
   for(let k=NPC.length-1;k>=0;k--){const n=NPC[k];n.sT-=dt;
     if(n.st==='buy'){n.t-=dt;if(n.t<=0){n.st='back';n.i=ROUTE.length-2}continue}
@@ -949,7 +1009,7 @@ function buy(n){
   if(!home&&!st){n.say='だれもいない……';n.sT=1.6;return}
   if(!idx.length){n.say='うりきれか……';n.sT=1.6;return}
   if(Math.random()<Math.max(0.03,K.no+(st?st.no:0))){const no=['うーん きょうは いいや','ちょっと たかいなあ','みるだけ だよ'];n.say=no[Math.floor(Math.random()*no.length)];n.sT=1.8;return}
-  const i=idx[Math.floor(Math.random()*idx.length)],f=save.shelf[i],p=Math.round(price(f.f,f.s)*K.mul*(st?st.mul:1)/10)*10,cut=st?Math.round(p*st.cut/10)*10:0;save.shelf[i]=null;save.m+=p-cut;persist();ui();
+  const i=idx[Math.floor(Math.random()*idx.length)],f=save.shelf[i],p=Math.round(ival(f)*K.mul*(st?st.mul:1)/10)*10,cut=st?Math.round(p*st.cut/10)*10:0;save.shelf[i]=null;save.m+=p-cut;persist();ui();SFX.coin();
   if(st){STF.say=st.sell[Math.floor(Math.random()*st.sell.length)];STF.sT=1.8;toast(`${st.n}が${FISH[f.f].n}を うった +${p-cut}円`)}
   const lines=[`${FISH[f.f].n}をもらうよ`,'いい さかなだねえ',`この${FISH[f.f].n} りっぱだ`,'こんばんの おかずに しよう'];n.say=lines[Math.floor(Math.random()*lines.length)];n.sT=1.8;if(ROOM==='home')banner(`おきゃくが${FISH[f.f].n}を かっていった +${p}円`,2);
   S.floats.push({x:n.x+18,y:n.y-6,t:0,s:`+${p-cut}円`});
@@ -1017,13 +1077,19 @@ function drawWorld(){
     }
   }
   S.drops.forEach(d=>{px(d.x-camX,d.y-d.z-camY,2,2,'#e8fbff');px(d.x-camX,d.y-camY,1,1,'rgba(255,255,255,.35)')});
-  if(m==='land'){const[lx,ly,k]=landPos(),r=S.rar.r,tt=S.rar.t,f=S.rar.gold?goldF(FISH[S.fish]):FISH[S.fish],L=Math.min(46,12+S.size*0.32);
+  if(m==='land'){const[lx,ly,k]=landPos(),r=S.rar.r,tt=S.rar.t,f=looksF(S.fish,S.rar.gold,S.rar.uq),L=Math.min(46,12+S.size*0.32);
     if(S.burst){const a0=S.t*0.9,n=r>=5?16:12,R=40+r*12;g.save();g.translate(lx-camX,ly-camY);
       for(let i=0;i<n;i++){const a=a0+i*Math.PI*2/n;g.globalAlpha=0.22+0.05*r;g.fillStyle=rcol(tt,i);g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a-0.11)*R,Math.sin(a-0.11)*R);g.lineTo(Math.cos(a+0.11)*R,Math.sin(a+0.11)*R);g.fill()}
       g.globalAlpha=0.5;g.fillStyle=rcol(tt);g.beginPath();g.arc(0,0,L*0.55+Math.sin(S.t*8)*2,0,7);g.fill();g.restore();g.globalAlpha=1;g.beginPath()}
     g.save();g.translate(lx-camX,ly-camY);g.rotate(k<1?k*Math.PI*2.2:Math.sin(S.t*6)*0.12);drawFish(g,0,0,L,f,1,false);g.restore()}
   S.splash.forEach(p=>{const a=1-p.l*2;for(let i=0;i<6;i++){const an=i*1.05+p.s,rr=3+a*12;px(p.x-camX+Math.cos(an)*rr,p.y-camY+Math.sin(an)*rr*0.6-(1-Math.abs(a-0.5)*2)*6,1,1,`rgba(255,255,255,${1-a})`)}});
   FLY.forEach(d=>{const x=Math.round(d.x-camX),y=Math.round(d.y-camY),w=Math.sin(S.t*60)>0;px(x,y,5,1,'#c8452a');px(x+4,y,1,1,'#7a1f10');if(w){px(x+1,y-2,1,2,'rgba(255,255,255,.75)');px(x+3,y-2,1,2,'rgba(255,255,255,.75)')}else{px(x+1,y+1,1,2,'rgba(255,255,255,.75)');px(x+3,y+1,1,2,'rgba(255,255,255,.75)')}});
+  {const h=save.clock,sm=(a,b,x)=>Math.max(0,Math.min(1,(x-a)/(b-a)));
+   const night=h<5?1:h<6.5?1-sm(5,6.5,h):h<18.5?0:h<20?sm(18.5,20,h):1,eve=h>=16&&h<19.5?Math.sin(sm(16,19.5,h)*Math.PI):0,morn=h>=5&&h<8?Math.sin(sm(5,8,h)*Math.PI):0;
+   if(eve>0){g.fillStyle=`rgba(255,110,50,${0.22*eve})`;g.fillRect(0,0,W,H)}if(morn>0){g.fillStyle=`rgba(255,190,120,${0.15*morn})`;g.fillRect(0,0,W,H)}
+   if(night>0){g.fillStyle=`rgba(8,16,48,${0.55*night})`;g.fillRect(0,0,W,H);g.save();g.globalCompositeOperation='lighter';const lx=S.x-camX,ly=S.y-camY,lg=g.createRadialGradient(lx,ly,0,lx,ly,70);lg.addColorStop(0,`rgba(255,200,120,${0.28*night})`);lg.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=lg;g.fillRect(lx-70,ly-70,140,140);
+     for(const d of DOORS){const dx=d.x-camX,dy=d.y-camY-14;if(dx<-60||dx>W+60||dy<-60||dy>H+60)continue;const dg=g.createRadialGradient(dx,dy,0,dx,dy,40);dg.addColorStop(0,`rgba(255,190,100,${0.3*night})`);dg.addColorStop(1,'rgba(255,190,100,0)');g.fillStyle=dg;g.fillRect(dx-40,dy-40,80,80)}
+     g.restore();for(let i=0;i<10;i++){const fx=((i*97+S.t*8*(i%3+1))%W),fy=((i*61+Math.sin(S.t+i)*20)%H+H)%H;if(Math.sin(S.t*3+i*2)>0.2){g.fillStyle=`rgba(220,255,120,${0.8*night})`;g.fillRect(fx,fy,1.5,1.5)}}}}
   g.imageSmoothingEnabled=true;
   CLOUD.forEach(c=>{const x=c.x-camX,y=c.y-camY;if(x<-200||x>W+200||y<-200||y>H+200)return;const gr=g.createRadialGradient(x,y,0,x,y,c.r);gr.addColorStop(0,'rgba(10,30,40,.13)');gr.addColorStop(1,'rgba(10,30,40,0)');g.fillStyle=gr;g.beginPath();g.ellipse(x,y,c.r*1.5,c.r,0,0,7);g.fill()});
 }
@@ -1042,7 +1108,7 @@ function fxHud(){
     g.globalAlpha=1;g.textAlign='left'}
   if(S.mode==='land'&&S.burst){const R=S.rar,tt=R.t,t=S.landT-0.45,sc=t<0.2?0.3+0.9*(t/0.2):t<0.3?1.2-0.2*((t-0.2)/0.1):1,y=VH*0.19;
     bigText(RAR[tt].k,VW/2,y,Math.min(78,VW/4),rcol(tt,1),sc,-0.04);bigText(RAR[tt].n,VW/2,y+56,24,rcol(tt,3),sc);
-    const tags=[R.gold?'きんいろ！':'',R.sb===2?'おおもの！':R.sb===1?'おおきい！':''].filter(Boolean).join(' ');if(tags)bigText(tags,VW/2,y+92,22,R.gold?'#ffe066':'#ffffff',sc,0.04)}
+    const tags=[R.uq?'ユニーク！':'',R.gold?'きんいろ！':'',R.sb===2?'おおもの！':R.sb===1?'おおきい！':''].filter(Boolean).join(' ');if(tags)bigText(tags,VW/2,y+92,22,R.gold?'#ffe066':'#ffffff',sc,0.04)}
   S.sparks.forEach(q=>{g.globalAlpha=Math.min(1,q.l*2);g.fillStyle=rcol(q.r,q.c);const z=q.s?5:3;
     if(q.s){g.fillRect(q.x-z,q.y-1,z*2,2);g.fillRect(q.x-1,q.y-z,2,z*2)}else g.fillRect(q.x-z/2,q.y-z/2,z,z)});g.globalAlpha=1;
 }
