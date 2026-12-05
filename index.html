@@ -50,7 +50,10 @@ button{font:inherit;color:inherit}
 .top [hidden],#riverTop[hidden],#fieldHud[hidden],#actions[hidden],#arrows[hidden],#dinerDoor[hidden]{display:none!important}
 #dinerTools{position:fixed;z-index:3;top:calc(env(safe-area-inset-top) + 55px);right:12px}
 body.diner-in #dinerTools{top:calc(env(safe-area-inset-top) + 12px)}
-#dinerDoor{min-height:44px;padding:5px 12px}
+#dinerDoor,#dinerPay{min-height:44px;padding:5px 12px}
+#dinerPay[hidden]{display:none!important}
+#dinerPay{position:fixed;z-index:3;top:calc(env(safe-area-inset-top) + 12px);left:12px;background:#ece2c3;color:#36291e}
+#dinerPay[data-paid]{background:#527b64;color:#fff4d9;pointer-events:none}
 </style>
 <canvas id="cv"></canvas>
 <div class="vig"></div>
@@ -62,7 +65,7 @@ body.diner-in #dinerTools{top:calc(env(safe-area-inset-top) + 12px)}
   <button class="btn win" id="sndBtn" aria-label="おと">♪</button>
   <button class="btn win" id="zkBtn">ずかん</button>
 </div>
-<div id="dinerTools"><button class="btn win" id="dinerDoor" hidden>食堂へ</button></div>
+<div id="dinerTools"><button class="btn win" id="dinerDoor" hidden>食堂へ</button><button class="btn win" id="dinerPay" type="button" hidden></button></div>
 <div class="bot" id="fieldHud">
   <span class="pill win" id="bag">ボックス 0/5</span>
   <span class="pill win" id="money">0円</span>
@@ -1534,7 +1537,12 @@ const D_ST=[
  {id:'wash',x:134,y:41,w:36,h:23}
 ];
 const D_SEATS=[37,76,115];
-const D_SOLIDS=[[12,40,158,25],[12,104,129,22],...D_SEATS.map(x=>[x-7,134,14,11])];
+const D_TANK={x:17,y:147,w:31,h:18};
+const D_REGISTER={x:126,y:106,price:580};
+const D_SOLIDS=[[13,42,156,22],[14,105,127,20],[D_TANK.x,D_TANK.y,D_TANK.w,D_TANK.h],...D_SEATS.map(x=>[x-5,136,10,8])];
+const D_MOM={x:81,y:89,dir:'d',stride:0,walking:false,wear:{top:'samue',bottom:'ai',shoes:'zori',hairC:'#62433a'}};
+const D_VISITOR={x:94,y:167,dir:'u',stride:0,walking:false,wear:{top:'vest',bottom:'work',shoes:'sneak',hairC:'#5b4d42'},state:'enter',left:0,route:[]};
+const D_BILL={phase:'idle',total:0,served:0,receiptUntil:0};
 function paintDinerOutside(c,site){
  const X=site.x,Y=site.y;
  const r=(x,y,w,h,fill)=>{c.fillStyle=fill;c.fillRect(X+x,Y+y,w,h)};
@@ -1560,12 +1568,15 @@ function syncDinerDoor(){
 function setDiner(inside){
  if(inside===DINER.inside||!S.started||S.mode!=='idle'||$('modal').classList.contains('show'))return;
  DINER.inside=inside;S.joy=null;S.keys={};
- if(inside){DINER.x=94;DINER.y=151;DINER.dx=0;DINER.dy=-1;DINER.step=0;DINER.focus=null;DINER.walking=false;DINER.view=null;}
+ if(inside){
+   DINER.x=94;DINER.y=151;DINER.dx=0;DINER.dy=-1;DINER.step=0;DINER.focus=null;DINER.walking=false;DINER.view=null;
+   if(D_BILL.phase==='idle'&&!D_VISITOR.route.length&&D_VISITOR.state==='enter')D_VISITOR.route=[[94,151],[76,151],[76,142]];
+ }
  document.body.classList.toggle('diner-in',inside);
  for(const id of ['riverTop','fieldHud','pad'])$(id).hidden=inside;
  $('dinerDoor').textContent=inside?'川へ戻る':'食堂へ';
  cv.setAttribute('aria-label',inside?'食堂。手前にカウンター三席。奥は左から、まな板、焼き台、味噌汁、ご飯、洗い場。':'川辺の釣り場');
- syncDinerDoor();
+ syncDinerDoor();syncDinerPay();
 }
 $('dinerDoor').addEventListener('click',()=>{au();if(S.lying){S.lying=false}setDiner(!DINER.inside)});
 function dinerOutsideTouch(clientX,clientY){
@@ -1580,13 +1591,14 @@ function dinerCollision(x,y){
 function dinerTouch(px,py){
  const v=DINER.view;if(!v)return;
  const x=(px-v.x)/v.scale,y=(py-v.y)/v.scale;
- if(x>=81&&x<=104&&y>=162&&y<=177){setDiner(false);return}
+ if(x>=81&&x<=104&&y>=166&&y<=177){setDiner(false);return}
+ if(x>=120&&x<=142&&y>=99&&y<=124&&D_BILL.phase==='ready'){payDiner();return}
  const st=D_ST.find(e=>x>=e.x&&x<e.x+e.w&&y>=e.y-3&&y<e.y+e.h+5);
  if(st){DINER.focus=st.id;DINER.showUntil=DINER.time+2.0}
 }
 function updateDiner(dt){
  const d=DINER;
- d.time+=dt;
+ d.time+=dt;updateDinerService(dt);
  if(d.focus&&d.time>=d.showUntil)d.focus=null;
  let x=(S.keys.r?1:0)-(S.keys.l?1:0),y=(S.keys.d?1:0)-(S.keys.u?1:0),gain=1;
  if(S.joy){x=S.joy.x-S.joy.ox;y=S.joy.y-S.joy.oy;const l=Math.hypot(x,y);gain=l>7?Math.min(1,l/34):0}
@@ -1600,10 +1612,12 @@ function updateDiner(dt){
  if(d.walking)d.step+=dt*8;
  if(d.x>82&&d.x<102&&d.y>=169&&y>0)setDiner(false);
 }
-const D_ART=document.createElement('canvas');D_ART.width=D_W;D_ART.height=D_H;
-const D_CTX=D_ART.getContext('2d');
-const D_BACK=document.createElement('canvas');D_BACK.width=D_W;D_BACK.height=D_H;
-function dinerPen(c){return (x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h)}}
+const D_RES=2;
+const D_ART=document.createElement('canvas');D_ART.width=D_W*D_RES;D_ART.height=D_H*D_RES;
+const D_CTX=D_ART.getContext('2d');D_CTX.setTransform(D_RES,0,0,D_RES,0,0);
+const D_BACK=document.createElement('canvas');D_BACK.width=D_W*D_RES;D_BACK.height=D_H*D_RES;
+const D_BACK_CTX=D_BACK.getContext('2d');D_BACK_CTX.setTransform(D_RES,0,0,D_RES,0,0);
+function dinerPen(c){return (x,y,w,h,col)=>{const q=v=>Math.round(v*D_RES)/D_RES;c.fillStyle=col;c.fillRect(q(x),q(y),Math.max(.5,q(w)),Math.max(.5,q(h)))}}
 function paintDinerFloor(c){
  const R=dinerPen(c);
  R(0,0,D_W,D_H,'#34553a');
@@ -1642,10 +1656,108 @@ function paintDinerFloor(c){
  for(let y=164;y<172;y+=2)R(86,y,13,1,'#80a08a');
  R(80,173,25,3,'#9b8762');
 }
-paintDinerFloor(D_BACK.getContext('2d'));
+paintDinerFloor(D_BACK_CTX);
+
+function syncDinerPay(){
+ const b=$('dinerPay'),phase=D_BILL.phase;
+ const visible=DINER.inside&&(['ready','walking','counting'].includes(phase)||phase==='paid'&&DINER.time<D_BILL.receiptUntil);
+ if(b.hidden!==!visible)b.hidden=!visible;
+ if(!visible)return;
+ const label=phase==='ready'?'会計する ¥580':phase==='paid'?'会計済み ＋¥580':'会計中…';
+ if(b.textContent!==label)b.textContent=label;
+ b.disabled=phase!=='ready';
+ if(phase==='paid')b.setAttribute('data-paid','');else b.removeAttribute('data-paid');
+}
+function payDiner(){
+ if(!DINER.inside||D_BILL.phase!=='ready')return false;
+ D_BILL.phase='walking';D_MOM.route=[[D_REGISTER.x+4,89],[D_REGISTER.x+4,98]];
+ syncDinerPay();return true;
+}
+$('dinerPay').addEventListener('click',payDiner);
+function dinerActorWalk(a,dt,speed){
+ a.walking=false;
+ if(!a.route?.length)return true;
+ const [x,y]=a.route[0],dx=x-a.x,dy=y-a.y,len=Math.hypot(dx,dy);
+ if(len<=speed*dt){a.x=x;a.y=y;a.route.shift();return a.route.length===0}
+ a.walking=true;a.x+=dx*dt*speed/len;a.y+=dy*dt*speed/len;
+ a.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u');
+ a.stride+=dt*8;return false;
+}
+function updateDinerService(dt){
+ const g=D_VISITOR,m=D_MOM,b=D_BILL;
+ const arrived=dinerActorWalk(g,dt,39),momArrived=dinerActorWalk(m,dt,48);
+ if(g.state==='enter'&&arrived){g.state='eat';g.left=4.3;g.dir='u'}
+ else if(g.state==='eat'&&(g.left-=dt)<=0){g.state='doneEating';g.left=.75}
+ else if(g.state==='doneEating'&&(g.left-=dt)<=0){g.state='toRegister';g.route=[[76,155],[130,155],[130,132]]}
+ else if(g.state==='toRegister'&&arrived){
+   g.state='atRegister';g.dir='u';b.phase='ready';syncDinerPay();
+ }else if(g.state==='leave'&&arrived){g.state='break';g.left=4.2}
+ else if(g.state==='break'&&(g.left-=dt)<=0){
+   g.x=94;g.y=167;g.dir='u';g.state='enter';g.route=[[94,152],[76,152],[76,142]];
+   b.phase='idle';syncDinerPay();
+ }
+ if(b.phase==='walking'&&momArrived){m.dir='d';b.phase='counting';b.left=1.15}
+ else if(b.phase==='counting'&&(b.left-=dt)<=0){
+   b.total+=D_REGISTER.price;b.served++;b.phase='paid';b.receiptUntil=DINER.time+2.25;
+   g.state='leave';g.route=[[130,157],[94,157],[94,170]];
+   m.route=[[130,89],[81,89]];SFX.coin();syncDinerPay();
+ }
+ if(b.phase==='paid'&&DINER.time>=b.receiptUntil)syncDinerPay();
+ if(momArrived&&b.phase!=='counting'&&b.phase!=='walking')m.dir='d';
+}
+function drawDinerPerson(c,R,a,mom){
+ const step=a.walking?Math.floor(a.stride)%4:0;
+ const bob=step%2?-.5:0;
+ R(a.x-4,a.y+1.5,8,2,'#49301d66');
+ c.save();c.translate(a.x,a.y+bob-(a.state==='eat'||a.state==='doneEating'?-.5:2));c.scale(.89,.89);
+ drawHero(c,a.wear,a.dir,step,0,0);
+ if(mom){
+   if(a.dir==='d'){R(-3,-4.5,6,5,'#e9d7ac');R(-2,-4.5,4,1,'#fbebc3');R(-2,-1.5,3,1,'#bca27e');R(-3,0,6,.5,'#9b8266')}
+   if(a.dir==='r'||a.dir==='l')R(a.dir==='r'?1:-3,-3.5,2.5,4,'#e6d0a4');
+   R(-4,-12,8,1,'#79564a');R(-3,-12.5,6,.5,'#a07962');
+   if(D_BILL.phase==='counting'){
+      const dy=Math.round(Math.sin(DINER.time*13)*2)/2;
+      R(4,-4.5+dy,2.5,2,'#edbd94');R(5.5,-3+dy,3.5,1.5,'#e6cd93');
+   }
+ }else if(a.state==='eat'&&Math.sin(DINER.time*6)>.14){R(2,-6,3.5,1.5,'#e4b48d');R(3.5,-6.5,4,.5,'#c6a477')}
+ c.restore();
+ if(!mom&&a.state==='atRegister'){
+   const dy=Math.sin(DINER.time*4)*.8;
+   R(a.x-4,a.y-26+dy,8,5,'#674b38');R(a.x-3.5,a.y-25.5+dy,7,4,'#f5e6bc');
+   R(a.x-2,a.y-23.5+dy,1,.5,'#986e4b');R(a.x-.5,a.y-23.5+dy,1,.5,'#986e4b');R(a.x+1,a.y-23.5+dy,1,.5,'#986e4b');
+   R(a.x-.5,a.y-21+dy,1,1,'#f5e6bc');
+ }
+}
+function drawDinerTank(c,R,t){
+ const {x,y,w,h}=D_TANK;
+ R(x+1,y+2,w+1,h,'#30291f65');R(x,y,w,h,'#34524c');R(x+.75,y+.75,w-1.5,h-1.5,'#8dac9b');
+ R(x+2,y+1.5,w-4,h-4,'#35747a');R(x+2.5,y+2,w-5,h-5,'#4a9492');R(x+3,y+2.5,w-6,2,'#61a5a0');
+ for(let i=0;i<4;i++)R(x+4+i*5,y+11.5+Math.sin(i)*.8,2.5,.5,'#9cb39a');
+ for(let j=0;j<4;j++){
+   const a=t*(.82+j*.20)+j*1.85;
+   const bx=x+w/2+Math.sin(a)*(8.8-j%2*1.2);
+   const by=y+5.2+j*1.9+Math.sin(a*1.13+j)*.9;
+   const facing=Math.cos(a)>0?1:-1;
+   c.save();c.translate(Math.round(bx*2)/2,Math.round(by*2)/2);c.scale(facing,1);
+   R(-3,-.5,5,2.2,'#38645a');R(-2.5,-1,4.5,1,['#a5c5b3','#8bbbae','#c0c8a0','#83b8bc'][j]);
+   R(-2,0,4,1,'#d5dfbb');R(1.2,-.3,.5,.5,'#26463e');
+   const dy=Math.sin(t*13+j)>.05?.5:0;
+   R(-4,-.75+dy,1.5,.5,'#a3c7b5');R(-4,1-dy,1.5,.5,'#789e93');
+   R(-1,1,.75,.5,'#b6c6a0');c.restore();
+ }
+ for(let j=0;j<5;j++){
+   const k=(t*.72+j*.24)%1;
+   const a=x+5+j*5,by=y+12-k*9;
+   c.globalAlpha=.25+(1-k)*.38;R(a,by,.5,1.25,'#d2f1de');R(a+.5,by+.25,.5,.5,'#e5f5d9');
+ }c.globalAlpha=1;
+ R(x+2,y+13.5,w-4,2.5,'#83b7a887');R(x+2,y+14.5,w-4,.5,'#cce5bc');
+ R(x+1.5,y+1.5,.75,12,'#e0efc8');R(x+3,y+2,w-6,.5,'#d7eee0');
+ R(x,y+h-1,w,1,'#46695d');R(x+w-2,y+1,1,15,'#6b9181');
+}
+
 function drawDiner(){
  const d=DINER,c=D_CTX,R=dinerPen(c),things=[];
- c.drawImage(D_BACK,0,0);
+ c.drawImage(D_BACK,0,0,D_W,D_H);
  const add=(y,draw)=>things.push([y,draw]);
  function cabinet(x,y,w,h,face,side,edge){
    R(x+1,y+3,w,h,'#33261c65');R(x,y,w,h,'#44352a');R(x+1,y+1,w-2,h-2,side);
@@ -1661,7 +1773,10 @@ function drawDiner(){
    }c.globalAlpha=1;
  }
  for(const st of D_ST)add(62,()=>{
-   const {id,x,y,w,h}=st,on=d.focus===id;
+   const {id}=st,on=d.focus===id;
+   const k=.78,x=st.x,y=st.y,w=st.w,h=st.h;
+   const gx=x+st.w*(1-k)/2,gy=y+h*(1-k)*.60;
+   c.save();c.translate(gx-x*k,gy-y*k);c.scale(k,k);
    cabinet(x,y,w,h,id==='cut'?'#c6ad86':'#aab2a4','#677a6f','#e1e1c6');
    R(x+3,y+h-5,w-6,1,'#899b88');
    if(on){R(x+1,y+1,w-2,1,'#fff0ac');R(x+1,y+h-2,w-2,1,'#f2cc75')}
@@ -1705,24 +1820,41 @@ function drawDiner(){
      break;
     }
    }
+   c.restore();
  });
  add(124,()=>{
-   cabinet(12,103,129,23,'#bd8751','#835233','#efc381');
-   R(14,115,125,4,'#a36843');R(14,120,125,2,'#6e4730');R(14,122,125,1,'#d3a16a');
-   for(let x=20;x<140;x+=16)R(x,116,1,7,'#875638');
+   cabinet(14,104,127,21,'#be8c58','#855634','#efc381');
+   R(16,115,123,3,'#a46e45');R(16,120,123,1.5,'#68462f');R(16,121.5,123,.5,'#d3a16a');
+   for(let x=18;x<139;x+=9){R(x,116,.5,5,'#875638');R(x+2,117,4,.5,'#b98053')}
    for(const x of D_SEATS){
-     R(x-8,108,16,5,'#936c4b');R(x-7,108,14,4,'#dbb785');R(x-5,110,8,1,'#744d32');
-     R(x+6,106,3,3,'#4f786b');R(x+6,106,3,1,'#e0e2c5');
+     R(x-5.5,108,11,3.5,'#936c4b');R(x-5,108,10,2.5,'#dfbd8c');R(x-3,110.5,5.5,.5,'#744d32');
+     R(x+4.5,106,2.5,2.5,'#4f786b');R(x+5,106,1.5,.5,'#e0e2c5');
+     if(x===76&&['eat','doneEating'].includes(D_VISITOR.state)){
+       R(x-5,109,10,5,'#745743');R(x-4.5,109.5,9,4,'#9f7650');
+       R(x-4,110,4,2.5,'#ebdbb6');R(x-3.5,110.5,3,1,'#985d40');
+       R(x+1.5,110,2,2,'#f2e1bd');R(x+1.5,112.5,2,1,'#653d35');
+     }
    }
+   const z=D_REGISTER;
+   R(z.x,z.y,11,7,'#4e4535');R(z.x+.5,z.y+.5,10,4.5,'#8c9d87');R(z.x+.5,z.y+5.5,10,1,'#546455');
+   R(z.x+2,z.y-1,7,2.5,'#526c60');R(z.x+2.5,z.y-.5,5.5,.75,D_BILL.phase==='ready'?'#f2d18d':'#b4ca98');
+   for(let i=0;i<4;i++)R(z.x+2+i*1.5,z.y+3,1,.5,'#dbd6b4');
+   R(z.x+2,z.y+5.5,5,.5,'#36483c');
+   R(z.x-3,z.y+3,2,3,'#f0dfb8');R(z.x-2.5,z.y+3.5,1.5,.5,'#b39d75');
+   if(D_BILL.phase==='counting')R(z.x-2,z.y+3.5,6,1.5,'#e2cc9c');
+   if(D_BILL.phase==='paid'&&d.time<D_BILL.receiptUntil)R(z.x+4,z.y+1,3,4,'#fff0cf');
  });
  for(const x of D_SEATS)add(143,()=>{
-   R(x-6,139,12,7,'#523a2b');R(x-5,143,2,3,'#452d23');R(x+3,143,2,3,'#452d23');
-   R(x-7,134,14,7,'#704533');R(x-6,134,12,5,'#a55c48');R(x-5,135,10,2,'#cf8561');R(x-4,135,5,1,'#e3a479');
+   R(x-4.5,139,9,5,'#523a2b');R(x-3.5,142,1.5,2,'#452d23');R(x+2,142,1.5,2,'#452d23');
+   R(x-5,135,10,6,'#704533');R(x-4.5,135,9,4.5,'#a55c48');R(x-3.5,136,7,2,'#cf8561');R(x-3,136,3.5,.5,'#e3a479');
  });
+ add(D_TANK.y+D_TANK.h,()=>drawDinerTank(c,R,d.time));
+ add(D_MOM.y+3,()=>drawDinerPerson(c,R,D_MOM,true));
+ if(D_VISITOR.state!=='break')add(D_VISITOR.y+3,()=>drawDinerPerson(c,R,D_VISITOR,false));
  add(d.y+3,()=>{
    const fr=d.walking?Math.floor(d.step)%4:0;
    const dir=Math.abs(d.dx)>Math.abs(d.dy)?(d.dx>0?'r':'l'):(d.dy>0?'d':'u');
-   R(d.x-5,d.y+2,11,3,'#49301d66');drawHero(c,save.wear,dir,fr,Math.round(d.x),Math.round(d.y)-3-(fr%2));
+   R(d.x-4,d.y+2,8,2,'#49301d66');c.save();c.translate(d.x,d.y);c.scale(.9,.9);drawHero(c,save.wear,dir,fr,0,-3-(fr%2));c.restore();
  });
  things.sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
  g.setTransform(DPR,0,0,DPR,0,0);
