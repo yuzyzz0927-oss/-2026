@@ -158,6 +158,10 @@ button{font:inherit;color:inherit}
 .flip{perspective:1100px;margin-top:4px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .fin{position:relative;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.8,.2,1);--hx:50%}
 .fin.drag{transition:none}
+.fin.yb .face.back{transform:rotateY(180deg)}
+.flip.free{touch-action:none}
+.zkput{display:block;margin:12px auto 0;font-size:15px;padding:10px 22px}
+.spinhint{margin:8px auto 0;font-size:12px;color:#fff;text-shadow:0 2px 0 #000;opacity:.85;text-align:center}
 .face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .face.back{position:absolute;inset:4px 0 0;transform:rotateX(180deg);border-radius:16px;overflow:hidden;border:2px solid #2a1d12;box-shadow:0 6px 0 #0004;background:#123}
 .face.back{
@@ -1164,10 +1168,24 @@ function caught(){
   const st=isNew?'ずかんに のった！':newRk?'あたらしい ランク！':best?'きろく こうしん！':'';
   if(!isNew&&!RR.uq&&!unl&&!f.nushi){S.cnote={t:0,tt,name:(RR.gold?'きんいろ ':'')+f.n,size:S.size,tags:[best?'きろく こうしん！':'',newRk?'あたらしい ランク！':''].filter(Boolean).join(' '),box:'かわに かえした'};ui();return}
   showCard(`${st?`<span class="stamp" style="margin-bottom:8px">${st}</span>`:''}${flipWrap(S.fish,bigCard(S.fish,false,{s:S.size,t:tt,gold:RR.gold?1:0,uq:RR.uq,tags}),true)}
-    <p class="money">かわに かえしてあげた</p>${unl?'<p class="note">7しゅるい つった！ おおいわが どいたよ。たきつぼへ いってみよう。</p>':''}${f.nushi?'<p class="note">ついに ふちのぬしを つりあげた！ おめでとう！</p>':''}<p class="swipe">▲ うえに スワイプ</p>`,'bare rc'+rr);bindFlip(null,toZukan);
+    <p class="money">かわに かえしてあげた</p>${unl?'<p class="note">7しゅるい つった！ おおいわが どいたよ。たきつぼへ いってみよう。</p>':''}${f.nushi?'<p class="note">ついに ふちのぬしを つりあげた！ おめでとう！</p>':''}<p class="spinhint">たて・よこに スワイプで くるっと まわせるよ</p><button class="btn zkput" id="zkPut">📖 ずかんに しまう</button>`,'bare rc'+rr);bindFree($('fin'));
 }
-function toZukan(f,ang){const z=$('zkBtn').getBoundingClientRect(),r=f.getBoundingClientRect(),dx=z.left+z.width/2-(r.left+r.width/2),dy=z.top+z.height/2-(r.top+r.height/2);
-  SFX.pop();f.classList.remove('drag');f.classList.add('away');f.style.transform=`translate(${dx}px,${dy}px) scale(.08) rotateZ(-20deg) rotateX(${ang}deg)`;
+function bindFree(f){if(!f)return;f.parentNode.classList.add('free');let a=0,ax='X',sx=null,sy=null,base=0,mode='',h=[],done=false;
+  const set=v=>{f.style.transform=`rotate${ax}(${v}deg)`;const k=((v%360)+360)%360;f.classList.toggle('showback',k>90&&k<270);f.style.setProperty('--hx',`${50+Math.sin(v*Math.PI/180)*50}%`)};
+  if(f.classList.contains('reveal')){f.classList.add('showback');setTimeout(()=>f.classList.remove('showback'),720)}
+  f.addEventListener('animationend',e=>{if(e.target!==f)return;f.classList.remove('reveal');set(a)});
+  f.addEventListener('pointerdown',e=>{if(done)return;sx=e.clientX;sy=e.clientY;base=a;mode='';h=[[e.timeStamp,0]];f.classList.add('drag');f.style.transitionDuration='';f.setPointerCapture?.(e.pointerId)});
+  f.addEventListener('pointermove',e=>{if(sx==null)return;let dx=e.clientX-sx,dy=e.clientY-sy;
+    if(!mode&&Math.hypot(dx,dy)>8){mode=Math.abs(dx)>Math.abs(dy)?'Y':'X';if(mode!==ax){const bk=f.classList.contains('showback');ax=mode;f.classList.toggle('yb',ax==='Y');a=base=bk?180:0;set(a)}sx=e.clientX;sy=e.clientY;dx=dy=0}
+    if(!mode)return;const d=mode==='X'?-dy:dx;a=base+d*1.1;set(a);h.push([e.timeStamp,d]);if(h.length>6)h.shift()});
+  const up=e=>{if(sx==null)return;sx=null;f.classList.remove('drag');
+    if(!mode){a=base+180}else{const p=h[0],q=h[h.length-1],v=(q[0]-p[0])>0?(q[1]-p[1])/(q[0]-p[0]):0,ex=Math.max(-900,Math.min(900,v*1.1*260)),d=a-base;
+      let t=Math.round((a+ex)/180)*180;if(t===base&&Math.abs(d)>36)t=base+(d>0?180:-180);f.style.transitionDuration=(0.55+Math.abs(t-a)/720*0.6).toFixed(2)+'s';a=t}
+    set(a);SFX.pop()};
+  f.addEventListener('pointerup',up);f.addEventListener('pointercancel',up);
+  const b=$('zkPut');if(b)b.onclick=e=>{e.stopPropagation();if(done)return;done=true;b.disabled=true;b.style.visibility='hidden';f.style.transitionDuration='';toZukan(f,`rotate${ax}(${a}deg)`)}}
+function toZukan(f,ang){const rot=typeof ang==='number'?`rotateX(${ang}deg)`:ang;const z=$('zkBtn').getBoundingClientRect(),r=f.getBoundingClientRect(),dx=z.left+z.width/2-(r.left+r.width/2),dy=z.top+z.height/2-(r.top+r.height/2);
+  SFX.pop();f.classList.remove('drag');f.classList.add('away');f.style.transform=`translate(${dx}px,${dy}px) scale(.08) rotateZ(-20deg) ${rot}`;
   setTimeout(()=>{$('modal').classList.remove('show','bare');ui();const zb=$('zkBtn');zb.classList.remove('bump');void zb.offsetWidth;zb.classList.add('bump');SFX.coin?SFX.coin():SFX.pop()},430);
 }
 function showCard(h,cls=''){$('mc').className='card '+cls;$('modal').classList.toggle('bare',/\bbare\b/.test(cls));$('mc').innerHTML=h;$('modal').classList.add('show');S.keys={};S.joy=null}
