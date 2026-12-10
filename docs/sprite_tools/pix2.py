@@ -4,7 +4,7 @@ s4.png（よこあるき・つり・きもち・上下のつり）と s3.png（�
 from PIL import Image,ImageDraw;import numpy as np;from scipy import ndimage as nd;import json
 from scipy.cluster.vq import kmeans2
 import seg   # s4.png の 切り出し
-FW,FH,AX,FY,HEIGHT,NCOL=48,40,21,38,32,30
+FW,FH,AX,FY,HEIGHT,NCOL=44,36,19,34,28,30
 BIG=999
 # --- s4: 番号 → なまえ・けす ところ・手（または さおの さき） ---
 S4={
