@@ -692,6 +692,31 @@ html:fullscreen #cv,html:-webkit-full-screen #cv{height:100%}
 .fc2 .artframe>.rib2{display:block;width:100%;margin:0;padding:4px;border:0;border-top:1px solid #8c7142;border-radius:0;box-sizing:border-box;text-align:center}
 .fc2 .artframe>.art::before{box-shadow:none}
 
+
+/* Heritage trading-card design */
+.fc2{--print:#446443;--ink:#49321d;padding:8px;border:1px solid #94733d;border-radius:15px;background:linear-gradient(125deg,#b28d50,#f5dfac 20%,#dbbc7c 70%,#f4dba2);color:var(--ink)}
+.fc2.t1,.fc2.t2{--print:#77735e}.fc2.t3,.fc2.t4{--print:#416840}.fc2.t5,.fc2.t6{--print:#365d76}.fc2.t7,.fc2.t8{--print:#66517e}.fc2.t9,.fc2.t10,.fc2.t11{--print:#896328}
+.fc2 .in{padding:7px;background:var(--print);border:1px solid #e8c77d;border-radius:9px;box-shadow:inset 0 0 0 2px #f1d69b66,inset 0 0 10px #192b2144}
+.fc2 .ttl{position:relative;display:flex;align-items:center;gap:6px;padding:7px 6px;margin:2px 0 6px;border:2px solid #b89450;border-radius:3px;background:linear-gradient(135deg,#f6e8c4,#e8d09a);min-height:44px}
+.fc2 .ttl .rk{position:relative;left:auto;top:auto;flex:0 0 auto;padding:4px 5px;border:2px solid #aa7d2d;border-radius:5px;background:linear-gradient(135deg,#fff0a6,#cf9d43 65%,#f9dfa1);color:#513711;box-shadow:inset 0 0 0 1px #fff5b8,0 1px 2px #52371766;font:bold 14px Georgia,serif}
+.fc2 .ttl b{flex:1;text-align:left;white-space:normal;line-height:1.12;font-family:'M PLUS Rounded 1c','Yu Mincho',serif;color:#4b321d;font-weight:900;letter-spacing:0}
+.fc2 .ttl em{font-family:Georgia,'Yu Mincho',serif;font-size:23px;white-space:nowrap;font-style:normal;color:#4b321d;border-left:1px solid #967a4d;padding-left:5px}
+.fc2 .ttl em small{font-size:10px}
+.fc2 .artframe{margin:0;border:3px solid #d8b465;border-radius:3px;box-shadow:0 1px 2px #26341d88;background:#e9d19a}
+.fc2 .artframe>.art{aspect-ratio:16/10;background:#436e65}
+.fc2 .artframe>.rib2{background:linear-gradient(#f8e6b6,#dfc28a);color:#46321b;font-family:'M PLUS Rounded 1c',serif;font-size:10px;font-weight:800;padding:4px 2px;border-top:2px solid #a58240}
+.fc2 .printinfo{margin-top:6px;padding:6px;background:linear-gradient(125deg,#f5e7c2,#ead3a0);border:1px solid #b4924d;border-radius:5px;box-shadow:inset 0 0 0 1px #fff4cc}
+.fc2 .printinfo .fl{margin:0 0 5px;padding-bottom:5px;border-bottom:1px solid #a98a51;font:700 11px/1.45 'M PLUS Rounded 1c',sans-serif;text-align:left;color:#4b321d}
+.fc2 .printinfo .mv{margin:2px 0;gap:4px;font-size:11px}
+.fc2 .printinfo .mv b{background:var(--print);color:#fff0cc;padding:3px 5px;border-radius:10px;font:800 12px/1.15 'M PLUS Rounded 1c',sans-serif}
+.fc2 .printinfo .mv b small{color:#ffe6a5;font-size:10px;opacity:1}
+.fc2 .printinfo .mv em{font:bold 19px Georgia,serif;color:#49321d}
+.fc2 .printinfo .bar{margin-top:4px;border-color:#ae9056;font-size:11px;row-gap:3px}
+.fc2 .printinfo .bar span:nth-child(odd){color:#f9eac6;background:var(--print);border-radius:9px;padding:1px 5px}
+.fc2 .printinfo .date{font-size:10px;color:#674c29;text-align:center;margin-top:5px}
+.fc2 .printinfo .ft{font-size:10px;color:#49321d;border-color:#b89a62}
+.fin .face.front .lit{--sh:.025;--pp:.22;--lg:.02;--ld:0}
+
 </style>
 <div id="pad" hidden><div id="arrows"><button data-dir="u" aria-label="上に歩く">▲</button><button data-dir="l" aria-label="左に歩く">◀</button><button data-dir="d" aria-label="下に歩く">▼</button><button data-dir="r" aria-label="右に歩く">▶</button></div><div id="actions"><button id="takeLine" hidden>糸を戻す</button><button id="fishAction">投げる</button></div></div>
 <div class="modal" id="modal"><div class="card" id="mc"></div></div>
@@ -1531,12 +1556,12 @@ function bigCard(fi,uqv,CT){const f=FISH[fi],r=save.c[f.n],no=String(fi+1).padSt
    <div class="ttl">${rkBadge(bt)}${(nm=>`<b style="font-size:${Math.min(26,Math.floor(128/[...nm].length))}px">${nm}</b>`)(show?uqName(fi):(CT&&CT.gold?'きんいろ ':'')+f.n)}<em>${CT?'':'<small>さいだい</small>'}${CT?CT.s:r.max}<small>cm</small></em></div>
    <div class="artframe"><div class="art"><img class="printart" src="${printedFishArt(fi,bt,show?uqOf(fi).k:'',CT&&CT.gold)}" alt=""></div>
    <div class="rib2">No.${no}　${FAM[FTYPE(f.n)]}　${f.min}〜${f.max}cm</div></div>
-   <div class="mv"><span class="ic">${'<i></i>'.repeat(Math.min(3,pw))}</span><b>ひきの つよさ<small>${'★'.repeat(pw)}${'☆'.repeat(5-pw)}</small></b><em>${pw*20}</em></div>
+   <div class="printinfo"><div class="fl">${f.d}</div><div class="mv"><span class="ic">${'<i></i>'.repeat(Math.min(3,pw))}</span><b>ひきの つよさ<small>${'★'.repeat(pw)}${'☆'.repeat(5-pw)}</small></b><em>${pw*20}</em></div>
    <div class="bar"><span>ばしょ</span><span>${ZONEOF(fi)}</span><span>じかん</span><span>${tm}</span><span>すきな エサ</span><span>${likes}</span></div>
-   <div class="fl">${f.d}</div>
+   
    ${r.d?`<div class="date">はじめて つった日：${r.d}</div>`:''}
    <div class="ft"><div class="dots">${rkRange(f).map(t=>`<i style="${rk.includes(t)?`background:${rcss(t)}`:''}"></i>`).join('')}</div><span>${r.n}ひき つった${rkRange(f).every(t=>rk.includes(t))?'<span class="medal">ランク コンプ</span>':''}</span><span>No.${no}/${FISH.length} <span class="mk m${bt}">${MARK[bt]}</span></span></div>
-  </div></div>`}
+  </div></div></div>`}
 function pcard(fi,big,uqv){const f=FISH[fi],r=save.c[f.n],no=String(fi+1).padStart(2,'0');
   const sm=big?' big':' sm';
   if(!r&&!big)return`<div class="pe"><span>No.${no}</span><img class="sil" src="${artURL(fi)}" alt=""><i>？</i><em>みはっけん</em></div>`;
