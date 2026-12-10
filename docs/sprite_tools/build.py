@@ -1,16 +1,16 @@
 from poses import *
-import fb, base64, io
+import fb3, base64, io
 FR=[];NAMES=[]
 side=np.array(Image.open('nat44.png'))
 for i in range(8):
   s=Spr(FW,FH);s.a[PAD:PAD+44,4:39]=side[:,i*35:(i+1)*35];FR.append(s.a);NAMES.append(f'side{i}')
-def pad(sp):
-  s=Spr(FW,FH);s.a[PAD:PAD+44,10:36]=sp.a;return s.a
-for k in range(4):FR.append(pad(fb.front(k)));NAMES.append(f'down{k}')
-for k in range(4):FR.append(pad(fb.back(k)));NAMES.append(f'up{k}')
+def pad(arr):
+  s=Spr(FW,FH);s.a[PAD:PAD+44,7:39]=arr;return s.a
+for k in range(4):FR.append(pad(fb3.front(k)));NAMES.append(f'down{k}')
+for k in range(4):FR.append(pad(fb3.back(k)));NAMES.append(f'up{k}')
 for k in ['hold','cast0','cast1','fight0','fight1','lift','hug']:FR.append(POSES[k].a);NAMES.append(k)
 # front hold: both hands to center
-f=fb.front(0);fa=pad(f)
+fa=pad(fb3.front(0))
 L=Spr(FW,FH)
 for x0 in (14,32):
   L.line(x0,PAD+25,23,PAD+29,'S',2)
