@@ -1004,6 +1004,10 @@ $('title').addEventListener('pointerdown',e=>{if(e.target.closest('button,#scree
 
 /* ---- ambient life ---- */
 const FISHES=[],FLY=[{x:0,y:0,a:0,t:0},{x:0,y:0,a:2,t:1}],CLOUD=[0,1,2,3].map(i=>({x:i*160,y:i*380+100,r:70+i*12}));
+function fishGoal(f){let best=null;for(let k=0;k<10;k++){const far=Math.random()<0.4,x=far?S.x+(Math.random()-0.5)*W:f.x+(Math.random()-0.5)*90,y=far?S.y+(Math.random()-0.5)*H:f.y+(Math.random()-0.5)*90;
+    if(!isW(tile(Math.floor(x/T),Math.floor(y/T))))continue;let crowd=0;for(const o of FISHES)if(o!==f){const d=Math.hypot((o.tx??o.x)-x,(o.ty??o.y)-y);if(d<30)crowd+=1-d/30}
+    if(!best||crowd<best[2])best=[x,y,crowd];if(crowd<0.2)break}
+  if(best){f.tx=best[0];f.ty=best[1]}else{f.tx=f.x;f.ty=f.y-20}f.tt=4+Math.random()*6}
 function spawnFish(){const c=Math.floor(S.x/T+(Math.random()-0.5)*(W/T+6)),r=Math.floor(S.y/T+(Math.random()-0.5)*(H/T+6)),t=tile(c,r);if(!isW(t))return;
   const deep=t==='d',z=ZONES[zoneOf(r)];let tot=0;const hasN=FISHES.some(f=>FISH[f.f].nushi);
   const w=z.f.map(([i,rr])=>{const F=FISH[i];let v=rr*todMul(F);if(F.P>=38)v*=deep?2.2:0.35;if(F.nushi&&(!deep||hasN))v=0;tot+=v;return v});
@@ -1020,10 +1024,14 @@ function life(dt){
     let sp;
     if(f.st==='flee'){f.fl-=dt;sp=48;if(f.fl<=0)f.st='swim'}
     else if(f.dart>0){f.dart-=dt;sp=f.len>30?22:34}
-    else{turn(f,-Math.PI/2+f.off+Math.sin(S.t*0.4+f.ph*0.1)*0.25,dt*1.2);sp=f.s*0.35+Math.sin(S.t*0.7+f.off*9)*1.5;
+    else{/* 行き先をときどき決めなおして ばらける（同じ場所に たまらないように） */
+      f.tt=(f.tt??0)-dt;if(f.tx==null||f.tt<=0||Math.hypot(f.tx-f.x,f.ty-f.y)<6)fishGoal(f);
+      let vx=Math.cos(Math.atan2(f.ty-f.y,f.tx-f.x)),vy=Math.sin(Math.atan2(f.ty-f.y,f.tx-f.x));
+      for(const o of FISHES){if(o===f)continue;const dx=f.x-o.x,dy=f.y-o.y,d=Math.hypot(dx,dy),r=(f.len+o.len)*0.45+8;if(d>0.01&&d<r){const k=(1-d/r)*1.6;vx+=dx/d*k;vy+=dy/d*k}}
+      turn(f,Math.atan2(vy,vx)+Math.sin(S.t*0.4+f.ph*0.1)*0.2,dt*1.4);sp=f.s*0.35+Math.sin(S.t*0.7+f.off*9)*1.5;
       if(Math.random()<dt*(f.len>30?0.06:0.18)){f.dart=0.3+Math.random()*0.5;f.a+=(Math.random()-0.5)*2.4;f.off=(Math.random()-0.5)*1.4}}
     sp*=1+0.22*Math.sin(f.ph);const nx=f.x+Math.cos(f.a)*sp*dt,ny=f.y+Math.sin(f.a)*sp*dt+3*dt;f.v=Math.abs(sp);
-    if(isW(tile(Math.floor(nx/T),Math.floor(ny/T)))&&isW(tile(Math.floor((nx+Math.cos(f.a)*f.len*0.5)/T),Math.floor((ny+Math.sin(f.a)*f.len*0.5)/T)))){f.x=nx;f.y=ny}else{f.a+=Math.PI*0.7;f.dart=0.25}
+    if(isW(tile(Math.floor(nx/T),Math.floor(ny/T)))&&isW(tile(Math.floor((nx+Math.cos(f.a)*f.len*0.5)/T),Math.floor((ny+Math.sin(f.a)*f.len*0.5)/T)))){f.x=nx;f.y=ny}else{f.a+=Math.PI*0.7;f.dart=0.25;f.tt=0}
     if(Math.hypot(f.x-S.x,f.y-S.y)>Math.max(W,H)*1.1)FISHES.splice(i,1)}
   FLY.forEach(d=>{d.t+=dt;if(d.t>1.2||Math.hypot(d.x-S.x,d.y-S.y)>90){d.t=0;if(Math.hypot(d.x-S.x,d.y-S.y)>90){d.x=S.x+(Math.random()-0.5)*120;d.y=S.y-40+(Math.random()-0.5)*80}d.a=Math.random()*6.3}
     if(d.t<0.5){d.x+=Math.cos(d.a)*60*dt;d.y+=Math.sin(d.a)*60*dt}});
