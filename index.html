@@ -711,7 +711,7 @@ addEventListener('keydown',e=>{if(e.target===fullPlay)return;if($('modal').class
   else if(KEYMAP[e.code]){e.preventDefault();S.keys[KEYMAP[e.code]]=true}});
 addEventListener('keyup',e=>{if(e.code==='Space'&&S.mode==='fight')S.hold=false;else if(KEYMAP[e.code])S.keys[KEYMAP[e.code]]=false});
 addEventListener('blur',()=>{S.keys={};S.joy=null;S.hold=false});
-function startGame(){if(S.started)return;au();S.started=true;$('pad').hidden=false;$('title').style.display='none';S.zone=-1}
+function startGame(){if(S.started)return;au();S.started=true;$('pad').hidden=true;$('title').style.display='none';S.zone=-1}
 const fullPlay=$('fullPlay');
 const isStandalone=()=>navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
 fullPlay.addEventListener('click',async()=>{
