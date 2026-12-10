@@ -662,6 +662,28 @@ html:fullscreen #cv,html:-webkit-full-screen #cv{height:100%}
 .fc2 .rib2{margin:0 1px;padding:3px 4px;border:1px solid #a58b57;border-top:none}
 .fin .face.front .lit{--lg:.03;--ld:0;--sh:.035}
 
+
+/* Final printed card layout */
+.fc2{padding:7px;background:linear-gradient(135deg,#a99161,#f8e8bf 22%,#c9b184 65%,#f5e6c3);border:1px solid #846b40;border-radius:15px}
+.fc2 .in{padding:10px;background:radial-gradient(ellipse at 18% 12%,#fff9e9,#f2e5ca 70%,#e8d6b2);border:3px double #a58a54;border-radius:9px;box-shadow:inset 0 0 0 2px #f9eed5}
+.fc2 .ttl{padding:19px 0 6px;gap:5px;background:none;border-bottom:1px solid #b49c6a}
+.fc2 .ttl b,.fc2 .ttl em{font-family:'Yu Mincho','Hiragino Mincho ProN',serif;font-weight:800;color:#45321c}
+.fc2 .art{margin-top:6px;aspect-ratio:16/9;border:3px double #8c7142;background:#527b70}
+.fc2 .art .printart,.pc .art .printart{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;display:block;image-rendering:auto}
+.fc2 .art::before,.pc:not(.unk) .art::before{background:none;box-shadow:inset 0 0 5px #332c2738}
+.fc2 .rib2{background:#ead9b4;border-color:#9e8654;font-size:10px;letter-spacing:.03em}
+.fc2 .bar{border-color:#b19a6c;row-gap:3px;font-size:12px}
+.fc2 .fl{font-family:'Yu Mincho','Hiragino Mincho ProN',serif;text-align:left;color:#5c4931}
+.fc2 .ft{border-top:1px solid #bba578;padding-top:5px}
+.fc2 .mv .ic i{background:color-mix(in srgb,var(--rc) 35%,#d3b97b);border-color:#8e7444}
+.fc2.t1,.fc2.t2{background:#d7c6a5}.fc2.t3,.fc2.t4{background:linear-gradient(130deg,#6b8060,#dce2bb,#8a9a70)}
+.fc2.t5,.fc2.t6{background:linear-gradient(130deg,#637d91,#e2e9e6,#8ba0ad)}
+.fc2.t7,.fc2.t8{background:linear-gradient(130deg,#8c779c,#eee0e4,#a398b4)}
+.fc2.t9,.fc2.t10,.fc2.t11{background:linear-gradient(130deg,#92713b,#ffecae,#b28b4a,#f4e0a1)}
+.fin .face.front .lit{--sh:.025;--pp:.12;--lg:.02;--ld:0}
+.pc:not(.unk) .art .printart{object-fit:cover}
+.pc .art .rk{z-index:4}
+
 </style>
 <div id="pad" hidden><div id="arrows"><button data-dir="u" aria-label="上に歩く">▲</button><button data-dir="l" aria-label="左に歩く">◀</button><button data-dir="d" aria-label="下に歩く">▼</button><button data-dir="r" aria-label="右に歩く">▶</button></div><div id="actions"><button id="takeLine" hidden>糸を戻す</button><button id="fishAction">投げる</button></div></div>
 <div class="modal" id="modal"><div class="card" id="mc"></div></div>
@@ -1476,12 +1498,30 @@ function bindFlip(nav,onUp){const f=$('fin');if(!f)return;cardLight(f);let ang=0
     if(mode==='x'&&Math.abs(dx)>60&&nav){set(ang,dx>0?400:-400);SFX.pop();setTimeout(()=>nav(dx>0?-1:1),150);return}
     if(!mode)ang=base+180;else if(mode==='y'&&Math.abs(dy)>36)ang=base+(dy<0?180:-180);ang=Math.round(ang/180)*180;set(ang,0);if(mode!=='x'||!mode)SFX.pop()};
   f.addEventListener('pointerup',up);f.addEventListener('pointercancel',up)}
+
+/* A single printed illustration per card, with species-specific portrait and underwater environment. */
+const PRINT_ART=new Map();
+function printedFishArt(fi,t,variant,gold){
+ const key=[fi,t,variant||'',gold?1:0].join('|');if(PRINT_ART.has(key))return PRINT_ART.get(key);
+ const z=zoneIdx(fi),night=NOC.has(FISH[fi].n)||variant==='hoshi'||variant==='kuro';
+ const top=night?'#526b78':'#c2d8b9',mid=night?'#264a59':z===2?'#648878':'#47898b',bottom=night?'#172d39':'#315c59';
+ let seed=(fi+1)*731+z*97;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ let stones='',plants='',ripples='',dust='';
+ for(let i=0;i<55;i++){const x=rand()*680-20,y=250+rand()*115,rx=8+rand()*35,ry=rx*(.24+rand()*.25),tone=['#69766b','#9a9b79','#777e72','#b1a98a','#4b6761'][i%5];stones+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+tone+'" stroke="#304d49" stroke-opacity=".35" stroke-width="1.5"/><path d="M'+(x-rx*.7)+' '+(y-ry*.25)+' Q'+x+' '+(y-ry*1.15)+' '+(x+rx*.65)+' '+(y-ry*.3)+'" fill="none" stroke="#e4d7a3" stroke-opacity=".28" stroke-width="2"/>';}
+ for(let i=0;i<24;i++){const x=i<12?rand()*125:515+rand()*125,y=300+rand()*55,h=25+rand()*105,dx=(rand()-.5)*45;plants+='<path d="M'+x+' '+y+' Q'+(x+dx)+' '+(y-h*.6)+' '+(x+dx*.5)+' '+(y-h)+' Q'+(x+dx-12)+' '+(y-h*.4)+' '+x+' '+y+'" fill="'+(i%2?'#607d53':'#385e4e')+'" opacity=".8"/>';}
+ for(let i=0;i<25;i++){const x=rand()*640,y=8+rand()*62,w=25+rand()*100;ripples+='<path d="M'+x+' '+y+' q'+w*.45+' -5 '+w+' 0" fill="none" stroke="#f1f4ce" stroke-width="'+(1+rand()*2)+'" opacity="'+(.12+rand()*.22)+'"/>';}
+ for(let i=0;i<80;i++){const x=rand()*640,y=rand()*360;dust+='<circle cx="'+x+'" cy="'+y+'" r="'+(.3+rand()*1.4)+'" fill="#e8e8c8" opacity="'+(.08+rand()*.24)+'"/>';}
+ const fish=artURL(fi,!!variant,gold);
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="640" height="360" viewBox="0 0 640 360"><defs><linearGradient id="water" x2=".2" y2="1"><stop stop-color="'+top+'"/><stop offset=".42" stop-color="'+mid+'"/><stop offset="1" stop-color="'+bottom+'"/></linearGradient><radialGradient id="light" cx=".25" cy="0" r=".9"><stop stop-color="#fff8d4" stop-opacity=".42"/><stop offset="1" stop-color="#fff8d4" stop-opacity="0"/></radialGradient><linearGradient id="veil" x2=".3" y2="1"><stop stop-color="#fff7d2" stop-opacity=".06"/><stop offset="1" stop-color="#18595a" stop-opacity=".17"/></linearGradient><filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".66" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .28 0 0 0 0 .22 0 0 0 0 .14 0 0 0 .12 0"/></filter><filter id="grade"><feColorMatrix type="saturate" values=".79"/></filter></defs><rect width="640" height="360" fill="url(#water)"/><path d="M0 230 Q140 200 250 265 T640 220 V360 H0Z" fill="#697b69" opacity=".42"/>'+stones+'<rect width="640" height="360" fill="url(#light)"/><g opacity=".16" fill="#fff9d6"><path d="M45 0H90L270 310H230Z"/><path d="M160 0H180L355 270H333Z"/><path d="M330 0H345L475 230H450Z"/></g>'+ripples+'<image xlink:href="'+fish+'" x="45" y="43" width="550" height="254" preserveAspectRatio="xMidYMid meet" filter="url(#grade)"/><rect width="640" height="360" fill="url(#veil)"/>'+plants+dust+'<rect width="640" height="360" filter="url(#paper)" opacity=".45"/></svg>';
+ const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);PRINT_ART.set(key,url);if(PRINT_ART.size>36)PRINT_ART.delete(PRINT_ART.keys().next().value);return url;
+}
+
 function bigCard(fi,uqv,CT){const f=FISH[fi],r=save.c[f.n],no=String(fi+1).padStart(2,'0'),bt=CT?CT.t:(r.bt||f.r),show=CT?CT.uq:uqv&&r.uq,rk=r.rk||[];
   const pw=Math.max(1,Math.min(5,Math.round(f.P/18))),likes=f.b.map((v,i)=>[v,i]).filter(([v,i])=>true).sort((a,b)=>b[0]-a[0]).slice(0,2).map(([,i])=>BAITS[i]).join('・');
   const tm=NOC.has(f.n)?'よる':TRT.has(f.n)?'あさ・ゆうがた':'いつでも',best=CT?ival({f:fi,s:CT.s,g:CT.gold,u:CT.uq}):Math.round(price(fi,r.max)*(show?10:1)/10)*10;
   return`<div class="fc2 t${bt}${bt>=5?' holo':''}" style="--rc:${rcss(bt)}">${CT?(CT.tags?`<span class="rib">${CT.tags}</span>`:''):r.uq&&!show?'<span class="rib">ユニークも もってる</span>':''}<div class="in">
    <div class="ttl">${rkBadge(bt)}${(nm=>`<b style="font-size:${Math.min(26,Math.floor(128/[...nm].length))}px">${nm}</b>`)(show?uqName(fi):(CT&&CT.gold?'きんいろ ':'')+f.n)}<em>${CT?'':'<small>さいだい</small>'}${CT?CT.s:r.max}<small>cm</small></em></div>
-   <div class="art"><img class="bg" src="${scene2(fi,bt,show?uqOf(fi).k:'')}" alt=""><img class="fs a${bt>=11?5:bt>=9?4:bt>=7?3:bt>=5?2:1}" style="--d:${CT?0.8:0.1}s" src="${artURL(fi,show,CT&&CT.gold)}" alt="">${bt>=7?`<i class="fx flash" style="--fd:${(CT?0.8:0.1)+(bt>=11?1.8:bt>=9?1.1:0.95)}s"></i><i class="fx ring" style="--fd:${(CT?0.8:0.1)+(bt>=11?1.8:bt>=9?1.3:1.1)}s"></i>`:''}${bt>=9?`<i class="fx shine" style="--fd:${(CT?0.8:0.1)+(bt>=11?2.4:1.9)}s"></i>`:''}${bt>=11?`<i class="fx aura" style="--fd:${CT?0.8:0.1}s"></i>`:''}${sparks(bt)}${bt>=7?`<span class="crest"><span>${bt>=11?'☀':bt>=10?'✪':bt>=9?'◆':'★'}</span></span>`:''}</div>
+   <div class="art"><img class="printart" src="${printedFishArt(fi,bt,show?uqOf(fi).k:'',CT&&CT.gold)}" alt=""></div>
    <div class="rib2">No.${no}　${FAM[FTYPE(f.n)]}　${f.min}〜${f.max}cm</div>
    <div class="mv"><span class="ic">${'<i></i>'.repeat(Math.min(3,pw))}</span><b>ひきの つよさ<small>${'★'.repeat(pw)}${'☆'.repeat(5-pw)}</small></b><em>${pw*20}</em></div>
    <div class="bar"><span>ばしょ</span><span>${ZONEOF(fi)}</span><span>じかん</span><span>${tm}</span><span>すきな エサ</span><span>${likes}</span></div>
@@ -1498,7 +1538,7 @@ function pcard(fi,big,uqv){const f=FISH[fi],r=save.c[f.n],no=String(fi+1).padSta
   const tm=NOC.has(f.n)?'よる':TRT.has(f.n)?'あさ・ゆうがた':'いつでも';
   return`<button class="pc t${bt}${holo?' holo':''}${gold?' gold':''}${sm}" data-zkc="${fi}" style="--rc:${rcss(bt)}">${r.uq&&!big?'<span class="rib">ユニーク</span>':''}<div class="in">
     <div class="nm">${(nm=>`<span style="${big?'':`font-size:${Math.min(11,Math.floor(62/[...nm].length))}px`}">${nm}</span>`)(show?uqName(fi):f.n)}<small>No.${no}</small></div>
-    <div class="art"><img class="bgs" src="${scene2(fi,bt,show?uqOf(fi).k:'')}" alt=""><img class="fsm" src="${artURL(fi,show)}" alt="">${rkBadge(bt)}</div>
+    <div class="art"><img class="printart" src="${printedFishArt(fi,bt,show?uqOf(fi).k:'',false)}" alt="">${rkBadge(bt)}</div>
     <div class="st"><span>${big?'さいだい ':''}${r.max}cm</span><span>${r.n}ひき</span></div>
     ${big?`<div class="st"><span>ばしょ：${ZONEOF(fi)}</span><span>${tm}</span></div><div class="ds">${f.d}</div>`:''}
     <div class="dots">${dots}</div></div></button>`}
