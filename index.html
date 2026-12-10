@@ -41,6 +41,8 @@ button{font:inherit;color:inherit}
 #money.bump{animation:bump .45s cubic-bezier(.2,1.6,.4,1)}@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.25);color:#ffd45a}100%{transform:scale(1)}}
 #bag.full{animation:boxred .7s steps(2) infinite}
 @keyframes boxred{50%{background:#c0392b;border-color:#ffb0a0}}
+#reelBtn{position:fixed;right:calc(env(safe-area-inset-right) + 12px);bottom:calc(env(safe-area-inset-bottom) + 48px);z-index:4;font-size:14px;padding:8px 12px;touch-action:manipulation}
+#reelBtn[hidden]{display:none}
 .hintw{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 14px);text-align:center;pointer-events:none}
 #hint{display:inline-block;padding:5px 14px;font-size:15px;background:#0d1a13c0;border-radius:999px;max-width:92vw}
 #hint:empty{display:none}
@@ -60,6 +62,7 @@ button{font:inherit;color:inherit}
   <button class="btn win" id="zkBtn">ずかん</button>
 </div>
 <div class="hintw"><span id="hint"></span></div>
+<button class="btn win" id="reelBtn" hidden aria-label="いとを しまう">🎣 しまう</button>
 
 <style>
 .modal{position:fixed;inset:0;background:#0a140dc0;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
@@ -818,7 +821,7 @@ function updatePad(){
   button.textContent=idle?'投げる':({wait:'合わせる',fight:'長押しで巻く',land:'取り込む',fly:'投げている…',msg:'…'})[S.mode]||'投げる';
 }
 function setMode(m){S.mode=m;updatePad();
-  $('takeLine').hidden=m!=='wait';if(m!=='fight')S.hold=false;ui()}
+  $('takeLine').hidden=m!=='wait';$('reelBtn').hidden=!(m==='wait'||m==='fly'||(m==='msg'&&S.after==='wait'));if(m!=='fight')S.hold=false;ui()}
 function say(t,next='idle',d=1.6){S.msg=t;S.msgT=d;S.after=next;setMode('msg')}
 function banner(t,d=1.6){S.banner=t;S.bT=d}
 
@@ -964,6 +967,9 @@ addEventListener('keydown',e=>{if(e.target===fullPlay)return;if($('modal').class
   else if(KEYMAP[e.code]){e.preventDefault();S.keys[KEYMAP[e.code]]=true}});
 addEventListener('keyup',e=>{if(e.code==='Space'&&S.mode==='fight')S.hold=false;else if(KEYMAP[e.code])S.keys[KEYMAP[e.code]]=false});
 addEventListener('blur',()=>{S.keys={};S.joy=null;S.hold=false});
+/* 糸が出ている時に すぐ しまう（待ちを やめて 歩ける状態へ。ファイト中は出さない） */
+$('reelBtn').addEventListener('pointerdown',e=>e.stopPropagation());
+$('reelBtn').onclick=e=>{e.stopPropagation();if(S.mode==='wait'||S.mode==='fly'||(S.mode==='msg'&&S.after==='wait')){release();S.nib=[];S.biteAt=Infinity;S.after='idle';setMode('idle');SFX.reel&&SFX.reel()}};
 function startGame(){if(S.started)return;au();S.started=true;$('pad').hidden=true;$('title').style.display='none';S.zone=-1}
 const fullPlay=$('fullPlay');
 const isStandalone=()=>navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
