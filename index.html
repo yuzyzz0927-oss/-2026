@@ -684,6 +684,14 @@ html:fullscreen #cv,html:-webkit-full-screen #cv{height:100%}
 .pc:not(.unk) .art .printart{object-fit:cover}
 .pc .art .rk{z-index:4}
 
+
+/* One shared frame for illustration and caption; no independent offsets. */
+.fc2 .artframe{display:block;width:100%;margin:6px 0 0;padding:0;border:3px double #8c7142;border-radius:4px;overflow:hidden;background:#ead9b4;box-sizing:border-box}
+.fc2 .artframe>.art{display:block;position:relative;width:100%;height:auto;aspect-ratio:16/9;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;overflow:hidden;background:#527b70}
+.fc2 .artframe>.art>.printart{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;object-fit:cover}
+.fc2 .artframe>.rib2{display:block;width:100%;margin:0;padding:4px;border:0;border-top:1px solid #8c7142;border-radius:0;box-sizing:border-box;text-align:center}
+.fc2 .artframe>.art::before{box-shadow:none}
+
 </style>
 <div id="pad" hidden><div id="arrows"><button data-dir="u" aria-label="上に歩く">▲</button><button data-dir="l" aria-label="左に歩く">◀</button><button data-dir="d" aria-label="下に歩く">▼</button><button data-dir="r" aria-label="右に歩く">▶</button></div><div id="actions"><button id="takeLine" hidden>糸を戻す</button><button id="fishAction">投げる</button></div></div>
 <div class="modal" id="modal"><div class="card" id="mc"></div></div>
@@ -1521,8 +1529,8 @@ function bigCard(fi,uqv,CT){const f=FISH[fi],r=save.c[f.n],no=String(fi+1).padSt
   const tm=NOC.has(f.n)?'よる':TRT.has(f.n)?'あさ・ゆうがた':'いつでも',best=CT?ival({f:fi,s:CT.s,g:CT.gold,u:CT.uq}):Math.round(price(fi,r.max)*(show?10:1)/10)*10;
   return`<div class="fc2 t${bt}${bt>=5?' holo':''}" style="--rc:${rcss(bt)}">${CT?(CT.tags?`<span class="rib">${CT.tags}</span>`:''):r.uq&&!show?'<span class="rib">ユニークも もってる</span>':''}<div class="in">
    <div class="ttl">${rkBadge(bt)}${(nm=>`<b style="font-size:${Math.min(26,Math.floor(128/[...nm].length))}px">${nm}</b>`)(show?uqName(fi):(CT&&CT.gold?'きんいろ ':'')+f.n)}<em>${CT?'':'<small>さいだい</small>'}${CT?CT.s:r.max}<small>cm</small></em></div>
-   <div class="art"><img class="printart" src="${printedFishArt(fi,bt,show?uqOf(fi).k:'',CT&&CT.gold)}" alt=""></div>
-   <div class="rib2">No.${no}　${FAM[FTYPE(f.n)]}　${f.min}〜${f.max}cm</div>
+   <div class="artframe"><div class="art"><img class="printart" src="${printedFishArt(fi,bt,show?uqOf(fi).k:'',CT&&CT.gold)}" alt=""></div>
+   <div class="rib2">No.${no}　${FAM[FTYPE(f.n)]}　${f.min}〜${f.max}cm</div></div>
    <div class="mv"><span class="ic">${'<i></i>'.repeat(Math.min(3,pw))}</span><b>ひきの つよさ<small>${'★'.repeat(pw)}${'☆'.repeat(5-pw)}</small></b><em>${pw*20}</em></div>
    <div class="bar"><span>ばしょ</span><span>${ZONEOF(fi)}</span><span>じかん</span><span>${tm}</span><span>すきな エサ</span><span>${likes}</span></div>
    <div class="fl">${f.d}</div>
