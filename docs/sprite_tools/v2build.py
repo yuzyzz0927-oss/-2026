@@ -3,13 +3,15 @@
 import json,sys;from PIL import Image;import numpy as np;from scipy import ndimage as nd
 from scipy.cluster.vq import kmeans2
 SRC='../hero_sprite_sheet_v2.png';OUTDIR=sys.argv[1]
-FW,FH,AX,FY,HEIGHT,NCOL=44,36,19,34,28,30
+import os
+DARK=float(os.environ.get('DARK',0.3))
+FW,FH,AX,FY,HEIGHT,NCOL=int(os.environ.get('FW',44)),int(os.environ.get('FH',36)),int(os.environ.get('AX',19)),int(os.environ.get('FY',34)),int(os.environ.get('HT',28)),30
 a=np.asarray(Image.open(SRC).convert('RGB')).astype(int)
 mn=a.min(-1);mx=a.max(-1);bg=(mn>205)&(mx-mn<30)
 lab,n=nd.label(~bg);boxes=eval(open('v2_boxes.txt').read())
 def comp(k):
   y0,x0,y1,x1,_=boxes[k];sub=lab[y0:y1,x0:x1];ids,c=np.unique(sub[sub>0],return_counts=True);L=ids[c.argmax()]
-  m=(lab[y0:y1,x0:x1]==L);rgb=a[y0:y1,x0:x1].copy();return rgb,m
+  m=nd.binary_fill_holes(lab[y0:y1,x0:x1]==L);rgb=a[y0:y1,x0:x1].copy();return rgb,m
 DISK=lambda r:(np.add.outer(np.arange(-r,r+1)**2,np.arange(-r,r+1)**2)<=r*r)
 def norod(m,r=4):
   op=nd.binary_opening(m,structure=DISK(r));l2,n2=nd.label(op);sz=nd.sum(op,l2,range(1,n2+1))
@@ -60,9 +62,8 @@ for gi,k in enumerate(G):
 hs=[m.shape[0] for gi,k,rgb,m,g in items if k in (24,25,26,27)];f=HEIGHT/np.median([np.ptp(np.where(m.any(1))[0])+1 for gi,k,rgb,m,g in items if k in (24,25,26,27)])
 print('scale',f)
 OUT=np.array([26,16,12])
-allp=np.concatenate([rgb[m] for gi,k,rgb,m,g in items]).astype(int);lum=allp@[0.3,0.59,0.11];allp=allp[lum>60]
-u,cnt=np.unique(allp//12,axis=0,return_counts=True);rng=np.random.default_rng(1);w=np.sqrt(cnt);pick=rng.choice(len(u),20000,p=w/w.sum())
-cent,_=kmeans2((u[pick]*12+6).astype(float),NCOL-1,seed=3,minit='++',iter=40);P=np.vstack([OUT,cent]).clip(0,255)
+SW=[[254,214,137],[254,195,121],[238,163,84],[166,99,49],[117,64,29],[253,202,101],[146,164,56],[74,91,32],[60,53,62],[67,144,223],[64,120,187],[38,73,128],[20,35,72],[248,55,40],[184,189,199],[158,158,161],[250,250,248],[255,224,190],[250,180,140],[90,80,80]]
+P=np.vstack([OUT,np.array(SW)]).astype(float)
 def idx_of(rgb):return ((rgb[...,None,:].astype(float)-P[None,None])**2).sum(-1).argmin(-1)
 def anchor(rgb,m):
   r,g,b=rgb[...,0],rgb[...,1],rgb[...,2];sh=m&(b>r+35)&(b>g+12)&(b>70)&(b<200);ys,xs=np.where(m);foot=ys.max()+1
@@ -72,27 +73,30 @@ def anchor(rgb,m):
 frames=[]
 for gi,k,rgb,m,grip in items:
   hip,foot=anchor(rgb,m);S=8;H,W=m.shape
-  lum=rgb@[0.3,0.59,0.11];ix=idx_of(rgb);ix[lum<60]=0;ix[~m]=-1
-  ox=AX+0.5-hip*f;oy=FY-foot*f;sw,sh=round(W*f*S),round(H*f*S)
-  up=np.array(Image.fromarray((ix+1).astype(np.uint8)).resize((sw,sh),Image.NEAREST)).astype(int)-1
-  cv=-np.ones((FH*S,FW*S),int);px,py=round(ox*S),round(oy*S)
-  x0,y0=max(0,px),max(0,py);x1,y1=min(FW*S,px+sw),min(FH*S,py+sh)
-  if px<0 or py<0 or px+sw>FW*S:print('clip',gi,px,py,sw)
-  cv[y0:y1,x0:x1]=up[y0-py:y1-py,x0-px:x1-px]
-  blk=cv.reshape(FH,S,FW,S).transpose(0,2,1,3).reshape(FH,FW,S*S);o=-np.ones((FH,FW),int)
+  lum=rgb@[0.3,0.59,0.11]
+  ox=AX+0.5-hip*f;oy=FY-foot*f
+  o=-np.ones((FH,FW),int);H,W=m.shape
   for y in range(FH):
+    sy0=(y-oy)/f;sy1=(y+1-oy)/f
+    if sy1<=0 or sy0>=H:continue
     for x in range(FW):
-      v=blk[y,x];op=v[v>=0]
-      if len(op)<S*S*0.42:continue
-      if (op==0).sum()>=len(op)*0.34:o[y,x]=0;continue
-      c=np.bincount(op,minlength=len(P));c[0]=0;o[y,x]=c.argmax()
+      sx0=(x-ox)/f;sx1=(x+1-ox)/f
+      if sx1<=0 or sx0>=W:continue
+      Y0,Y1,X0,X1=max(0,int(np.floor(sy0))),min(H,int(np.ceil(sy1))),max(0,int(np.floor(sx0))),min(W,int(np.ceil(sx1)))
+      mm=m[Y0:Y1,X0:X1];tot=mm.size
+      if tot==0 or mm.sum()<tot*0.42:continue
+      L=lum[Y0:Y1,X0:X1][mm];C=rgb[Y0:Y1,X0:X1][mm]
+      dk=(L<60)&~((C[:,2]>C[:,0]+25)&(C[:,2]>50))
+      if dk.mean()>=DARK:o[y,x]=0;continue
+      col=np.median(C[~dk],0)
+      o[y,x]=((P[1:]-col)**2).sum(1).argmin()+1
   op=o>=0;l2,n2=nd.label(op);sz=nd.sum(op,l2,range(1,n2+1));op=np.isin(l2,[i+1 for i,s in enumerate(sz) if s>=3]);o[~op]=-1
   edge=op&~nd.binary_erosion(op,structure=[[0,1,0],[1,1,1],[0,1,0]]);lumP=P@[0.3,0.59,0.11];o[edge&(lumP[np.maximum(o,0)]<150)]=0
   Pc=P[np.maximum(o,0)];sat=Pc.max(-1)-Pc.min(-1);lP=Pc@[0.3,0.59,0.11];yy=np.mgrid[0:FH,0:FW][0]
-  op&=~((sat<28)&(lP>120)&(yy>=FY-2))
+  op&=~((sat<28)&(lP>120)&(yy>=FY-2*FH//36))
   img=np.zeros((FH,FW,4),np.uint8);img[op,:3]=P[o[op]].astype(np.uint8);img[op,3]=255;frames.append(img)
   if grip:hands[gi]=[round(AX+0.5+(grip[0]-hip)*f,1),round(FY-(foot-grip[1])*f,1)]
-hands.setdefault(16,[27.0,24.0])
+hands.setdefault(16,[27.0*FH/36,24.0*FH/36])
 sheet=np.concatenate(frames,1);Image.fromarray(sheet).save(OUTDIR+'/hero_pix.png')
 json.dump({'src_ids':G,'hands':hands,'FW':FW,'FH':FH,'AX':AX,'FY':FY,'scale':f},open(OUTDIR+'/hero_pix.json','w'),ensure_ascii=False)
 print(hands)
