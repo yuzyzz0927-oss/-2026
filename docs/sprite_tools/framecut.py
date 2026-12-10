@@ -16,6 +16,9 @@ m=Image.open('/home/user/t/tc/fmask.png').resize((1260,1760)).filter(ImageFilter
 ok=np.array(m)>40
 H,W=ok.shape;yy,xx=np.mgrid[0:H,0:W];edge=(xx<60)|(xx>W-61)|(yy<50)|(yy>H-51)
 zone=(ok|edge);zone[255:992,101:1181]=False;zone[40:262,80:335]=False
+if K=='LR':
+    zone[225:262,300:1185]=False;zone[990:1080,140:1120]=False;zone[1000:1700,95:1165]=False
+    zone[18:430,1075:1242]=True;zone[255:992,101:1181]=False;zone[100:200,840:1075]=False
 zone[:18,:]=False;zone[-18:,:]=False;zone[:,:18]=False;zone[:,-18:]=False
 d=(dec&zone).astype(np.uint8)
 # include petal whites only adjacent to sakura
