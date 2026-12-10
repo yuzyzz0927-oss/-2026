@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>つりものがたり</title>
+<title>つりものがたり</title><meta name="claude:search" content="スマホ向けのドット絵の川釣りゲーム。むぎわら帽子の少年を歩かせ、水へフリックして竿を投げ、ウキが沈んだらアワセて長押しで巻く。上流から滝の淵まで23種類の魚を釣って、本のような図鑑を埋める。レトロな釣りRPG風のゲーム。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -280,6 +280,55 @@ html:fullscreen #cv,html:-webkit-full-screen #cv{height:100%}
 #title p{margin:0;font-size:16px}
 #title .go{margin-top:18px;font-size:18px;animation:blink 1.2s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
+
+/* ---- ずかん：ほんものの 本 ---- */
+.card.book{position:relative;max-width:440px;padding:0;overflow:visible;background:none;border:0;outline:0;box-shadow:none;max-height:none}
+.book .cover{position:relative;padding:12px 14px 12px 24px;border-radius:6px 12px 12px 6px;color:#f3e2b0;
+  background:linear-gradient(90deg,#173826 0 14px,#24502f 14px 17px,transparent 17px),repeating-linear-gradient(45deg,#0000 0 2px,#ffffff08 2px 3px),repeating-linear-gradient(-45deg,#0000 0 2px,#00000014 2px 3px),#2c5c3a;
+  border:3px solid #10261a;box-shadow:inset 0 0 0 4px #2c5c3a,inset 0 0 0 5px #d8b86890,0 10px 0 #0008,0 14px 24px #0006;max-height:92vh;overflow:auto}
+.book .cover h2{display:block;text-align:center;margin:2px 0 8px;font-size:26px;line-height:1;color:#f0d68a;text-shadow:0 1px 0 #0008,0 -1px 0 #fff3;letter-spacing:4px}
+.book .cover h2 small{display:block;font-size:12px;letter-spacing:6px;margin-bottom:3px;color:#d8b868}
+.book .bmk{position:absolute;right:46px;top:-4px;width:14px;height:64px;background:linear-gradient(90deg,#a8202a,#d03a3a 50%,#a8202a);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);z-index:3;box-shadow:0 2px 2px #0005}
+.book .leaf{position:relative;background:linear-gradient(90deg,#00000030,#0000 18px),repeating-linear-gradient(#0000 0 23px,#7aa0c014 23px 24px),#fbf3dc;color:#2a1d12;border-radius:2px 6px 6px 2px;padding:8px 10px 6px 16px;
+  box-shadow:1px 0 0 #e8dcbc,2px 1px 0 #d0c4a0,3px 0 0 #efe4c4,4px 2px 0 #c8bc98,5px 1px 0 #e8dcbc,6px 3px 0 #b8ac88,0 3px 6px #0005;transform-origin:left center}
+.book .leaf.opening{animation:bookopen .55s cubic-bezier(.2,.8,.3,1)}
+@keyframes bookopen{from{transform:perspective(900px) rotateY(-80deg);filter:brightness(.6)}to{transform:none}}
+.book .zst{margin:2px 0 4px;gap:4px}
+.book .zst div{background:none;border:0;border-bottom:1px solid #2a1d1240;border-radius:0;box-shadow:none;padding:0 4px 4px}
+.book .zst b{font-size:20px}.book .zst i{height:4px;background:#e8dcc0}
+.book .cpct{margin:0;font-size:11px;text-align:right;opacity:.7}
+.book .rh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;white-space:nowrap;padding:2px 2px 3px;border-bottom:2px solid #2a1d12;margin-top:2px}
+.book .binder{background:none!important;border:0;box-shadow:none;padding:8px 0 4px;margin:0;border-radius:0}
+.book .binder::before{display:none}
+.book .pocket{background:none!important;border:0!important;border-radius:2px;padding:4px;min-height:112px}
+.book .pocket::before,.book .pocket::after{display:none}
+.book .pocket.has::before,.book .pocket.has::after{display:block;content:'';position:absolute;z-index:5;width:14px;height:14px;background:#5a4630;pointer-events:none;border-radius:0}
+.book .pocket.has::before{left:0;top:0;clip-path:polygon(0 0,100% 0,0 100%)}
+.book .pocket.has::after{right:0;bottom:0;left:auto;top:auto;inset:auto 0 0 auto;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.book .pocket .pc{transform:rotate(var(--tilt,0deg));box-shadow:1px 2px 3px #0004}
+.book .pocket:nth-child(3n+1) .pc{--tilt:-1deg}.book .pocket:nth-child(3n+2) .pc{--tilt:.6deg}.book .pocket:nth-child(3n) .pc{--tilt:-.4deg}
+.book .pe{border:1.5px dashed #8a7a5a80;color:#8a7a5a;background:repeating-linear-gradient(135deg,#0000 0 5px,#8a7a5a10 5px 6px)}
+.book .pe i{color:#8a7a5a60;font-family:'Mochiy Pop One',sans-serif}
+.book .pe::after{content:'みはっけん';font-size:9px;opacity:.8}
+.book .page.fn,.book .page.fp{animation-duration:.45s}
+.book .page.fn{animation-name:pgn}.book .page.fp{animation-name:pgp}
+@keyframes pgn{from{transform:perspective(900px) rotateY(-60deg);opacity:.3;filter:brightness(.75)}to{transform:none}}
+@keyframes pgp{from{transform:perspective(900px) rotateY(60deg);opacity:.3;filter:brightness(.75)}to{transform:none}}
+.book .rewpg{background:none;padding:0}
+.book .folio{text-align:center;font-size:12px;opacity:.6;margin-top:2px}
+.book .pgdone{top:auto;bottom:40%}
+.book .tabs2{position:absolute;right:2px;top:110px;display:flex;flex-direction:column;gap:4px;z-index:2}
+.book .tab{font:inherit;font-size:13px;width:26px;height:40px;padding:0 0 0 6px;border:2px solid #2a1d12;border-left:0;border-radius:0 8px 8px 0;color:#2a1d12;cursor:pointer;background:hsl(calc(30 + var(--i)*70) 60% 74%);box-shadow:2px 2px 0 #0005}
+.book .tab.on{background:#fbf3dc;width:30px;margin-left:-4px}
+.book .leaf{margin-right:14px}.book .rh span+span{font-size:11px;opacity:.8;overflow:hidden;text-overflow:ellipsis}
+.book .bnav span{color:#f3e2b0}
+.book .bnav .btn,.book>.cover>.btn{background:#f0d68a;color:#2a1d12;box-shadow:0 3px 0 #0008}
+.book .bnav .btn:disabled{opacity:.35}
+/* カードを ひらいたとき：うしろの わくは なし */
+.card.zpc{max-width:380px}.card.zpc .flip,.card.zpc .fc2{text-align:left}
+.card.zpc .pcnav span,.card.zpc .fliphint{color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000;opacity:1}
+.card.zpc .btn{background:#2a1d12;color:#f6ecd0;border:2px solid #f6ecd0}
+.modal.bare:has(.zpc){background:#0a140dd0}
 </style>
 <style>
 #pad[hidden]{display:none}
@@ -1009,22 +1058,32 @@ function pcard(fi,big,uqv){const f=FISH[fi],r=save.c[f.n],no=String(fi+1).padSta
     ${big?`<div class="st"><span>ばしょ：${ZONEOF(fi)}</span><span>${tm}</span></div><div class="ds">${f.d}</div>`:''}
     <div class="dots">${dots}</div></div></button>`}
 function openZk(pg,dir){const{got,all,uq}=rkCount(),done=save.rew||[];M.id='';const NP=Math.ceil(FISH.length/9);pg=Math.max(0,Math.min(NP-1,pg??(S.zkPage||0)));S.zkPage=pg;
-  let inner;
-  if(pg<NP){const ids=[...Array(9).keys()].map(k=>pg*9+k);const done9=ids.filter(i=>i<FISH.length).every(i=>save.c[FISH[i].n]);inner=`<div class="page ${dir>0?'fn':dir<0?'fp':''}">${ids.map(i=>`<div class="pocket">${i<FISH.length?pcard(i):''}</div>`).join('')}</div>${done9?'<div class="pgdone">コンプリート！</div>':''}`}
-  else{const rw=REW.map((r,i)=>{const ok=got>=r.n,dn=done.includes(i);return`<button class="btn" data-claim="${i}" ${!ok||dn?'disabled':''}><span>ランク ${r.n}こ<br><small>${rewName(r)}</small></span><small>${dn?'もらった':ok?'もらう！':'あと '+(r.n-got)}</small></button>`}).join('');
-    inner=`<div class="page rewpg ${dir>0?'fn':dir<0?'fp':''}" style="display:block"><p style="margin:0 0 4px">ランク あつめの ごほうび</p><div class="items rew">${rw}</div></div>`}
-  showCard(`<h2>ずかん<span>${known()}/${FISH.length}</span></h2><div class="zst">${[['しゅるい','🐟',known(),FISH.length,'#4ab8ff'],['カード','🃏',got,all,'#6ae07a'],['ユニーク','✨',uq,FISH.length-1,'#d080ff']].map(([n,ic,v,m,c])=>`<div><small>${n}</small><b>${v}<span>/${m}</span></b><i><u style="width:${Math.round(v/m*100)}%;background:${c}"></u></i></div>`).join('')}</div>
-    <div class="cprog"><i style="width:${Math.round((known()+got+uq)/(FISH.length+all+FISH.length-1)*100)}%"></i></div><p style="margin:0;font-size:12px;text-align:right">コレクション ${Math.round((known()+got+uq)/(FISH.length+all+FISH.length-1)*100)}%</p>
+  const opening=!$('modal').classList.contains('show');
+  let inner,head;
+  if(pg<NP){const ids=[...Array(9).keys()].map(k=>pg*9+k).filter(i=>i<FISH.length);const done9=ids.every(i=>save.c[FISH[i].n]);const zs=[...new Set(ids.map(i=>ZONES[zoneIdx(i)].n))].join('・');
+    head=`<span>No.${String(ids[0]+1).padStart(2,'0')}〜${String(ids[ids.length-1]+1).padStart(2,'0')}</span><span>${zs}</span>`;
+    inner=`<div class="page ${dir>0?'fn':dir<0?'fp':''}">${[...Array(9).keys()].map(k=>{const i=pg*9+k;return`<div class="pocket${i<FISH.length&&save.c[FISH[i].n]?' has':''}">${i<FISH.length?pcard(i):''}</div>`}).join('')}</div>${done9?'<div class="pgdone">コンプリート！</div>':''}`}
+  else{head='<span>ふろく</span><span>ランク あつめの ごほうび</span>';const rw=REW.map((r,i)=>{const ok=got>=r.n,dn=done.includes(i);return`<button class="btn" data-claim="${i}" ${!ok||dn?'disabled':''}><span>ランク ${r.n}こ<br><small>${rewName(r)}</small></span><small>${dn?'もらった':ok?'もらう！':'あと '+(r.n-got)}</small></button>`}).join('');
+    inner=`<div class="page rewpg ${dir>0?'fn':dir<0?'fp':''}" style="display:block"><div class="items rew">${rw}</div></div>`}
+  const pct=Math.round((known()+got+uq)/(FISH.length+all+FISH.length-1)*100);
+  const tabs=[...Array(NP).keys()].map(i=>`<button class="tab${i===pg?' on':''}" data-zkgo="${i}" style="--i:${i}">${i+1}</button>`).join('');
+  showCard(`<div class="cover"><span class="bmk"></span><h2><small>かわの さかな</small>ずかん</h2><div class="tabs2">${tabs}</div>
+    <div class="leaf${opening?' opening':''}">
+    <div class="zst">${[['しゅるい',known(),FISH.length,'#4a8ab8'],['カード',got,all,'#5aa060'],['ユニーク',uq,FISH.length-1,'#a070c0']].map(([n,v,m,c])=>`<div><small>${n}</small><b>${v}<span>/${m}</span></b><i><u style="width:${Math.round(v/m*100)}%;background:${c}"></u></i></div>`).join('')}</div>
+    <p class="cpct">コレクション ${pct}%</p>
+    <div class="rh">${head}</div>
     <div class="binder" id="binder">${inner}</div>
-    <div class="bnav"><button class="btn" data-zkp="-1" ${pg===0?'disabled':''}>◀</button><span>${pg<NP-1?`${pg+1} / ${NP-1} ページ`:'ごほうび'}</span><button class="btn" data-zkp="1" ${pg===NP-1?'disabled':''}>▶</button></div>
-    <button class="btn" data-close>とじる</button>`);
+    <div class="folio">— ${pg+1} —</div></div>
+    <div class="bnav"><button class="btn" data-zkp="-1" ${pg===0?'disabled':''}>◀</button><span>${pg+1} / ${NP} ページ</span><button class="btn" data-zkp="1" ${pg===NP-1?'disabled':''}>▶</button></div>
+    <button class="btn" data-close>とじる</button></div>`,'book');
   const bd=$('binder');let sx=null;bd.addEventListener('pointerdown',e=>{sx=e.clientX});bd.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>45){S.zkSwipe=true;setTimeout(()=>S.zkSwipe=false,50);const d=dx<0?1:-1,np=pg+d;if(np>=0&&np<NP){SFX.pop();openZk(np,d)}}})}
 function openPc(fi,uqv,dir){const f=FISH[fi],r=save.c[f.n];M.id='';const own=FISH.map((x,i)=>save.c[x.n]?i:-1).filter(i=>i>=0),pos=own.indexOf(fi);
   const go=d=>{if(!own.length)return;const np=own[(pos+d+own.length)%own.length];openPc(np,false,d)};
-  showCard(`${r?`<div class="pcnav"><button class="btn" data-pcn="-1">◀</button><span>${pos+1} / ${own.length} まい</span><button class="btn" data-pcn="1">▶</button></div>`+`<div class="slide ${dir>0?'sr':dir<0?'sl':''}">`+flipWrap(fi,bigCard(fi,uqv))+'</div><p class="fliphint">よこに スワイプ：つぎの さかな　たてに スワイプ：くるっと まわる</p>':pcard(fi,true)}${r&&r.uq?`<button class="btn" data-zkuq="${fi}" data-v="${uqv?0:1}">${uqv?'ふつうの すがた':'ユニークの すがた'}を 見る</button>`:''}<button class="btn" data-zkback>ずかんに もどる</button>`);
+  showCard(`${r?`<div class="pcnav"><button class="btn" data-pcn="-1">◀</button><span>${pos+1} / ${own.length} まい</span><button class="btn" data-pcn="1">▶</button></div>`+`<div class="slide ${dir>0?'sr':dir<0?'sl':''}">`+flipWrap(fi,bigCard(fi,uqv))+'</div><p class="fliphint">よこに スワイプ：つぎの さかな　たてに スワイプ：くるっと まわる</p>':pcard(fi,true)}${r&&r.uq?`<button class="btn" data-zkuq="${fi}" data-v="${uqv?0:1}">${uqv?'ふつうの すがた':'ユニークの すがた'}を 見る</button>`:''}<button class="btn" data-zkback>ずかんに もどる</button>`,'bare zpc');
   S.pcGo=go;bindFlip(r?go:null)}
 $('mc').addEventListener('click',e=>{const c=e.target.closest('[data-zkc]'),bk=e.target.closest('[data-zkback]'),u=e.target.closest('[data-zkuq]'),zp=e.target.closest('[data-zkp]');if(S.zkSwipe)return;
   if(zp&&!zp.disabled){const d=+zp.dataset.zkp;SFX.pop();openZk((S.zkPage||0)+d,d);return}
+  const zg=e.target.closest('[data-zkgo]');if(zg){const np=+zg.dataset.zkgo,d=np-(S.zkPage||0);if(d){SFX.pop();openZk(np,Math.sign(d))}return}
   const pn=e.target.closest('[data-pcn]');if(pn&&S.pcGo){SFX.pop();S.pcGo(+pn.dataset.pcn);return}
   if(u){openPc(+u.dataset.zkuq,u.dataset.v==='1');SFX.pop();return}
   if(bk){openZk(S.zkPage);return}if(c&&!c.classList.contains('big')){openPc(+c.dataset.zkc,false);SFX.pop()}});
