@@ -23,8 +23,9 @@
 - ランクは 11だんかい（N〜GOD）。ユニークな さかなも いる
 - つるときの メーターは「テンション（にじいろ）・きょり（のこりの m）・さかなの たいりょく（11コマ）」。さかなが あばれると メーターが ゆれる
 - あさ・ひる・ゆうがた・よる、おと と BGM
-- しゅじんこうは むぎわらぼうしの 少年（`docs/hero_boy_sheet.png`）。よこの あるき8コマ、かまえる、なげる、まつ、ヒット、ひく、つりあげる。`docs/sprite_tools/build_boy.py` と `integrate.py` が つくりかたの スクリプト（`hero_boy_sheet.png` を `src.png` として おいて うごかす）
-- 上・下に あるくと せなか・しょうめんの 4コマ（`docs/hero_boy_grid.png`、`docs/sprite_tools/build_boy_grid.py`）。6びょう じっとしていると ざぶとんに すわって ごはんを たべる（よこ・まえ・うしろ）
+- しゅじんこうは むぎわらぼうしの 少年。ほんとうの ドット絵（1ドット = マップの 1マス、高さ 32ドット、30色）で、`docs/hero_pix.png` が ゲームで つかう シート。よこの あるき8コマ、上・下の あるき、かまえる、なげる、まつ、ヒット、ひく、つりあげる、すわる・たべる
+- 元の絵は `docs/hero_boy_sheet.png`（よこ・つり）と `docs/hero_boy_grid.png`（上下・すわる）。`docs/sprite_tools/pix.py` で ドットに して、`integrate_pix.py` で ゲームに 入れる（それぞれ `src.png` `s3.png` として おく）
+- てざわり: とまると 1ドット しずむ、ふりむくと つちけむり、なげた しゅんかん まえに のる、にげられると あせ
 - `docs/hero_boy_design1.png` `docs/hero_boy_design2.png` は 少年の せっけいず（見本）
 
 ## これから
