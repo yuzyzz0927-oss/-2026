@@ -21,6 +21,30 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 body{color:var(--ink);font:16px/1.5 "DotGothic16",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 button{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Collector album */
+.book .cover{background:repeating-linear-gradient(110deg,#ffffff05 0 1px,transparent 1px 4px),linear-gradient(135deg,#315344,#102b24 65%,#274b38);border:3px double #c5a25d;box-shadow:0 8px 20px #0009,inset 0 0 0 5px #17372b,inset 0 0 0 7px #aa864b;border-radius:12px;padding:12px 18px 10px 20px}
+.book .leaf{background:linear-gradient(90deg,#98754d55,transparent 8%,transparent 94%,#9d774633),repeating-linear-gradient(45deg,#8b643909 0 1px,transparent 1px 4px),#e9d7ad;box-shadow:3px 3px #b99a65,5px 5px #d5bc88,7px 7px #8a6b45}
+.book .page{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;min-height:0;transform-origin:left center}
+.book .pocket{min-height:0;aspect-ratio: .66;display:flex;align-items:center;justify-content:center;padding:4px;background:linear-gradient(125deg,#fff4,transparent 35%,#fff2 48%,transparent 52%,#fff3)!important;border:1px solid #fff9!important;border-radius:5px;box-shadow:inset 0 0 0 1px #927b5c77,0 2px 4px #0003;overflow:hidden}
+.book .pocket.has::before,.book .pocket.has::after{display:none}
+.book .pocket .pc{width:100%;height:100%;transform:none;border:2px solid #b58c46;border-radius:5px;background:linear-gradient(135deg,#f9e8b9,#c8a56b);box-shadow:0 2px 4px #0005}
+.book .pocket .pc .in{background:linear-gradient(145deg,#f8edcd,#e0c998);height:100%}
+.book .pocket .pc .art{border:1px solid #a67d38}
+.book .jade-slot{width:100%;height:100%;overflow:hidden;background:#164d3e;border:2px solid #b58c46;border-radius:5px;position:relative;display:block}
+.book .jade-slot::after{display:none}
+.book .jade-slot>*{pointer-events:none}
+.book .page.fn{animation:collectorPage .65s ease-out}.book .page.fp{animation:collectorPage .65s ease-out reverse}
+@keyframes collectorPage{from{transform:perspective(650px) rotateY(-75deg);filter:brightness(.55)}to{transform:perspective(650px) rotateY(0);filter:brightness(1)}}
+.collector-view .fc2{border:4px double #b48b43;background:linear-gradient(135deg,#f8e9bc,#c5a16b 45%,#f5e2b3);box-shadow:0 12px 28px #0009;border-radius:12px}
+.collector-view .fc2 .in{background:repeating-linear-gradient(115deg,#78572c09 0 1px,transparent 1px 4px),linear-gradient(135deg,#fff0cd,#dfc79a);border:3px double var(--rc,#387d55);color:#302718}
+.collector-view .fc2 .art{border:3px double #a67b36;box-shadow:0 2px 5px #0005}
+.collector-view .fc2 .rib2{background:linear-gradient(#e9d5a5,#c9a86b)}
+.collector-view .flip{perspective:1000px;touch-action:none}
+.collector-view .fin{touch-action:none;transform-style:preserve-3d}
+.collector-view .fin .back{transform:rotateX(180deg)}
+.collector-view .collector-pull{animation:collectorPull .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes collectorPull{from{transform:translateY(70px) scale(.35);opacity:.3}to{transform:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -1057,12 +1081,12 @@ function pcard(fi,big,uqv){const f=FISH[fi],r=save.c[f.n],no=String(fi+1).padSta
     <div class="st"><span>${big?'さいだい ':''}${r.max}cm</span><span>${r.n}ひき</span></div>
     ${big?`<div class="st"><span>ばしょ：${ZONEOF(fi)}</span><span>${tm}</span></div><div class="ds">${f.d}</div>`:''}
     <div class="dots">${dots}</div></div></button>`}
-function openZk(pg,dir){const{got,all,uq}=rkCount(),done=save.rew||[];M.id='';const NP=Math.ceil(FISH.length/9);pg=Math.max(0,Math.min(NP-1,pg??(S.zkPage||0)));S.zkPage=pg;
+function openZk(pg,dir){const{got,all,uq}=rkCount(),done=save.rew||[];M.id='';const NP=Math.ceil(FISH.length/3);pg=Math.max(0,Math.min(NP-1,pg??(S.zkPage||0)));S.zkPage=pg;
   const opening=!$('modal').classList.contains('show');
   let inner,head;
-  if(pg<NP){const ids=[...Array(9).keys()].map(k=>pg*9+k).filter(i=>i<FISH.length);const done9=ids.every(i=>save.c[FISH[i].n]);const zs=[...new Set(ids.map(i=>ZONES[zoneIdx(i)].n))].join('・');
+  if(pg<NP){const ids=[...Array(3).keys()].map(k=>pg*3+k).filter(i=>i<FISH.length);const done9=ids.every(i=>save.c[FISH[i].n]);const zs=[...new Set(ids.map(i=>ZONES[zoneIdx(i)].n))].join('・');
     head=`<span>No.${String(ids[0]+1).padStart(2,'0')}〜${String(ids[ids.length-1]+1).padStart(2,'0')}</span><span>${zs}</span>`;
-    inner=`<div class="page ${dir>0?'fn':dir<0?'fp':''}">${[...Array(9).keys()].map(k=>{const i=pg*9+k;return`<div class="pocket${i<FISH.length&&save.c[FISH[i].n]?' has':''}">${i<FISH.length?pcard(i):''}</div>`}).join('')}</div>${done9?'<div class="pgdone">コンプリート！</div>':''}`}
+    inner=`<div class="page ${dir>0?'fn':dir<0?'fp':''}">${[...Array(3).keys()].map(k=>{const i=pg*3+k;return`<div class="pocket${i<FISH.length&&save.c[FISH[i].n]?' has':''}">${i<FISH.length?(save.c[FISH[i].n]?pcard(i):`<div class="pe jade-slot">${cardBack(i)}</div>`):''}</div>`}).join('')}</div>${done9?'<div class="pgdone">コンプリート！</div>':''}`}
   else{head='<span>ふろく</span><span>ランク あつめの ごほうび</span>';const rw=REW.map((r,i)=>{const ok=got>=r.n,dn=done.includes(i);return`<button class="btn" data-claim="${i}" ${!ok||dn?'disabled':''}><span>ランク ${r.n}こ<br><small>${rewName(r)}</small></span><small>${dn?'もらった':ok?'もらう！':'あと '+(r.n-got)}</small></button>`}).join('');
     inner=`<div class="page rewpg ${dir>0?'fn':dir<0?'fp':''}" style="display:block"><div class="items rew">${rw}</div></div>`}
   const pct=Math.round((known()+got+uq)/(FISH.length+all+FISH.length-1)*100);
@@ -1077,10 +1101,13 @@ function openZk(pg,dir){const{got,all,uq}=rkCount(),done=save.rew||[];M.id='';co
     <div class="bnav"><button class="btn" data-zkp="-1" ${pg===0?'disabled':''}>◀</button><span>${pg+1} / ${NP} ページ</span><button class="btn" data-zkp="1" ${pg===NP-1?'disabled':''}>▶</button></div>
     <button class="btn" data-close>とじる</button></div>`,'book');
   const bd=$('binder');let sx=null;bd.addEventListener('pointerdown',e=>{sx=e.clientX});bd.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>45){S.zkSwipe=true;setTimeout(()=>S.zkSwipe=false,50);const d=dx<0?1:-1,np=pg+d;if(np>=0&&np<NP){SFX.pop();openZk(np,d)}}})}
-function openPc(fi,uqv,dir){const f=FISH[fi],r=save.c[f.n];M.id='';const own=FISH.map((x,i)=>save.c[x.n]?i:-1).filter(i=>i>=0),pos=own.indexOf(fi);
-  const go=d=>{if(!own.length)return;const np=own[(pos+d+own.length)%own.length];openPc(np,false,d)};
-  showCard(`${r?`<div class="pcnav"><button class="btn" data-pcn="-1">◀</button><span>${pos+1} / ${own.length} まい</span><button class="btn" data-pcn="1">▶</button></div>`+`<div class="slide ${dir>0?'sr':dir<0?'sl':''}">`+flipWrap(fi,bigCard(fi,uqv))+'</div><p class="fliphint">よこに スワイプ：つぎの さかな　たてに スワイプ：くるっと まわる</p>':pcard(fi,true)}${r&&r.uq?`<button class="btn" data-zkuq="${fi}" data-v="${uqv?0:1}">${uqv?'ふつうの すがた':'ユニークの すがた'}を 見る</button>`:''}<button class="btn" data-zkback>ずかんに もどる</button>`,'bare zpc');
-  S.pcGo=go;bindFlip(r?go:null)}
+function openPc(fi,uqv,dir){const f=FISH[fi],r=save.c[f.n];if(!r)return;M.id='';
+showCard('<div class="slide collector-pull">'+flipWrap(fi,bigCard(fi,uqv))+'</div>'+ (r.uq?'<button class="btn" data-zkuq="'+fi+'" data-v="'+(uqv?0:1)+'">'+(uqv?'ふつうの すがた':'ユニークの すがた')+'</button>':'')+'<button class="btn" data-zkback>カードを もどす</button>','bare zpc collector-view');
+const el=$('fin');let x,y,rx=0,ry=0,bx=0,by=0;const paint=()=>{el.style.transform='rotateX('+rx+'deg) rotateY('+ry+'deg)';const back=Math.cos(rx*Math.PI/180)*Math.cos(ry*Math.PI/180)<0;el.classList.toggle('showback',back);el.style.setProperty('--hx',(50+Math.sin(ry*Math.PI/180)*45)+'%')};
+el.addEventListener('pointerdown',e=>{x=e.clientX;y=e.clientY;bx=rx;by=ry;el.classList.add('drag');el.setPointerCapture(e.pointerId)});
+el.addEventListener('pointermove',e=>{if(x==null)return;rx=bx-(e.clientY-y)*.8;ry=by+(e.clientX-x)*.9;paint()});
+const end=e=>{if(x==null)return;const dx=e.clientX-x,dy=e.clientY-y;x=null;el.classList.remove('drag');if(Math.hypot(dx,dy)<8){rx=Math.round(rx/360)*360+180;ry=0;if(Math.cos(bx*Math.PI/180)*Math.cos(by*Math.PI/180)<0)rx=0}else{rx=Math.round(rx/180)*180;ry=Math.round(ry/180)*180;if(Math.cos(ry*Math.PI/180)<0){rx+=180;ry=0}}paint();SFX.pop()};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+}
 $('mc').addEventListener('click',e=>{const c=e.target.closest('[data-zkc]'),bk=e.target.closest('[data-zkback]'),u=e.target.closest('[data-zkuq]'),zp=e.target.closest('[data-zkp]');if(S.zkSwipe)return;
   if(zp&&!zp.disabled){const d=+zp.dataset.zkp;SFX.pop();openZk((S.zkPage||0)+d,d);return}
   const zg=e.target.closest('[data-zkgo]');if(zg){const np=+zg.dataset.zkgo,d=np-(S.zkPage||0);if(d){SFX.pop();openZk(np,Math.sign(d))}return}
