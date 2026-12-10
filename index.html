@@ -1018,7 +1018,7 @@ const S={mode:'idle',bait:0,t:0,power:0,ft:0,hold:false,msg:'',msgT:0,nib:[],bit
   x:(startC+0.5)*T,y:60.5*T,fx:1,fy:0,step:0,keys:{},cp:null,banner:'',bT:0,zone:-1,zb:'',zbT:0,joy:null,trail:[],started:false,floats:[],lying:false};
 if(save.p){const[c,r]=[Math.floor(save.p[0]/T),Math.floor(save.p[1]/T)];if(walk(tile(c,r))){S.x=save.p[0];S.y=save.p[1]}}
 if(save.bait!=null)S.bait=save.bait;
-S.lying=!save.intro;
+S.lying=true;/* 開始時：川べりに すわって ごはんを たべている（タップ・操作で 立ちあがる） */
 if(!(S.bait>=0&&S.bait<6))S.bait=0;
 save.m=save.m||0;save.clock=save.clock??7;save.vol=save.vol??2;save.bag=save.bag||[];save.cap=save.cap||5;save.baits=save.baits||[0];save.own=save.own||['shorts'];save.wear=save.wear||{hat:null,top:null,bottom:'shorts',shoes:null};
 const $=id=>document.getElementById(id);
@@ -2026,7 +2026,6 @@ function drawPlayer(cx,cy,camX,camY){
   if(Math.abs(S.fx)>0.2)S.faceR=S.fx>0;const right=S.faceR!==false,vert=S.mode==='idle'&&Math.abs(S.fy)>Math.abs(S.fx)+0.1,vset=S.fy>0?HF.down:HF.up;
   const sfr=vert?vset+(moving?Math.floor(S.step*0.6)%4:0):(moving?Math.floor(S.step*0.9)%8:0);
   let x=Math.round(cx),y=Math.round(cy);
-  if(S.lying){g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x-6,y+5,12,2);g.strokeStyle='#2a1a0e';g.lineWidth=1;g.beginPath();g.moveTo(x-2,y+7.5);g.lineTo(x+8,y+5.5);g.stroke();g.save();g.translate(x,y);g.rotate(-Math.PI/2);drawSprite(true,0,-1,-3);g.restore();return[x,y]}
   (S.dust||[]).forEach(d=>{const a=1-d.t/0.45;g.fillStyle=`rgba(230,215,170,${0.7*a})`;const z=Math.round(1+d.t*5);g.fillRect(Math.round(d.x-camX-z/2),Math.round(d.y-camY-z/2-d.t*4),z,z)});
   g.fillStyle='rgba(0,0,0,.28)';g.fillRect(x-4,y+6.5,9,1.5);g.fillRect(x-3,y+6,7,2.5);
   const holding=S.mode==='land'&&S.landT>=1.0,q=rodS(),hold=!holding&&(['fly','wait','fight','land'].includes(S.mode)||(S.mode==='msg'&&S.after==='wait'));
@@ -2043,6 +2042,7 @@ function drawPlayer(cx,cy,camX,camY){
     else{const c=u%10;pf=c<4?HF.sitS+Math.floor(c/1)%4:HF.eatS+Math.floor((c-4)/0.4)%4}
     if(!S.sat){S.sat=1;S.dust=S.dust||[];for(let i=0;i<4;i++)S.dust.push({x:S.x+(i-1.5)*5,y:S.y+7,t:0})}}
   else S.sat=0;
+  if(S.lying){pf=HF.eatS+Math.floor(S.t/0.4)%4;S.faceR=true}
   /* 手ざわり: とまる→1ドット しずむ、ふりむく→つちけむり、なげた しゅんかん→まえに のる、にげられた→がっかり */
   if(moving!==S.wasMov){if(!moving&&S.wasMov)S.stopT=S.t;S.wasMov=moving}
   if(moving&&S.lastR!=null&&S.lastR!==right){S.dust=S.dust||[];for(let i=0;i<3;i++)S.dust.push({x:S.x+(right?-3:3)+(Math.random()-0.5)*4,y:S.y+6,t:0.05*i})}
