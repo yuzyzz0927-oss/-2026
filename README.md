@@ -24,6 +24,8 @@
 - つるときの メーターは「テンション（にじいろ）・きょり（のこりの m）・さかなの たいりょく（11コマ）」。さかなが あばれると メーターが ゆれる
 - あさ・ひる・ゆうがた・よる、おと と BGM
 - しゅじんこうは むぎわらぼうしの 少年（`docs/hero_boy_sheet.png`）。よこの あるき8コマ、かまえる、なげる、まつ、ヒット、ひく、つりあげる。`docs/sprite_tools/build_boy.py` と `integrate.py` が つくりかたの スクリプト（`hero_boy_sheet.png` を `src.png` として おいて うごかす）
+- 上・下に あるくと せなか・しょうめんの 4コマ（`docs/hero_boy_grid.png`、`docs/sprite_tools/build_boy_grid.py`）。6びょう じっとしていると ざぶとんに すわって ごはんを たべる（よこ・まえ・うしろ）
+- `docs/hero_boy_design1.png` `docs/hero_boy_design2.png` は 少年の せっけいず（見本）
 
 ## これから
 
