@@ -633,6 +633,24 @@ html:fullscreen #cv,html:-webkit-full-screen #cv{height:100%}
 .fz .fpgno::before{content:'';display:inline-block;width:22px;height:1px;background:#8a704880;vertical-align:middle;margin-right:6px}
 .fzhint{position:absolute;left:0;right:0;bottom:18px;margin:0;text-align:center;font:700 13px 'M PLUS Rounded 1c',sans-serif;color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000;animation:swp 1.4s ease-in-out infinite;pointer-events:none}
 #mc.fzcard{position:relative}
+
+/* Unified collectible card artwork and layout, 2026-12-11 */
+.fc2 .in{border-color:#9b8050;box-shadow:inset 0 0 0 1px #f9eac8,inset 0 0 14px #977b3820}
+.fc2 .ttl{background:linear-gradient(90deg,#b79a5b18,transparent 60%);border-bottom:1px solid #b69a66;padding-bottom:5px}
+.fc2 .ttl b{letter-spacing:.035em}
+.fc2 .art{height:clamp(140px,24vh,195px);border:4px double #a38a52}
+.fc2 .art .bg,.pc .art .bgs{image-rendering:auto;filter:saturate(.78) contrast(.93) sepia(.10)}
+.fc2 .art .fs,.pc .art .fsm{filter:saturate(.84) contrast(.92) sepia(.10);image-rendering:auto}
+.fc2 .art::before,.pc:not(.unk) .art::before{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(145deg,#f9e9b91c,transparent 45%,#23585d24);box-shadow:inset 0 0 9px #4b452e40}
+.fc2 .art .spk{opacity:.25}.fc2 .art .fx.shine,.fc2 .art .fx.aura{display:none}
+.fc2 .rib2{border-radius:0 0 3px 3px;font-family:'Zen Old Mincho','Yu Mincho',serif}
+.fc2 .mv b{font-family:'Zen Old Mincho','Yu Mincho',serif;color:#51402c}
+.pc:not(.unk):not(.back){background:linear-gradient(135deg,#e8d5a8,color-mix(in srgb,var(--rc) 35%,#e5d2aa),#f6e8c7);border-color:#87724b;color:#3f3021;animation:none}
+.pc:not(.unk):not(.back) .in{background:linear-gradient(150deg,color-mix(in srgb,var(--rc) 13%,#f5e8c8),#f7edd7 65%,#e9d5ad);border:1px solid #aa905d}
+.pc:not(.unk):not(.back) .art{border-color:#a58a50;border-radius:2px}
+.pc:not(.unk) .nm span{font-family:'Zen Old Mincho','Yu Mincho',serif}
+.pc.holo .art::after,.pc.big.holo .art::after{animation:none;opacity:.15}
+
 </style>
 <div id="pad" hidden><div id="arrows"><button data-dir="u" aria-label="上に歩く">▲</button><button data-dir="l" aria-label="左に歩く">◀</button><button data-dir="d" aria-label="下に歩く">▼</button><button data-dir="r" aria-label="右に歩く">▶</button></div><div id="actions"><button id="takeLine" hidden>糸を戻す</button><button id="fishAction">投げる</button></div></div>
 <div class="modal" id="modal"><div class="card" id="mc"></div></div>
@@ -1392,7 +1410,11 @@ function scene2(fi,t,uq){const key=sceneKey(fi,t,uq);if(SC2.has(key))return SC2.
   if(tier>=4)P(20+tier*6,(x,y,i)=>{const c=tier===6?[[255,120,200],[120,255,220],[180,140,255]][i%3]:[255,236,150];put(x,y,c,0.9);if(i%4===0){put(x+1,y,c,0.5);put(x-1,y,c,0.5);put(x,y+1,c,0.5);put(x,y-1,c,0.5)}});
   // vignette
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const dx=(x-W/2)/(W/2),dy=(y-H/2)/(H/2),d=dx*dx*0.6+dy*dy*0.8;if(d>0.7&&th(x,y)<(d-0.7)*1.2)put(x,y,[0,0,0],0.1)}
-  b.putImageData(img,0,0);const u=cv3.toDataURL();SC2.set(key,u);return u}
+  b.putImageData(img,0,0);
+  const print=document.createElement('canvas');print.width=576;print.height=324;
+  const p=print.getContext('2d');p.imageSmoothingEnabled=true;p.imageSmoothingQuality='high';p.drawImage(cv3,0,0,576,324);
+  const wash=p.createLinearGradient(0,0,576,324);wash.addColorStop(0,'rgba(255,238,190,.10)');wash.addColorStop(.5,'rgba(235,223,180,.02)');wash.addColorStop(1,'rgba(20,60,55,.12)');p.fillStyle=wash;p.fillRect(0,0,576,324);
+  const u=print.toDataURL('image/jpeg',.91);SC2.set(key,u);if(SC2.size>80)SC2.delete(SC2.keys().next().value);return u}
 const zoneIdx=fi=>{const k=ZONES.findIndex(z=>z.f.some(([j])=>j===fi));return k<0?1:k};
 const FAM={trout:'サケの なかま',minnow:'かわの こざかな',carp:'コイの なかま',cat:'ナマズの なかま',eel:'ウナギの なかま',scul:'カジカの なかま',bass:'スズキの なかま',snake:'ライギョの なかま'};
 const BACK_NAMES={
@@ -1401,7 +1423,7 @@ const BACK_NAMES={
   'ニゴイ':['似鯉','にごい'],'コイ':['鯉','こい'],'フナ':['鮒','ふな'],
   'ナマズ':['鯰','なまず'],'ウナギ':['鰻','うなぎ'],'オオウナギ':['大鰻','おおうなぎ'],
   'ふちのぬし':['淵の主','ふちのぬし'],'タナゴ':['鱮','たなご'],'ドジョウ':['泥鰌','どじょう'],
-  'カワムツ':['川鯥','かわむつ'],'ギギ':['義義','ぎぎ'],'ニジマス':['虹鱒','にじます'],
+  'カワムツ':['川鯥','かわむつ'],'ギギ':['義義','ぎぎ'],'ブラックバス':['黒鱸','ブラックバス'],'ニジマス':['虹鱒','にじます'],
   'サクラマス':['桜鱒','さくらます'],'ライギョ':['雷魚','らいぎょ'],
   'アマゴ':['天魚','あまご'],'イトウ':['伊富魚','いとう']
 };
