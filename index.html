@@ -157,7 +157,26 @@ button{font:inherit;color:inherit}
 .fin.drag{transition:none}
 .face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .face.back{position:absolute;inset:4px 0 0;transform:rotateX(180deg);border-radius:16px;overflow:hidden;border:2px solid #2a1d12;box-shadow:0 6px 0 #0004;background:#123}
-.face.back img{width:100%;height:100%;display:block;object-fit:fill}
+.face.back{
+  container-type:inline-size;isolation:isolate;color:#ebca81;border-color:#080f21;
+  background:radial-gradient(ellipse at 50% 31%,#314d7c,#162849 54%,#0a152b)
+}
+.face.back::before,.face.back::after{content:"";position:absolute;pointer-events:none}
+.face.back::before{inset:4%;border:1px solid #ebca818c;border-radius:5px}
+.face.back::after{
+  inset:0;z-index:-1;opacity:.88;
+  background:repeating-radial-gradient(ellipse 110% 57% at 100% 89%,transparent 0 14px,#62cbb37d 15px 16px,transparent 17px 24px), repeating-radial-gradient(ellipse 108% 64% at 0% 20%,transparent 0 15px,#5eaaa456 16px,transparent 17px 25px);
+  mask-image:linear-gradient(120deg,#000a,transparent 40% 54%,#000 91%)
+}
+.back-emblem{position:absolute;inset:9% 20% auto;width:60%;height:41%}
+.back-name,.back-brand{position:absolute;text-align:center}
+.back-name{inset:51% 8% auto}
+.back-name rt{font:600 6.4cqw/1.2 system-ui,sans-serif;letter-spacing:.13em}
+.back-name ruby{font:800 24cqw/1.12 "Noto Serif CJK JP","Yu Mincho",serif}
+.back-name.long ruby{font-size:13cqw}
+.back-brand{inset:auto 5% 8%;white-space:nowrap}
+.back-brand strong{display:block;font:800 7.4cqw/1.1 Georgia,serif;letter-spacing:.055em}
+.back-brand small{display:block;margin-top:2.5cqw;font:650 4.6cqw/1 system-ui,sans-serif;letter-spacing:.28em}
 .fin.reveal{animation:reveal 1.2s cubic-bezier(.25,.8,.25,1) both}
 @keyframes reveal{0%{transform:rotateX(180deg) scale(.82)}40%{transform:rotateX(180deg) scale(.92)}100%{transform:rotateX(360deg) scale(1)}}
 .fin.showback .face.front{visibility:hidden}.fin:not(.showback) .face.back{visibility:hidden}
@@ -825,7 +844,7 @@ function caught(){
   const tags=[RR.uq?'ユニーク！':'',RR.gold?'きんいろ！':'',RR.sb===2?'おおもの！':RR.sb===1?'おおきい！':''].filter(Boolean).join(' ');
   const st=isNew?'ずかんに のった！':newRk?'あたらしい ランク！':best?'きろく こうしん！':'';
   if(!isNew&&!RR.uq&&!unl&&!f.nushi){S.cnote={t:0,tt,name:(RR.gold?'きんいろ ':'')+f.n,size:S.size,tags:[best?'きろく こうしん！':'',newRk?'あたらしい ランク！':''].filter(Boolean).join(' '),box:'かわに かえした'};ui();return}
-  showCard(`${st?`<span class="stamp" style="margin-bottom:8px">${st}</span>`:''}${flipWrap(bigCard(S.fish,false,{s:S.size,t:tt,gold:RR.gold?1:0,uq:RR.uq,tags}),true)}
+  showCard(`${st?`<span class="stamp" style="margin-bottom:8px">${st}</span>`:''}${flipWrap(S.fish,bigCard(S.fish,false,{s:S.size,t:tt,gold:RR.gold?1:0,uq:RR.uq,tags}),true)}
     <p class="money">かわに かえしてあげた</p>${unl?'<p class="note">7しゅるい つった！ おおいわが どいたよ。たきつぼへ いってみよう。</p>':''}${f.nushi?'<p class="note">ついに ふちのぬしを つりあげた！ おめでとう！</p>':''}<p class="swipe">▲ うえに スワイプ</p>`,'bare rc'+rr);bindFlip(null,toZukan);
 }
 function toZukan(f,ang){const z=$('zkBtn').getBoundingClientRect(),r=f.getBoundingClientRect(),dx=z.left+z.width/2-(r.left+r.width/2),dy=z.top+z.height/2-(r.top+r.height/2);
@@ -924,35 +943,32 @@ function scene2(fi,t,uq){const key=sceneKey(fi,t,uq);if(SC2.has(key))return SC2.
   b.putImageData(img,0,0);const u=cv3.toDataURL();SC2.set(key,u);return u}
 const zoneIdx=fi=>{const k=ZONES.findIndex(z=>z.f.some(([j])=>j===fi));return k<0?1:k};
 const FAM={trout:'サケの なかま',minnow:'かわの こざかな',carp:'コイの なかま',cat:'ナマズの なかま',eel:'ウナギの なかま',scul:'カジカの なかま',bass:'スズキの なかま',snake:'ライギョの なかま'};
-let CBACK=null;function cardBack(){if(CBACK)return CBACK;
-  const rays=[...Array(16)].map((_,i)=>{const a=i*22.5;return`<path d="M150 210 L${150+Math.cos((a-4)*Math.PI/180)*420} ${210+Math.sin((a-4)*Math.PI/180)*420} L${150+Math.cos((a+4)*Math.PI/180)*420} ${210+Math.sin((a+4)*Math.PI/180)*420}Z" fill="#fff" opacity="${i%2?0.10:0.2}"/>`}).join('');
-  const rip=[60,90,125,165,210].map((r,i)=>`<ellipse cx="150" cy="210" rx="${r}" ry="${r*0.9}" fill="none" stroke="#9ad8ff" stroke-opacity="${0.25-i*0.04}" stroke-width="3" stroke-dasharray="${14+i*4} ${10+i*3}"/>`).join('');
-  const leaves=[[38,120,20],[262,300,200],[46,316,-40],[258,110,140],[150,70,90],[150,352,-90]].map(([x,y,r])=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 -9 Q9 0 0 9 Q-9 0 0 -9Z" fill="#7ad07a" opacity=".55"/><path d="M0 -9 L0 9" stroke="#2e7a3a" stroke-width="1" opacity=".6"/></g>`).join('');
-  const orb=(x,y,c1,c2,g)=>`<g transform="translate(${x} ${y})"><circle r="17" fill="#1a2a40"/><circle r="15" fill="url(#o${g})"/><circle cx="-5" cy="-6" r="4" fill="#fff" opacity=".8"/>${g===0?'<path d="M-6 4 Q0 -8 7 -3 Q3 6 -6 4Z" fill="#2e7a3a"/>':g===1?'<path d="M0 -8 Q7 2 0 7 Q-7 2 0 -8Z" fill="#fff" opacity=".85"/>':g===2?'<circle r="5" fill="#fff6c0"/>':'<path d="M3 -7 A7 7 0 1 0 6 5 A6 6 0 1 1 3 -7Z" fill="#fff6c0"/>'}</g>`;
-  const fishP='M-38 6 Q-20 -22 14 -14 Q30 -10 40 -2 Q30 6 14 10 Q-14 18 -38 6Z';
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 420" preserveAspectRatio="none"><defs><clipPath id="ci"><rect x="12" y="12" width="276" height="396" rx="10"/></clipPath>
-   <radialGradient id="bg" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#8ee0ff"/><stop offset=".35" stop-color="#2a8ad8"/><stop offset=".75" stop-color="#173f8a"/><stop offset="1" stop-color="#0c2152"/></radialGradient>
-   <linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4b0"/><stop offset=".3" stop-color="#e0b030"/><stop offset=".6" stop-color="#ffe680"/><stop offset="1" stop-color="#b8861a"/></linearGradient>
-   <radialGradient id="em" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#e8fbff"/><stop offset=".55" stop-color="#7ad0ff"/><stop offset="1" stop-color="#2a6ac8"/></radialGradient>
-   <radialGradient id="o0" cx="35%" cy="30%"><stop offset="0" stop-color="#d8ffd0"/><stop offset="1" stop-color="#3ab050"/></radialGradient>
-   <radialGradient id="o1" cx="35%" cy="30%"><stop offset="0" stop-color="#e0f4ff"/><stop offset="1" stop-color="#2a80e0"/></radialGradient>
-   <radialGradient id="o2" cx="35%" cy="30%"><stop offset="0" stop-color="#fff0c0"/><stop offset="1" stop-color="#f08a20"/></radialGradient>
-   <radialGradient id="o3" cx="35%" cy="30%"><stop offset="0" stop-color="#f0e0ff"/><stop offset="1" stop-color="#7a50d0"/></radialGradient>
-   <path id="arcT" d="M48 200 A102 102 0 0 1 252 200"/><path id="arcB" d="M252 220 A102 102 0 0 1 48 220"/></defs>
-   <rect width="300" height="420" rx="18" fill="url(#gd)"/><rect x="12" y="12" width="276" height="396" rx="10" fill="url(#bg)"/>
-   <g clip-path="url(#ci)">${rays}${rip}${leaves}</g>
-   <circle cx="150" cy="210" r="70" fill="url(#gd)" stroke="#2a1d12" stroke-width="3"/><circle cx="150" cy="210" r="60" fill="url(#em)" stroke="#2a1d12" stroke-width="2"/>
-   <path d="M92 232 Q110 220 128 232 T164 232 T200 232 T212 230 L212 268 L92 268Z" fill="#1e5aa8" opacity=".85" clip-path="circle(60px at 150px 210px)"/>
-   <path d="M92 236 Q110 226 128 236 T164 236 T208 236" fill="none" stroke="#fff" stroke-width="2.5" opacity=".9"/>
-   <g transform="translate(150 200) rotate(-24)"><path d="${fishP}" fill="#f0f4f8" stroke="#2a1d12" stroke-width="3"/><path d="M-38 6 L-52 -8 L-50 18Z" fill="#f0f4f8" stroke="#2a1d12" stroke-width="3" stroke-linejoin="round"/><circle cx="26" cy="-4" r="3.2" fill="#2a1d12"/><path d="M-6 -16 Q2 -28 12 -15" fill="#d0dce8" stroke="#2a1d12" stroke-width="2.5"/><path d="M-20 0 Q0 6 24 2" fill="none" stroke="#e86a8a" stroke-width="3" opacity=".7"/></g>
-   <circle cx="186" cy="176" r="3" fill="#fff"/><circle cx="196" cy="186" r="2" fill="#fff"/><circle cx="118" cy="190" r="2.5" fill="#fff" opacity=".8"/>
-   <g fill="#fff">${[...Array(14)].map((_,i)=>{const an=i/14*Math.PI*2;return`<circle cx="${150+Math.cos(an)*98}" cy="${210+Math.sin(an)*98}" r="${i%3?3:5}" opacity="${i%3?0.35:0.55}"/>`}).join('')}</g>
-   ${[[-60,-120,1],[70,118,-1],[-112,40,1],[110,-50,-1]].map(([dx,dy,d])=>`<g transform="translate(${150+dx} ${210+dy}) scale(${d} 1)" opacity=".5"><path d="M-12 0 Q-4 -7 8 -3 Q12 0 8 3 Q-4 7 -12 0Z M-12 0 L-18 -5 L-17 5Z" fill="#cfefff"/></g>`).join('')}
-   ${orb(42,44,0,0,0)}${orb(258,44,0,0,1)}${orb(42,376,0,0,2)}${orb(258,376,0,0,3)}</svg>`;
-  CBACK='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);return CBACK}
+const BACK_NAMES={
+  'ヤマメ':['山女魚','やまめ'],'イワナ':['岩魚','いわな'],'カジカ':['鰍','かじか'],
+  'アユ':['鮎','あゆ'],'オイカワ':['追河','おいかわ'],'ウグイ':['鯎','うぐい'],
+  'ニゴイ':['似鯉','にごい'],'コイ':['鯉','こい'],'フナ':['鮒','ふな'],
+  'ナマズ':['鯰','なまず'],'ウナギ':['鰻','うなぎ'],'オオウナギ':['大鰻','おおうなぎ'],
+  'ふちのぬし':['淵の主','ふちのぬし'],'タナゴ':['鱮','たなご'],'ドジョウ':['泥鰌','どじょう'],
+  'カワムツ':['川鯥','かわむつ'],'ギギ':['義義','ぎぎ'],'ニジマス':['虹鱒','にじます'],
+  'サクラマス':['桜鱒','さくらます'],'ライギョ':['雷魚','らいぎょ'],
+  'アマゴ':['天魚','あまご'],'イトウ':['伊富魚','いとう']
+};
+function cardBack(fi){
+  const name=FISH[fi].n,label=BACK_NAMES[name];
+  const title=label?`<ruby>${label[0]}<rt>${label[1]}</rt></ruby>`:`<ruby>${name}</ruby>`;
+  return `<svg class="back-emblem" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="50" cy="50" r="45"/><circle cx="50" cy="50" r="38"/>
+    <path stroke-width="2.2" d="M27 70Q40 50 49 36Q59 22 72 23 M29 66L24 74"/>
+    <path stroke-width="1.15" d="M72 23Q78 32 76 42v4q0 4-3 4q-3 0-3-3"/>
+    <path stroke-width="1.8" d="M43 56Q44 39 55 42Q63 44 63 55 M39 58Q52 51 68 57L69 61Q54 65 38 62Z M40 63L43 76Q54 81 65 76L67 63"/>
+    <path stroke-width=".85" d="M42 67Q54 71 66 67 M43 72Q54 76 65 72 M47 64L49 78 M53 65V79 M59 64L58 78 M64 63L62 77"/>
+  </svg>
+  <div class="back-name${(label?.[0]||name).length>3?' long':''}">${title}</div>
+  <div class="back-brand" lang="ja-Latn"><strong>TSURI MONOGATARI</strong><small>SAKANA CARD</small></div>`;
+}
 const MARK=['','●','●＋','★','★＋','★★','★★＋','★★★','★★★＋','◆UR◆','✪LR✪','☀GOD☀'];
 function sparks(t){const n=t>=11?20:t>=10?16:t>=9?12:t>=8?10:t>=7?8:t>=6?6:0;let h='';for(let i=0;i<n;i++){const x=(i*37+11)%92,y=(i*53+7)%86,d=((i*0.37)%1.6).toFixed(2);h+=`<i class="spk${t>=9&&i%2?' g':''}" style="left:${x}%;top:${y}%;animation-delay:${d}s"></i>`}return h}
-function flipWrap(front,reveal){return`<div class="flip"><div class="fin${reveal?' reveal':''}" id="fin"><div class="face front">${front}</div><div class="face back"><img src="${cardBack()}" alt=""></div></div></div>`}
+function flipWrap(fi,front,reveal){return`<div class="flip"><div class="fin${reveal?' reveal':''}" id="fin"><div class="face front">${front}</div><div class="face back">${cardBack(fi)}</div></div></div>`}
 function bindFlip(nav,onUp){const f=$('fin');if(!f)return;let ang=0,sx=null,sy=null,base=0,mode='',tx=0,ty=0;
   const set=(a,x=0)=>{f.style.transform=`translateX(${x}px) rotateY(${x*0.08}deg) rotateX(${a}deg)`;const k=((a%360)+360)%360;f.classList.toggle('showback',k>90&&k<270);f.style.setProperty('--hx',`${50+Math.sin(a*Math.PI/180)*50+x*0.3}%`)};
   if(f.classList.contains('reveal')){f.classList.add('showback');setTimeout(()=>f.classList.remove('showback'),720)}
@@ -1005,7 +1021,7 @@ function openZk(pg,dir){const{got,all,uq}=rkCount(),done=save.rew||[];M.id='';co
   const bd=$('binder');let sx=null;bd.addEventListener('pointerdown',e=>{sx=e.clientX});bd.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>45){S.zkSwipe=true;setTimeout(()=>S.zkSwipe=false,50);const d=dx<0?1:-1,np=pg+d;if(np>=0&&np<NP){SFX.pop();openZk(np,d)}}})}
 function openPc(fi,uqv,dir){const f=FISH[fi],r=save.c[f.n];M.id='';const own=FISH.map((x,i)=>save.c[x.n]?i:-1).filter(i=>i>=0),pos=own.indexOf(fi);
   const go=d=>{if(!own.length)return;const np=own[(pos+d+own.length)%own.length];openPc(np,false,d)};
-  showCard(`${r?`<div class="pcnav"><button class="btn" data-pcn="-1">◀</button><span>${pos+1} / ${own.length} まい</span><button class="btn" data-pcn="1">▶</button></div>`+`<div class="slide ${dir>0?'sr':dir<0?'sl':''}">`+flipWrap(bigCard(fi,uqv))+'</div><p class="fliphint">よこに スワイプ：つぎの さかな　たてに スワイプ：くるっと まわる</p>':pcard(fi,true)}${r&&r.uq?`<button class="btn" data-zkuq="${fi}" data-v="${uqv?0:1}">${uqv?'ふつうの すがた':'ユニークの すがた'}を 見る</button>`:''}<button class="btn" data-zkback>ずかんに もどる</button>`);
+  showCard(`${r?`<div class="pcnav"><button class="btn" data-pcn="-1">◀</button><span>${pos+1} / ${own.length} まい</span><button class="btn" data-pcn="1">▶</button></div>`+`<div class="slide ${dir>0?'sr':dir<0?'sl':''}">`+flipWrap(fi,bigCard(fi,uqv))+'</div><p class="fliphint">よこに スワイプ：つぎの さかな　たてに スワイプ：くるっと まわる</p>':pcard(fi,true)}${r&&r.uq?`<button class="btn" data-zkuq="${fi}" data-v="${uqv?0:1}">${uqv?'ふつうの すがた':'ユニークの すがた'}を 見る</button>`:''}<button class="btn" data-zkback>ずかんに もどる</button>`);
   S.pcGo=go;bindFlip(r?go:null)}
 $('mc').addEventListener('click',e=>{const c=e.target.closest('[data-zkc]'),bk=e.target.closest('[data-zkback]'),u=e.target.closest('[data-zkuq]'),zp=e.target.closest('[data-zkp]');if(S.zkSwipe)return;
   if(zp&&!zp.disabled){const d=+zp.dataset.zkp;SFX.pop();openZk((S.zkPage||0)+d,d);return}
