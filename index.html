@@ -1321,7 +1321,7 @@ function drawPlayer(cx,cy,camX,camY){
   const moving=S.mode==='idle'&&((S.joy&&Math.hypot(S.joy.x-S.joy.ox,S.joy.y-S.joy.oy)>8)||S.keys.u||S.keys.d||S.keys.l||S.keys.r);
   const fr=moving?Math.floor(S.step)%4:0,bob=moving&&(fr===1||fr===3)?-1:0;
   const dir=Math.abs(S.fx)>Math.abs(S.fy)?(S.fx>0?'r':'l'):(S.fy>0?'d':'u');
-  if(Math.abs(S.fx)>0.2)S.faceR=S.fx>0;const right=S.faceR!==false,vert=Math.abs(S.fy)>Math.abs(S.fx)+0.1,vset=S.fy>0?HF.down:HF.up;
+  if(Math.abs(S.fx)>0.2)S.faceR=S.fx>0;const right=S.faceR!==false,vert=false,vset=S.fy>0?HF.down:HF.up;
   const sfr=vert?vset+(moving?Math.floor(S.step*0.6)%4:0):(moving?Math.floor(S.step*0.9)%8:0);
   const x=Math.round(cx),y=Math.round(cy);
   if(S.lying){g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x-12,y+4,24,4);g.strokeStyle='#2a1a0e';g.lineWidth=2;g.beginPath();g.moveTo(x-4,y+9);g.lineTo(x+16,y+5);g.stroke();g.save();g.translate(x,y);g.rotate(-Math.PI/2);drawSprite(true,0,0,-6);g.restore();return[x,y]}
