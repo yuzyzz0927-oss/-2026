@@ -26,14 +26,15 @@ K=2  # 1ゲームドット = 2px で保存
 SC={'land':0.19,'hit':0.21,'thrash':0.2,'ring':0.22,'spl':0.17,'bub':0.12,'big':0.2}
 TINT=np.array([0.91,0.99,1.0])
 GAIN={'ring':2.4,'land':1.6,'bub':1.6}
-def cut(b,sc,gain=1.3):
+def cut(b,sc,gain=1.3,tint=None):
+    T2=TINT if tint is None else tint
     c=A[b[1]:b[3],b[0]:b[2]]
     bg=np.percentile(c.reshape(-1,3),8,axis=0)
     bgf=ndimage.minimum_filter(c,size=(25,25,1));bgf=ndimage.uniform_filter(bgf,size=(25,25,1));bg=np.minimum(bgf,bg+0.06)
     d=np.clip((c-bg)/np.maximum(1e-3,1-bg),0,1)
     a=np.clip((d.max(axis=2)-0.06)/0.94,0,1)**0.9
     col=np.clip((c-bg*(1-a[...,None]))/np.maximum(a[...,None],1e-3),0,1)
-    col=col*0.45+TINT*0.55
+    col=col*0.45+T2*0.55
     h,w=a.shape;yy,xx=np.mgrid[0:h,0:w];ex=np.minimum.reduce([xx,yy,w-1-xx,h-1-yy]).astype(float);a=a*np.clip(ex/6,0,1)
     im=Image.fromarray(np.dstack([col*255,a[...,None]*255]).astype(np.uint8),'RGBA')
     W=max(2,round(w*sc*K));H=max(2,round(h*sc*K))
@@ -49,5 +50,10 @@ for k,bs in B.items():
     im=Image.fromarray(st,'RGBA');im.save(f'/home/user/t/wfx/{k}.png')
     bio=io.BytesIO();im.save(bio,'PNG',optimize=True)
     OUT[k]={'n':len(fr),'w':W,'h':H,'src':'data:image/png;base64,'+base64.b64encode(bio.getvalue()).decode()}
+fr=[cut(b,SC['ring'],2.4,np.array([0.55,0.88,1.0])) for b in B['ring']];H=max(f.shape[0] for f in fr);W=max(f.shape[1] for f in fr)
+st=np.zeros((H,W*len(fr),4),np.uint8)
+for i,f in enumerate(fr):st[:f.shape[0],i*W:i*W+f.shape[1]]=f
+im=Image.fromarray(st,'RGBA');im.save('/home/user/t/wfx/ringb.png');bio=io.BytesIO();im.save(bio,'PNG',optimize=True)
+json.dump({'n':len(fr),'w':W,'h':H,'src':'data:image/png;base64,'+base64.b64encode(bio.getvalue()).decode()},open('/home/user/t/wfx/ringb.json','w'))
 json.dump(OUT,open('/home/user/t/wfx/wfx.json','w'))
 print({k:(v['n'],v['w'],v['h'],len(v['src'])//1024) for k,v in OUT.items()})
