@@ -55,6 +55,7 @@ POSES['hug']=side_pose(-1,1,(29,PAD+25),(30,PAD+26))
 POSES['yank']=side_pose(-4,2,(25,PAD+17),(27,PAD+16))
 POSES['pulled']=side_pose(3,1,(35,PAD+30),(36,PAD+29))
 POSES['victory']=side_pose(-1,0,(34,PAD+7),(22,PAD-3),True)
+POSES['show']=side_pose(-2,0,(37,PAD+16),(25,PAD+30))
 if __name__=='__main__':
   ks=list(POSES);W=(FW+2)*len(ks);sh=Image.new('RGBA',(W,FH),(60,140,70,255))
   for i,k in enumerate(ks):sh.alpha_composite(POSES[k].img(),(i*(FW+2),0))

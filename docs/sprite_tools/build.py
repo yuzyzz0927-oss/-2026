@@ -15,7 +15,7 @@ L=Spr(FW,FH)
 for x0 in (14,32):
   L.line(x0,PAD+25,23,PAD+29,'S',2)
 L.rect(22,PAD+28,24,PAD+30,'S');outline_layer(L.a);comp(fa,L.a);FR.append(fa);NAMES.append('fronthold')
-for k in ['yank','pulled','victory']:FR.append(POSES[k].a);NAMES.append(k)
+for k in ['yank','pulled','victory','show']:FR.append(POSES[k].a);NAMES.append(k)
 sheet=Image.new('RGBA',(FW*len(FR),FH))
 for i,a in enumerate(FR):sheet.paste(Image.fromarray(a),(i*FW,0))
 big=sheet.resize((sheet.width*2,FH*2),Image.NEAREST)
