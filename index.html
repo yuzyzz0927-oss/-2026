@@ -821,6 +821,8 @@ const RAR=[null,{k:'N',n:'ノーマル',c:'#c8c0b0'},{k:'N＋',n:'ノーマル',
  {k:'SSR',n:'スーパースペシャルレア',c:'#d080ff'},{k:'SSR＋',n:'スーパースペシャルレア',c:'#a850ff'},{k:'UR',n:'ウルトラレア',c:'#ff6aa0'},{k:'LR',n:'レジェンド',c:'#ffc830'},{k:'GOD',n:'かみ',c:'rainbow'}];
 const RBASE={'ウグイ':1,'オイカワ':1,'ギンブナ':1,'カジカ':2,'アユ':3,'ヤマメ':3,'ニゴイ':4,'イワナ':4,'コイ':5,'ナマズ':5,'ウナギ':6,'オオウナギ':8,'ふちのぬし':11,'タナゴ':2,'ドジョウ':1,'カワムツ':1,'ギギ':3,'ブラックバス':5,'ニジマス':4,'サクラマス':7,'ライギョ':6,'アマゴ':3,'イトウ':9,'マルタ':4,'エゾウグイ':3,'ゲンゴロウブナ':3};
 FISH.forEach(f=>f.r=RBASE[f.n]||1);
+/* 図鑑の ならび順：レアリティの ひくい順 → おなじなら No.順（魚の IDは そのまま） */
+const ZKORD=FISH.map((f,i)=>i).sort((x,y)=>FISH[x].r-FISH[y].r||x-y);
 let AC=null,AB={};
 /* vol: 2=おんがく+こうかおん 1=こうかおん だけ 0=なし */
 function au(){if(!AC){
@@ -1699,9 +1701,9 @@ const ZKH=[16,38.5,61.5,84];/* リングと綴じ穴の たての位置（%） *
 const zkHoles=()=>`<div class="fmargin">${ZKH.map(y=>`<i style="top:${y}%"></i>`).join('')}</div>`;
 const ZKMASK=r=>ZKH.map(y=>`radial-gradient(circle 4.6px at ${r?'calc(100% - 12.5px)':'12.5px'} ${y}%,transparent 92%,#000 100%)`).join(',');
 function zkLeaf(pg){const{got,all,uq}=rkCount(),NP=Math.ceil(FISH.length/9);
-  const ids=[...Array(9).keys()].map(k=>pg*9+k).filter(i=>i<FISH.length);const done9=ids.every(i=>save.c[FISH[i].n]);const zs=[...new Set(ids.map(i=>ZONES[zoneIdx(i)].n))].join('・');
-  const head=`<span>No.${String(ids[0]+1).padStart(2,'0')}〜${String(ids[ids.length-1]+1).padStart(2,'0')}</span><span>${zs}</span>`;
-  const inner=`<div class="page">${[...Array(9).keys()].map(k=>{const i=pg*9+k;const rr=i<FISH.length&&save.c[FISH[i].n];const bt=rr?(rr.bt||FISH[i].r):0;return`<div class="pocket${rr?' has':''}${rr&&bt>=7?' rhi':rr&&bt>=4?' rmid':''}" style="--gx:${18+((i*37)%55)}%;--ga:${110+((i*13)%18)}deg">${i<FISH.length?pcard(i):''}${rr?'<i class="ctex"></i>':''}<i class="vin"></i></div>`}).join('')}</div>${done9?'<div class="pgdone">コンプリート！</div>':''}`;
+  const ids=[...Array(9).keys()].map(k=>pg*9+k).filter(i=>i<FISH.length).map(j=>ZKORD[j]);const done9=ids.every(i=>save.c[FISH[i].n]);const zs=[...new Set(ids.map(i=>ZONES[zoneIdx(i)].n))].join('・');
+  const head=`<span>${[...new Set(ids.map(i=>TC_TIER[FISH[i].r]))].join('・')}</span>`;
+  const inner=`<div class="page">${[...Array(9).keys()].map(k=>{const i=pg*9+k<FISH.length?ZKORD[pg*9+k]:FISH.length;const rr=i<FISH.length&&save.c[FISH[i].n];const bt=rr?(rr.bt||FISH[i].r):0;return`<div class="pocket${rr?' has':''}${rr&&bt>=7?' rhi':rr&&bt>=4?' rmid':''}" style="--gx:${18+((i*37)%55)}%;--ga:${110+((i*13)%18)}deg">${i<FISH.length?pcard(i):''}${rr?'<i class="ctex"></i>':''}<i class="vin"></i></div>`}).join('')}</div>${done9?'<div class="pgdone">コンプリート！</div>':''}`;
   const pct=Math.round((known()+got+uq)/(FISH.length+all+FISH.length-1+UQ2N)*100);
   return`<div class="fleaf">${zkHoles()}<div class="fbody"><img class="ftitle" src="${FZ.title}" alt="かわのさかな 魚図鑑">
     <div class="fst">${[['しゅるい',known(),FISH.length,'#3f8fd0'],['カード',got,all,'#5aa83a'],['ユニーク',uq,FISH.length-1+UQ2N,'#a070c0']].map(([n,v,m,c])=>`<div><small>${n}</small><b>${v}<span>/${m}</span></b><i><u style="width:${Math.round(v/m*100)}%;background:${c}"></u></i></div>`).join('')}</div>
@@ -1709,7 +1711,7 @@ function zkLeaf(pg){const{got,all,uq}=rkCount(),NP=Math.ceil(FISH.length/9);
     <div class="binder">${inner}</div>
     <span class="fpgno">${pg+1} / ${NP}</span></div></div>`}
 /* シートのうら：カードの うら面（左右は かがみ にならないよう 列を入れかえ、綴じ穴は右がわ） */
-function zkLeafBack(pg,gr,W,H){const cells=[];for(let r=0;r<3;r++)for(let c=2;c>=0;c--){const i=pg*9+r*3+c;const has=i<FISH.length&&save.c[FISH[i].n];cells.push(`<div class="pocket bk${has?' has':''}" style="--gx:${18+((i*29)%55)}%;--ga:${66-((i*13)%18)}deg">${has?`<div class="face back sbk">${cardBack(i)}</div>`:''}<i class="vin"></i></div>`)}
+function zkLeafBack(pg,gr,W,H){const cells=[];for(let r=0;r<3;r++)for(let c=2;c>=0;c--){const i=pg*9+r*3+c<FISH.length?ZKORD[pg*9+r*3+c]:FISH.length;const has=i<FISH.length&&save.c[FISH[i].n];cells.push(`<div class="pocket bk${has?' has':''}" style="--gx:${18+((i*29)%55)}%;--ga:${66-((i*13)%18)}deg">${has?`<div class="face back sbk">${cardBack(i)}</div>`:''}<i class="vin"></i></div>`)}
   return`<div class="fleaf rev" style="width:${W}px;height:${H}px">${zkHoles()}<div class="binder" style="position:absolute;top:${gr.t}px;left:${W-gr.l-gr.w}px;width:${gr.w}px;height:${gr.h}px"><div class="page">${cells.join('')}</div></div></div>`}
 function openZk(pg,dir){const NP=Math.ceil(FISH.length/9);M.id='';if(S.zkBusy||S.zkShutting)return;if(dir>0&&pg>=NP&&$('fsw')){if(S.zkPage>=NP)zkClose('back');else zkToEnd();return}pg=Math.max(0,Math.min(NP-1,pg??(S.zkPage||0)));
   if(dir&&$('fsw')&&$('modal').classList.contains('show')&&pg!==S.zkPage){zkFlip(pg,dir);return}
