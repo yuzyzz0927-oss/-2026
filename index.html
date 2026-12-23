@@ -2511,7 +2511,8 @@ const DIN={bx:TW.din.x,by:TW.din.y,bw:TW.din.w,bh:TW.din.h,door:{x:6*T,y:TW.din.
 /* ==== 店の 20段階 ====  ここの 数字を かえるだけで 調整できる。
    seats 席の 数・w,h 店の 広さ（マス。h は 0.5 きざみ）・yen その 段階に 広げる 値段。
    カウンターの 席は w が 2ふえるごとに 1つ（12→3席）。のこりは テーブル（1つに 2席・よこに 3つ）。h は テーブル 1だん（6席）ごとに 3 いる */
-const SHOPW=12,SHOPH=18;/* 店の 広さは ずっと おなじ（よこは ちょうり場 8マス ぶん＋右に 生簀） */
+const SHOPW=12,SHOPH=18;/* 店の よこは ずっと おなじ（ちょうり場 8マス ぶん＋右に 生簀）。おくゆきは 12席まで おなじで、13・17・21席目で 2.5マスずつ のびる */
+const rowsUp=n=>n>12?Math.ceil((n-12)/4):0;
 const SHOP=[
   {seats:3,yen:0},
   {seats:4,yen:16000},
@@ -2522,7 +2523,17 @@ const SHOP=[
   {seats:9,yen:66000},
   {seats:10,yen:88000},
   {seats:11,yen:116000},
-  {seats:12,yen:154000}];
+  {seats:12,yen:154000},
+  {seats:13,yen:200000},
+  {seats:14,yen:260000},
+  {seats:15,yen:350000},
+  {seats:16,yen:460000},
+  {seats:17,yen:600000},
+  {seats:18,yen:800000},
+  {seats:19,yen:1080000},
+  {seats:20,yen:1400000},
+  {seats:21,yen:1840000},
+  {seats:22,yen:2480000}];
 /* 焼き場・まな板を ふやす 値段（1つめ から）と、バイトを やとう 値段（1人め から）。はらうのは 1回だけ */
 const BT=66,PATM=170;/* お品書きの かべの 高さ・がまんする 秒 */
 let RW,RH,XR,TANK,CTR1,CTR2,BENCH,REG,TABLES,FURN,ROOMBG=null;/* 店の中の 広さ（外と おなじ 縮尺）と 家具。layout() が 段階に あわせて きめる */
@@ -2545,8 +2556,8 @@ function kitSet(){KSLOT={};for(let i=0;i<KB0;i++){KSLOT['bR'+i]={x:XR-10-i*20,dy
   const n=KCOL;PASS.x=(T+XR)/2;PASS.w=n*20;PASS.tr=[];for(let i=0;i<n*2;i++)PASS.tr.push({x:PASS.x-n*10+10+(i>>1)*20,y:i%2?63.5:71.5})}
 const shopLv=()=>Math.max(1,Math.min(SHOP.length,save.shop||1)),shopNow=()=>SHOP[shopLv()-1];
 /* テーブルを おく じゅん（1つに 2席）。右の 2つめから 下は レジ。あいだと まん中の 通り道は いつも あける */
-const TPOS=[[52,158],[140,158],[52,198],[52,238]];
-function layout(){const L=shopNow(),cy=RS.counterY;XR=SHOPW*T-T;RW=XR+32;RH=SHOPH*T;/* XR＝家具が おける 右はし。その 右は かべ いっぱいの 生簀 */
+const TPOS=[[52,158],[140,158],[52,198],[52,238],[140,198],[52,278],[140,238],[52,318],[140,278]];
+function layout(){const L=shopNow(),cy=RS.counterY;XR=SHOPW*T-T;RW=XR+32;RH=SHOPH*T+rowsUp(L.seats)*40;/* XR＝家具が おける 右はし。その 右は かべ いっぱいの 生簀 */
   TANK={x:XR+1,y:28.5,w:29,h:RH-16-28.5};CTR1=140;CTR2=160;ROOMBG=null;
   RS.door.x=5.5*T;RS.door.y=RH-0.8*T;RS.water.x=XR-7;kitSet();
   ST.tank=[{id:'tank1',x:XR-9,y:K1+6},{id:'tank2',x:XR-9,y:K2-12}];ST.water=[{id:'water',x:XR-9,y:K2}];
@@ -2672,7 +2683,7 @@ for(const k in ROLE)ROLE[k]=ROLE[k].split(' ');
 const roleOf=m=>D.staff.length<2?'solo':['cook','hall','bowl','grill','hall2'][m.i];
 /* 段階が 上がると みんな 手ぎわが よくなる */
 function staffTick(m,dt0){const dt=dt0*(1+0.04*(shopLv()-1));if(m.sayT>0)m.sayT-=dt0;
-  if(!m.job){const by=f=>D.cust.filter(c=>!c.serving&&f(c)).sort((a,b)=>(b.pat||0)-(a.pat||0))[0],set=(k,c,f)=>{if(c===undefined||c===false)return;if(c)c.serving=true;m.job={k,c,steps:f(m,c),i:0};m.t=0;m.on=false},ro=roleOf(m);
+  if(!m.job){const late=c=>c.st==='wait'?c.t:c.pat||0,by=f=>D.cust.filter(c=>!c.serving&&f(c)).sort((a,b)=>late(b)-late(a))[0],/* 長く まっている 人から */set=(k,c,f)=>{if(c===undefined||c===false)return;if(c)c.serving=true;m.job={k,c,steps:f(m,c),i:0};m.t=0;m.on=false},ro=roleOf(m);
     for(const k of ROLE[ro]){WORK[k](m,by,set,ro==='solo'||ro==='hall');if(m.job)break}
     if(!m.job){if(goTo(m,Math.max(T+10,Math.min(XR-12,PASS.x+IDLE[m.i])),K2,62,dt))m.dir='d';return}}
   const j=m.job;while(!m.on&&!m.walk&&j.steps[j.i].skip&&j.steps[j.i].skip())j.i++;const q=j.steps[j.i];let X=null,Y=K2;
@@ -2712,26 +2723,29 @@ function hireStaff(){const y=HIRE_YEN[save.hire];if(y==null||save.m<y)return fal
 staffSet();
 /* ---- 経営の タブ ----  店の お金を つかう ところ。値段の ボタンは 2回 タップで 買う */
 const yenS=n=>n.toLocaleString()+'円',timeS=()=>`${Math.floor(save.clock)}:${String(Math.floor(save.clock%1*6)*10).padStart(2,'0')}`;
-const KEI={shop:{buy:growShop,get:()=>{const n=growNext();return{n:'席を ふやす',now:`いま ${shopNow().seats}席`,next:n&&`${n.seats}席に`,y:n&&n.yen}}},
+const KEI={shop:{buy:growShop,get:()=>{const n=growNext();return{n:'席を ふやす',now:`いま ${shopNow().seats}席`,next:n&&`${n.seats}席に${rowsUp(n.seats)>rowsUp(n.seats-1)?'（店が おくに のびる）':''}`,y:n&&n.yen}}},
   fire:{buy:addFire,get:()=>{const y=FIRE_YEN[save.fire];return{n:'焼き場を ふやす',now:`いま ${2+save.fire}つ`,next:y!=null&&(kitFree()<1?'おく マスが もう ない':`いっしょに ${3+save.fire}ひき 焼ける`),y,lock:y!=null&&kitFree()<1}}},
   prep:{buy:addPrep,get:()=>{const y=PREP_YEN[save.prep];return{n:'まな板を ふやす',now:`いま ${1+save.prep}まい`,next:y!=null&&(kitFree()<1?'おく マスが もう ない':`${2+save.prep}人で 切れる`),y,lock:y!=null&&kitFree()<1}}},
   hire:{buy:hireStaff,get:()=>{const y=HIRE_YEN[save.hire];return{n:'バイトを やとう',now:`いま ${save.hire}人`,next:y!=null&&`${['配膳・注文・お会計','ごはん・みそ汁・洗い物','焼き場の てつだい','配膳・注文'][save.hire]}の人`,y}}}};
 let KH='',KA=null;/* KA＝1回 タップした ボタン */
 const keiOpen=()=>M.id==='keiei'&&$('modal').classList.contains('show');
-/* 厨房の もようがえ：どうぐを タップ → おきたい マスを タップ で いれかわる。KV＝もようがえ中、KSEL＝えらんだ マス */
-let KV=false,KSEL=null;const KICON={};
+/* 厨房の もようがえ：どうぐを タップ → おきたい マスを タップ で いれかわる。KSEL＝えらんだ マス */
+let KV='',KSEL=null;/* 経営の どの 画面か：''＝はじめ・'fac'＝厨房施設拡張・'kit'＝もようがえ */const KICON={};
 function kitIcon(k){if(KICON[k])return KICON[k];const c=document.createElement('canvas');c.width=40;c.height=56;c.getContext('2d').drawImage(eqArt(k),-4,0);return KICON[k]=c.toDataURL()}
 function kitHtml(){const na=KA0,nb=KB0,by={};for(const e of EQ)by[e.q]=e;
   const cell=(q,c,r)=>{const e=by[q],on=KSEL===q;return`<button class="kc${on?' on':''}${e?'':' em'}" data-q="${q}" style="grid-column:${c};grid-row:${r}" aria-label="${e?KNAME[e.k]:'あき'}" aria-pressed="${on}">${e?`<img src="${kitIcon(e.k)}" alt=""><small>${KNAME[e.k]}</small>`:'＋'}</button>`};
   let h='';for(let i=0;i<na;i++)h+=cell('aL'+i,i+1,1)+cell('aR'+i,na*2+1-i,1);for(let i=0;i<nb;i++)h+=cell('bL'+i,i+1,2)+cell('bR'+i,na*2+1-i,2);
-  const s=KSEL&&by[KSEL];return`<h2>もようがえ</h2><p>${s?`${KNAME[s.k]}を どこに おく？ マスを タップ`:'うごかす どうぐを タップしてね'}</p><div class="kg" style="grid-template-columns:repeat(${na},1fr) 1.2fr repeat(${na},1fr) 1.1em">${h}<i style="grid-column:${na+1};grid-row:1">通り道</i><b style="grid-column:${nb+1}/${na*2+2-nb};grid-row:2">配膳台</b><u style="grid-column:${na*2+2};grid-row:1/4">いけす</u><s style="grid-column:1/${na*2+2};grid-row:3">カウンター</s></div><button class="btn" data-kr="1">はじめの ならびに もどす</button><button class="btn" data-kb="1">経営に もどる</button>`}
-function keiHtml(){if(KV)return kitHtml();if(KA&&KA.t<Date.now())KA=null;
-  return`<h2>経営 <span>${yenS(save.m)}</span></h2><p>${save.day}日目　${timeS()}　${isOpen()?'営業中':'準備中'}（${OPEN_H}時〜${CLOSE_H}時）<br>きょうの うりあげ　${yenS(save.today.y)}（${save.today.n}食）</p><div class="items">${Object.keys(KEI).map(k=>{const q=KEI[k].get(),max=q.y==null,ok=!max&&!q.lock&&save.m>=q.y,a=KA&&KA.k===k;
-    return`<button class="btn" data-kei="${k}" aria-pressed="${!!(a&&ok)}" style="opacity:${ok||a?1:.6}"><span>${q.n}<small>${q.now}${q.next?' → '+q.next:''}</small></span><small>${max?'さいだい':a?(ok?'もう1回 タップ':q.lock?'まだ おけない':`あと ${yenS(q.y-save.m)}`):yenS(q.y)}</small></button>`}).join('')}</div><button class="btn" data-kv="1">厨房の もようがえ</button><button class="btn" data-close>とじる</button>`}
+  const s=KSEL&&by[KSEL];return`<h2>もようがえ</h2><p>${s?`${KNAME[s.k]}を どこに おく？ マスを タップ`:'うごかす どうぐを タップしてね'}</p><div class="kg" style="grid-template-columns:repeat(${na},1fr) 1.2fr repeat(${na},1fr) 1.1em">${h}<i style="grid-column:${na+1};grid-row:1">通り道</i><b style="grid-column:${nb+1}/${na*2+2-nb};grid-row:2">配膳台</b><u style="grid-column:${na*2+2};grid-row:1/4">いけす</u><s style="grid-column:1/${na*2+2};grid-row:3">カウンター</s></div><button class="btn" data-kr="1">はじめの ならびに もどす</button><button class="btn" data-kv="fac">もどる</button>`}
+function keiHtml(){if(KV==='kit')return kitHtml();if(KA&&KA.t<Date.now())KA=null;
+  const item=k=>{const q=KEI[k].get(),max=q.y==null,ok=!max&&!q.lock&&save.m>=q.y,a=KA&&KA.k===k;
+    return`<button class="btn" data-kei="${k}" aria-pressed="${!!(a&&ok)}" style="opacity:${ok||a?1:.6}"><span>${q.n}<small>${q.now}${q.next?' → '+q.next:''}</small></span><small>${max?'さいだい':a?(ok?'もう1回 タップ':q.lock?'まだ おけない':`あと ${yenS(q.y-save.m)}`):yenS(q.y)}</small></button>`},
+    link=(v,n,d)=>`<button class="btn" data-kv="${v}"><span>${n}<small>${d}</small></span><small>ひらく ▶</small></button>`;
+  if(KV==='fac')return`<h2 style="font-size:22px;white-space:nowrap">厨房施設拡張 <span style="font-size:18px">${yenS(save.m)}</span></h2><div class="items">${item('fire')}${item('prep')}${link('kit','もようがえ','どうぐの ならびを かえる')}</div><button class="btn" data-kv="">経営に もどる</button>`;
+  return`<h2>経営 <span>${yenS(save.m)}</span></h2><p>${save.day}日目　${timeS()}　${isOpen()?'営業中':'準備中'}（${OPEN_H}時〜${CLOSE_H}時）<br>きょうの うりあげ　${yenS(save.today.y)}（${save.today.n}食）</p><div class="items">${item('shop')}${item('hire')}${link('fac','厨房施設拡張','焼き場・まな板・もようがえ')}</div><button class="btn" data-close>とじる</button>`}
 function keiDraw(){const h=keiHtml();if(h===KH)return;KH=h;$('mc').innerHTML=h}
-function openKei(){M.id='keiei';KA=null;KV=false;KSEL=null;showCard(KH=keiHtml())}
+function openKei(){M.id='keiei';KA=null;KV='';KSEL=null;showCard(KH=keiHtml())}
 $('mc').addEventListener('click',e=>{if(!keiOpen())return;const t=s=>e.target.closest(s);
-  if(t('[data-kv]')){KV=true;KSEL=null;return keiDraw()}if(t('[data-kb]')){KV=false;return keiDraw()}
+  {const v=t('[data-kv]');if(v){KV=v.dataset.kv;KSEL=KA=null;return keiDraw()}}
   if(t('[data-kr]')){save.kit={};KSEL=null;relay();persist();return keiDraw()}
   {const c=t('[data-q]');if(c){const q=c.dataset.q;if(KSEL&&KSEL!==q){moveKit(KSEL,q);KSEL=null;if(sfxOn())SFX.pop()}else KSEL=KSEL===q||!EQ.some(e=>e.q===q)?null:q;return keiDraw()}}
   const b=t('[data-kei]');if(!b)return;const k=b.dataset.kei,q=KEI[k].get();if(q.y==null)return;
