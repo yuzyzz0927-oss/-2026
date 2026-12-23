@@ -1195,7 +1195,7 @@ function banner(t,d=1.6){S.banner=t;S.bT=d}
 const tipPos=()=>[S.x+S.fx*19,S.y+S.fy*15-9];
 function castTarget(dx,dy,power){
   const len=(24+power*120)*rodS().cast;let last=null,inW=false;
-  for(let k=8;k<=len;k+=3){const x=S.x+dx*k,y=S.y+dy*k,t=tile(Math.floor(x/T),Math.floor(y/T));
+  for(let k=8;k<=len;k+=1){const x=S.x+dx*k,y=S.y+dy*k,t=tile(Math.floor(x/T),Math.floor(y/T));
     if(isW(t)){inW=true;last={x,y}}else if(inW)break;else if(!walk(t)&&k>14)break;}
   if(!last)for(let k=8;k<=40;k+=3){const x=S.x+dx*k,y=S.y+dy*k;if(isW(tile(Math.floor(x/T),Math.floor(y/T)))){last={x,y};break}}
   return last;
@@ -1210,7 +1210,7 @@ function cast(dx,dy,power){SFX.cast();
   banner(`キャスト！ ちから ${Math.round(power*100)}`,1);setMode('fly');
 }
 const fishLen=s=>Math.max(4,s*0.42);
-const BW=0.65;
+const BW=1.3;/* アタリから「エサだけ とられた」までの猶予（秒） */
 function startWait(){if(S.mode==='fly'){SFX.plop();WFX.land(S.cp.x,S.cp.y)}
   S.wt=0;S.tg=null;S.chk=0.6;S.arrT=null;S.biteAt=Infinity;S.nib=[];
   for(const f of FISHES)if(f.st!=='go'&&Math.hypot(f.x-S.cp.x,f.y-S.cp.y)<5+f.len*0.3)scare(f,8);
@@ -1223,7 +1223,7 @@ function waitTick(dt){
     let best=null,bd=1e9;for(const f of FISHES){if(f.st!=='swim'||f.wary>0)continue;const d=Math.hypot(f.x-S.cp.x,f.y-S.cp.y),R=(50+f.len*0.8)*(S.bait>=3?1.4:1);if(f.size>rodS().max)continue;if(d<R&&d<bd){bd=d;best=f}}
     if(!best)return;const mt=FISH[best.f].b[S.bait];const big=Math.min(1,Math.max(0,(best.len-14)/36));if(Math.random()>0.35*mt*(1-0.6*big))return;
     S.tg=best;best.st='go';best.ga=Math.atan2(best.y-S.cp.y,best.x-S.cp.x);S.fish=best.f;S.size=best.size;S.arrT=null;S.biteAt=Infinity;S.nib=[];
-    S.refuse=Math.random()<(mt<1?0.45:mt<2?0.2:0.08)+0.25*big;S.bw=BW-0.3*big;return}
+    S.refuse=Math.random()<(mt<1?0.45:mt<2?0.2:0.08)+0.25*big;S.bw=BW-0.45*big;return}
   const f=S.tg,hover=2+f.len*0.18,ca=Math.cos(f.ga),sa=Math.sin(f.ga);
   if(S.arrT==null){const tx=S.cp.x+ca*(hover+f.len/2),ty=S.cp.y+sa*(hover+f.len/2),dx=tx-f.x,dy=ty-f.y,l=Math.hypot(dx,dy),sp=(f.len>30?11:16)*dt*Math.max(0.28,Math.min(1,l/16))*(1+0.25*Math.sin(f.ph));
     if(l<=sp){f.x=tx;f.y=ty;S.arrT=S.wt;S.biteAt=S.wt+1.4+Math.random()*4.2;const k=Math.floor(Math.random()*4);for(let i=0;i<k;i++)S.nib.push(S.wt+0.5+Math.random()*(S.biteAt-S.wt-0.9));S.nib.sort((a,b)=>a-b)}
@@ -1277,15 +1277,30 @@ cv.addEventListener('pointerdown',e=>{au();
 cv.addEventListener('pointermove',e=>{
   const j=S.joy;if(!j||e.pointerId!==j.id)return;
   j.x=e.clientX;j.y=e.clientY;const now=performance.now();S.trail.push({x:j.x,y:j.y,t:now});
-  while(S.trail.length>2&&now-S.trail[0].t>140)S.trail.shift();
+  while(S.trail.length>2&&now-S.trail[0].t>600)S.trail.shift();
 });
+/* フリック：さいごの「はやい ひと振り」を さかのぼって 切りだし、その 長さ（主）と 速さ（従）で ちからを 連続的に きめる */
+function flickOf(trail,j){
+  const now=performance.now(),pts=trail.filter(p=>now-p.t<=600);
+  if(!pts.length||pts[pts.length-1].x!==j.x||pts[pts.length-1].y!==j.y)pts.push({x:j.x,y:j.y,t:now});
+  if(pts.length<2)return null;
+  const end=pts[pts.length-1];let L=0,st=end;
+  for(let i=pts.length-1;i>0;i--){const a=pts[i-1],b=pts[i],d=Math.hypot(b.x-a.x,b.y-a.y),dt=Math.max(1,b.t-a.t);
+    if(d/dt<0.25&&L>0)break;/* とまった ところで ストローク おわり */
+    if(end.t-a.t>400)break;L+=d;st=a}
+  if(now-end.t>90)return null;/* はなす まえに とまっていたら フリックじゃない */
+  const dx=end.x-st.x,dy=end.y-st.y,dist=Math.hypot(dx,dy),dur=Math.max(16,end.t-st.t),v=L/dur;
+  if(dist<40||v<0.6)return null;
+  const Lmax=Math.max(220,Math.min(420,Math.min(innerWidth,innerHeight)*0.6));
+  const Ln=Math.max(0,Math.min(1,(L-40)/(Lmax-40))),Vn=Math.max(0,Math.min(1,(v-0.6)/2.4));
+  return{dx,dy,power:Math.max(0.03,Math.min(1,0.03+0.97*Ln*(0.8+0.2*Vn)))};
+}
 function endPointer(e){
   const j=S.joy;if(!j||e.pointerId!==j.id)return;S.joy=null;
   if(S.mode==='fight'){S.hold=false;return}
   if(j.used)return;
-  const now=performance.now(),tr=S.trail.filter(p=>now-p.t<=140),a=tr[0]||{x:j.x,y:j.y,t:now};
-  const dx=j.x-a.x,dy=j.y-a.y,dt=Math.max(16,now-a.t),dist=Math.hypot(dx,dy),v=dist/dt;
-  if(!ROOM&&(S.mode==='idle'||S.mode==='wait')&&dist>=45&&v>=0.7){cast(dx,dy,Math.max(0.1,Math.min(1,(v-0.5)/2.3)));return}
+  const fl=flickOf(S.trail,j);
+  if(!ROOM&&(S.mode==='idle'||S.mode==='wait')&&fl){cast(fl.dx,fl.dy,fl.power);return}
   if(S.mode==='wait'&&Math.hypot(j.x-j.ox,j.y-j.oy)>40){release();setMode('idle');banner('いとを まきとった',1)}
 }
 cv.addEventListener('pointerup',endPointer);function cancelPointer(e){if(S.joy?.id===e.pointerId){S.joy=null;S.hold=false;S.trail=[]}}
