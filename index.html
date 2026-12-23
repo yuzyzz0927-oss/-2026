@@ -1392,7 +1392,7 @@ addEventListener('blur',()=>{S.keys={};S.joy=null;S.hold=false});
 /* 糸が出ている時に すぐ しまう（待ちを やめて 歩ける状態へ。ファイト中は出さない） */
 $('reelBtn').addEventListener('pointerdown',e=>e.stopPropagation());
 $('reelBtn').onclick=e=>{e.stopPropagation();if(S.mode==='wait'||S.mode==='fly'||(S.mode==='msg'&&S.after==='wait')){release();S.nib=[];S.biteAt=Infinity;S.after='idle';setMode('idle');SFX.reel&&SFX.reel()}};
-function startGame(){if(S.started)return;au();S.started=true;$('pad').hidden=true;$('title').style.display='none';S.zone=-1}
+function startGame(){if(S.started)return;au();S.started=true;$('pad').hidden=true;$('title').style.display='none';S.zone=-1;if(TEST_BIKU)testBiku()}
 const fullPlay=$('fullPlay');
 const isStandalone=()=>navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
 fullPlay.addEventListener('click',async()=>{
@@ -2484,11 +2484,14 @@ const RS={fridge:{x:27,y:26},prep:{x:56,y:26},grill:{x:90,y:26},stove:{x:119,y:2
 const BENCH=[{x:RW-T-9,y:14.6*T},{x:RW-T-9,y:15.9*T}];/* 席が あくのを まつ いす */
 const REG={x0:11.8*T,x1:RW-T,x:13.4*T,y:19.6*T,mx:13.4*T,my:18.3*T,cx:13.4*T,cy:20.9*T};/* レジ：かあさんは うしろ、お客さんは 手まえ */
 const BIKU_CAP=6;
+const TEST_BIKU=true;/* ★ためし用：はじめる たびに ビクを ランダムな 魚で いっぱいに する。リリース前に false に もどす */
 save.biku=save.biku||[];save.stock=save.stock||[];save.m=save.m||0;
 if(save.hold&&save.hold.length)save.stock.push(...save.hold);save.hold=[];/* 料理の とちゅうで とじた ぶんは 冷蔵庫に もどす */
 const D={mom:{x:7*T,y:RS.kitY,job:null,t:0,carry:null,say:'',sayT:0,dir:'d',path:[]},cust:[],spawnT:4,cook:null,pass:null,coins:[],sold:0,dirty:0,cut:null};
 const CUSTC=['#c0504a','#4a7ac0','#5aa05a','#c09a3a','#8a5ac0','#3aa0a0','#c06a9a'];
 function bikuAdd(fi,size){if(save.biku.length>=BIKU_CAP)return false;save.biku.push({f:fi,s:size});persist();return true}
+function testBiku(){const L=FISH.map((f,i)=>i).filter(i=>!/ぬし/.test(FISH[i].n));/* 図鑑には 入れない */
+  while(save.biku.length<BIKU_CAP){const f=L[Math.floor(Math.random()*L.length)],F=FISH[f];save.biku.push({f,s:Math.round((F.min+(F.max-F.min)*Math.pow(Math.random(),1.8))*10)/10})}persist()}
 const dinerPrice=o=>120+price(o.f,o.s);
 /* 料理は 魚で かわる（at：g すみび・s コンロ） */
 const dishOf=f=>{const n=FISH[f].n;return/ウナギ/.test(n)?{k:'don',n:'うな丼',at:'g'}:/ナマズ|バス|ライギョ|ギギ/.test(n)?{k:'ten',n:'てんぷら',at:'s'}:/コイ|フナ|ニゴイ|マルタ|ぬし/.test(n)?{k:'ni',n:'につけ',at:'s'}:/カジカ|タナゴ|オイカワ|カワムツ|ドジョウ/.test(n)?{k:'kara',n:'からあげ',at:'s'}:{k:'yaki',n:'しおやき',at:'g'}};
