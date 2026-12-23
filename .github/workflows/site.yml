@@ -1,0 +1,21 @@
+# プライバシーとお問い合わせのページ（ios/site）を GitHub Pages に出す。
+# さきに Settings → Pages → Source を「GitHub Actions」にしておく。手で動かしたときだけ公開する。
+name: Site
+on: workflow_dispatch
+permissions:
+  pages: write
+  id-token: write
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ios/site
+      - id: d
+        uses: actions/deploy-pages@v4
