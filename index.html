@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>つりものがたり</title><meta name="claude:search" content="スマホ向けのドット絵の川釣りゲーム。むぎわら帽子の少年を歩かせ、水へフリックして竿を投げ、ウキが沈んだらアワセて長押しで巻く。上流から滝の淵まで26種類の魚を釣って、カードを本のような図鑑に集める。釣った魚は、下流の道ぞいにある食堂へとどける。レトロな釣りRPG風のゲーム。">
+<title>ボクが釣ったらママが売る。</title><meta name="claude:search" content="スマホ向けのドット絵の川釣りゲーム。むぎわら帽子の少年を歩かせ、水へフリックして竿を投げ、ウキが沈んだらアワセて長押しで巻く。上流から滝の淵まで26種類の魚を釣って、カードを本のような図鑑に集める。釣った魚は、下流の道ぞいにある食堂へとどける。レトロな釣りRPG風のゲーム。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Yomogi&family=Zen+Old+Mincho:wght@600;700;900&family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -439,7 +439,7 @@ button{font:inherit;color:inherit}
 @keyframes glow6{0%{outline-color:#ff5050;box-shadow:0 0 44px #ff5050}25%{outline-color:#ffd040;box-shadow:0 0 44px #ffd040}50%{outline-color:#50e070;box-shadow:0 0 44px #50e070}75%{outline-color:#50a0ff;box-shadow:0 0 44px #50a0ff}100%{outline-color:#ff5050;box-shadow:0 0 44px #ff5050}}
 .eqh{margin:14px 0 0;font-size:15px;border-bottom:2px solid #d9c9a0}
 #title{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(#0e2a1ccc,#0e2a1c55 45%,#0e2a1ccc);cursor:pointer;text-align:center;padding:20px}
-#title h1{margin:0;white-space:nowrap;font-size:clamp(36px,11vw,72px);line-height:1;font-weight:400;color:#f6ecd0;text-shadow:0 4px 0 #2a1d12,4px 0 0 #2a1d12,-4px 0 0 #2a1d12,0 -4px 0 #2a1d12,0 8px 0 #0008}
+#title h1{margin:0;white-space:nowrap;font-size:clamp(36px,11vw,72px);line-height:1.15;font-weight:400;color:#f6ecd0;text-shadow:0 4px 0 #2a1d12,4px 0 0 #2a1d12,-4px 0 0 #2a1d12,0 -4px 0 #2a1d12,0 8px 0 #0008}
 html:fullscreen #cv,html:-webkit-full-screen #cv{height:100%}
 @media (display-mode:standalone),(display-mode:fullscreen){#cv{height:100%}}
 #screenHelp{max-width:24em;padding:8px;background:#172b20;border-radius:6px}
@@ -895,7 +895,7 @@ html:fullscreen #cv,html:-webkit-full-screen #cv{height:100%}
 </style>
 <div id="pad" hidden><div id="arrows"><button data-dir="u" aria-label="上に歩く">▲</button><button data-dir="l" aria-label="左に歩く">◀</button><button data-dir="d" aria-label="下に歩く">▼</button><button data-dir="r" aria-label="右に歩く">▶</button></div><div id="actions"><button id="takeLine" hidden>糸を戻す</button><button id="fishAction">投げる</button></div></div>
 <div class="modal" id="modal"><div class="card" id="mc"></div></div>
-<div id="title"><p>川で つって、ずかんを うめよう</p><h1>つりものがたり</h1><button class="btn win" id="fullPlay" type="button">全画面で遊ぶ</button><p id="screenHelp" hidden>iPhoneはSafariの共有メニューで「ホーム画面に追加」を選び、追加したアイコンから開いてね。「Webアプリとして開く」があればオンにしてね。</p><p class="go">― タップしてはじめる ―</p></div>
+<div id="title"><p>川で つって、ずかんを うめよう</p><h1>ボクが釣ったら<br>ママが売る。</h1><button class="btn win" id="fullPlay" type="button">全画面で遊ぶ</button><p id="screenHelp" hidden>iPhoneはSafariの共有メニューで「ホーム画面に追加」を選び、追加したアイコンから開いてね。「Webアプリとして開く」があればオンにしてね。</p><p class="go">― タップしてはじめる ―</p></div>
 
 <script>
 {
