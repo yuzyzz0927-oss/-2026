@@ -22,7 +22,7 @@ const SHOTS = [
     [`S.fish=${fish('ニジマス')};S.size=48;S.gold=false;S.uq=false;S.stam=70;S.ten=45;S.maxD=60;S.dist=32;S.run=false;S.runT=9;setMode('fight');hitFx();S.hold=true`, 900]],
   ['3', 'つった さかなは\nカードに なる', [`startGame();${at(9, 60)}save.clock=12;S.fish=${fish('ニジマス')};S.size=52;S.gold=false;S.uq=false;S.rar=rarOf(S.fish,S.size,false,false);caught()`, 3500]],
   ['4', 'ずかんを\nぜんぶ うめよう', [`startGame();${fill}openZk(0)`, 3500]],
-  ['5', 'つった さかなは\nかあさんの しょくどうへ', [`startGame();save.clock=12;save.stock=[{f:0,s:25},{f:1,s:30},{f:7,s:60}];enterRoom();D.spawnT=0`, 9000]],
+  ['5', 'ボクが釣ったら\nママが売る。', [`startGame();save.clock=12;save.stock=[{f:0,s:25},{f:1,s:30},{f:7,s:60}];enterRoom();D.spawnT=0`, 9000]],
 ];
 
 const frame = (img, text) => `<style>@import url(file://${web}/fonts/fonts.css);
