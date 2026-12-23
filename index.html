@@ -2715,9 +2715,13 @@ function dinerTick(dt){
   D.coins=D.coins.filter(q=>(q.t+=dt)<1.4);
   for(const m of D.staff)staffTick(m,dt);if(ROOM&&S.mode==='idle')helpTick(dt)}
 /* ---- outside: the building on the map ---- */
-const SOLID=[[TW.house.x-2,TW.house.y,TW.house.x+TW.house.w+2,TW.house.y+TW.house.h+4],[3.5*T-7,57.4*T,3.5*T+7,58.3*T],[9.4*T,107.6*T,10.7*T,108.6*T]];
+/* 通れない もの。絵の 上に 足が のらないよう、上は 絵より 8（体の ぶん）ひろく、よこは 体の はんぶん ひろく とる */
+const SOLID=[[TW.house.x-8,TW.house.y-10,TW.house.x+TW.house.w+8,TW.house.y+TW.house.h+4],/* 実家 */
+  [3.5*T-23,57.9*T-32,3.5*T+23,58.3*T],/* 川べりの 案内板 */
+  [9.5*T-4,106*T-4,9.5*T+22,108.6*T],/* 自動はんばいき */
+  [18.6*T-10,TW.park.y-12,18.6*T+12,TW.park.y+34]];/* 駐車場の かんばん */
 const hitR=(x,y,r)=>x>r[0]&&x<r[2]&&y>r[1]&&y<r[3];
-function dinerBlock(x,y){if(x>DIN.bx-4&&x<DIN.bx+DIN.bw+4&&y>DIN.by-2&&y<DIN.by+DIN.bh+5)return true;
+function dinerBlock(x,y){if(x>DIN.bx-8&&x<DIN.bx+DIN.bw+8&&y>DIN.by-10&&y<DIN.by+DIN.bh+5)return true;
   if(SOLID.some(r=>hitR(x,y,r)))return true;
   return CARS.some(c=>c.st===3&&hitR(x,y,carBox(c))&&!hitR(S.x,S.y,carBox(c)))}
 /* ---- 駐車場の くるま：とまってから お客さんが おりて 店へ。食べて もどると 出ていく ---- */
