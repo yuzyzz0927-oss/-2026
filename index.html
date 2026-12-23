@@ -1313,33 +1313,40 @@ function strike(){
 }
 
 /* ---- input: floating stick + flick ---- */
+cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});/* iPhone：長押しの むしめがね などに 指を とられない */
 cv.addEventListener('pointerdown',e=>{au();
-  e.preventDefault();if(S.joy)return;
+  e.preventDefault();
+  /* 前の指が のこっていても、釣りの さいちゅうの 新しい指は かならず きく（歩いている時の 2本めの指だけ 無視） */
+  if(S.joy&&!e.isPrimary&&S.mode==='idle')return;
   if(S.lying&&S.started){S.lying=false;save.intro=1;persist();return}
   cv.setPointerCapture?.(e.pointerId);
-  S.joy={id:e.pointerId,ox:e.clientX,oy:e.clientY,x:e.clientX,y:e.clientY,used:false};
-  S.trail=[{x:e.clientX,y:e.clientY,t:performance.now()}];
+  S.joy={id:e.pointerId,ox:e.clientX,oy:e.clientY,x:e.clientX,y:e.clientY,t0:e.timeStamp,used:false};
+  S.trail=[{x:e.clientX,y:e.clientY,t:e.timeStamp}];
   if(S.mode==='land'){S.joy.used=true;landSkip()}
-  else if(S.mode==='wait'&&strike())S.joy.used=true;
+  else if(S.mode==='wait'&&strike()){S.joy.used=true;if(S.mode==='fight')S.hold=true}/* アワセた指を そのまま おしていれば 巻く */
   else if(S.mode==='fight')S.hold=true;
 });
 cv.addEventListener('pointermove',e=>{
   const j=S.joy;if(!j||e.pointerId!==j.id)return;
-  j.x=e.clientX;j.y=e.clientY;const now=performance.now();S.trail.push({x:j.x,y:j.y,t:now});
+  j.x=e.clientX;j.y=e.clientY;const now=e.timeStamp;S.trail.push({x:j.x,y:j.y,t:now});
   while(S.trail.length>2&&now-S.trail[0].t>600)S.trail.shift();
 });
 /* フリック：さいごの「はやい ひと振り」を さかのぼって 切りだし、その 長さ（主）と 速さ（従）で ちからを 連続的に きめる */
-function flickOf(trail,j){
-  const now=performance.now(),pts=trail.filter(p=>now-p.t<=600);
+function flickOf(trail,j,now){
+  const pts=trail.filter(p=>now-p.t<=600);
   if(!pts.length||pts[pts.length-1].x!==j.x||pts[pts.length-1].y!==j.y)pts.push({x:j.x,y:j.y,t:now});
   if(pts.length<2)return null;
-  const end=pts[pts.length-1];let L=0,st=end;
-  for(let i=pts.length-1;i>0;i--){const a=pts[i-1],b=pts[i],d=Math.hypot(b.x-a.x,b.y-a.y),dt=Math.max(1,b.t-a.t);
-    if(d/dt<0.25&&L>0)break;/* とまった ところで ストローク おわり */
-    if(end.t-a.t>400)break;L+=d;st=a}
-  if(now-end.t>90)return null;/* はなす まえに とまっていたら フリックじゃない */
+  const spd=i=>Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y)/Math.max(1,pts[i].t-pts[i-1].t);
+  const quick=now-j.t0<450,lim=quick?160:90;
+  let n=pts.length-1;while(n>1&&now-pts[n-1].t<=lim&&spd(n)<0.25)n--;/* はなす 直前に 指が ゆっくりに なるのは ゆるす */
+  const end=pts[n];let L=0,st=end;
+  if(now-end.t>lim)return null;/* はなす まえに とまっていたら フリックじゃない */
+  for(let i=n;i>0;i--){const a=pts[i-1],b=pts[i];
+    if(spd(i)<0.25)break;/* とまった ところで ストローク おわり */
+    if(end.t-a.t>400)break;L+=Math.hypot(b.x-a.x,b.y-a.y);st=a}
   const dx=end.x-st.x,dy=end.y-st.y,dist=Math.hypot(dx,dy),dur=Math.max(16,end.t-st.t),v=L/dur;
-  if(dist<40||v<0.6)return null;
+  /* さわって すぐ はらった 指は、短くても おそくても フリック。長く さわった 指は 歩きと まちがえないよう きびしめ */
+  if(dist<(quick&&S.mode!=='wait'?24:40)||v<(quick?0.3:0.6))return null;
   const Lmax=Math.max(220,Math.min(420,Math.min(innerWidth,innerHeight)*0.6));
   const Ln=Math.max(0,Math.min(1,(L-40)/(Lmax-40))),Vn=Math.max(0,Math.min(1,(v-0.6)/2.4));
   return{dx,dy,power:Math.max(0.03,Math.min(1,0.03+0.97*Ln*(0.8+0.2*Vn)))};
@@ -1348,7 +1355,8 @@ function endPointer(e){
   const j=S.joy;if(!j||e.pointerId!==j.id)return;S.joy=null;
   if(S.mode==='fight'){S.hold=false;return}
   if(j.used)return;
-  const fl=flickOf(S.trail,j);
+  const fl=flickOf(S.trail,j,e.timeStamp);
+  if(fl&&!ROOM&&S.mode==='msg'&&S.after==='idle')setMode('idle');/* メッセージの とちゅうでも つぎを なげられる */
   if(!ROOM&&(S.mode==='idle'||S.mode==='wait')&&fl){cast(fl.dx,fl.dy,fl.power);return}
   if(S.mode==='wait'&&Math.hypot(j.x-j.ox,j.y-j.oy)>40){release();setMode('idle');banner('いとを まきとった',1)}
 }
