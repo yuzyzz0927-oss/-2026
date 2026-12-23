@@ -1,0 +1,13 @@
+/* アプリ版だけの見た目。ブラウザ用の「全画面で遊ぶ」は いらないので消す */
+#fullPlay,#screenHelp{display:none!important}
+#aboutBtn{position:absolute;left:0;right:0;margin:auto;width:max-content;bottom:calc(env(safe-area-inset-bottom) + 20px);
+  padding:12px 16px;border:0;background:none;color:#f6ecd0;opacity:.75;font:14px DotGothic16,sans-serif}
+#about{position:fixed;inset:0;z-index:99;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:#12201c;color:#f6ecd0;
+  font:15px/1.8 'M PLUS Rounded 1c',sans-serif;
+  padding:calc(env(safe-area-inset-top) + 20px) 22px calc(env(safe-area-inset-bottom) + 90px)}
+#about[hidden]{display:none}
+#about h2{font:20px DotGothic16,sans-serif;margin:26px 0 6px}
+#about h2:first-child{margin-top:0}
+#about p{margin:0 0 8px}
+#about pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.6 sans-serif;opacity:.8}
+#about button{position:fixed;left:0;right:0;margin:auto;width:max-content;bottom:calc(env(safe-area-inset-bottom) + 20px)}
