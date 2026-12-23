@@ -2481,25 +2481,25 @@ const DIN={bx:TW.din.x,by:TW.din.y,bw:TW.din.w,bh:TW.din.h,door:{x:6*T,y:TW.din.
    カウンターの 席は w が 2ふえるごとに 1つ（12→3席）。のこりは テーブル（1つに 2席・よこに 3つ）。h は テーブル 1だん（6席）ごとに 3 いる */
 const SHOP=[
   {seats:3, w:12,h:16,  staff:1,yen:0},
-  {seats:4, w:14,h:16,  staff:1,yen:3000},
-  {seats:5, w:16,h:16,  staff:2,yen:4000},
-  {seats:6, w:18,h:16,  staff:2,yen:5000},
-  {seats:7, w:18,h:16.5,staff:2,yen:7000},
-  {seats:8, w:18,h:17,  staff:2,yen:9000},
-  {seats:9, w:18,h:17.5,staff:2,yen:12000},
-  {seats:10,w:18,h:18,  staff:3,yen:16000},
-  {seats:11,w:18,h:18.5,staff:3,yen:21000},
-  {seats:12,w:18,h:19,  staff:3,yen:28000},
-  {seats:13,w:18,h:19.5,staff:3,yen:37000},
-  {seats:14,w:18,h:20,  staff:3,yen:48000},
-  {seats:15,w:18,h:20.5,staff:4,yen:64000},
-  {seats:16,w:18,h:21,  staff:4,yen:84000},
-  {seats:17,w:18,h:21.5,staff:4,yen:110000},
-  {seats:18,w:18,h:22,  staff:4,yen:145000},
-  {seats:19,w:18,h:22.5,staff:4,yen:195000},
-  {seats:20,w:18,h:23,  staff:4,yen:255000},
-  {seats:21,w:18,h:23.5,staff:4,yen:335000},
-  {seats:22,w:18,h:24,  staff:4,yen:450000}];
+  {seats:4, w:14,h:16,  staff:1,yen:16000},
+  {seats:5, w:16,h:16,  staff:2,yen:22000},
+  {seats:6, w:18,h:16,  staff:2,yen:28000},
+  {seats:7, w:18,h:16.5,staff:2,yen:38000},
+  {seats:8, w:18,h:17,  staff:2,yen:50000},
+  {seats:9, w:18,h:17.5,staff:2,yen:66000},
+  {seats:10,w:18,h:18,  staff:3,yen:88000},
+  {seats:11,w:18,h:18.5,staff:3,yen:116000},
+  {seats:12,w:18,h:19,  staff:3,yen:154000},
+  {seats:13,w:18,h:19.5,staff:3,yen:200000},
+  {seats:14,w:18,h:20,  staff:3,yen:260000},
+  {seats:15,w:18,h:20.5,staff:4,yen:350000},
+  {seats:16,w:18,h:21,  staff:4,yen:460000},
+  {seats:17,w:18,h:21.5,staff:4,yen:600000},
+  {seats:18,w:18,h:22,  staff:4,yen:800000},
+  {seats:19,w:18,h:22.5,staff:4,yen:1080000},
+  {seats:20,w:18,h:23,  staff:4,yen:1400000},
+  {seats:21,w:18,h:23.5,staff:4,yen:1840000},
+  {seats:22,w:18,h:24,  staff:4,yen:2480000}];
 const BT=66,PATM=170;/* お品書きの かべの 高さ・がまんする 秒 */
 let RW,RH,CTR1,CTR2,BENCH,REG,TABLES,FURN,ROOMBG=null;/* 店の中の 広さ（外と おなじ 縮尺）と 家具。layout() が 段階に あわせて きめる */
 const RS={fridge:{},miso:{},rice:{},sink:{},door:{},counterY:4.9*T,kitY:3*T,water:{},seats:[]},ST={};/* ST＝ちょうり場の もち場（同時に 1人ずつ） */
@@ -2528,10 +2528,13 @@ const CUSTC=['#c0504a','#4a7ac0','#5aa05a','#c09a3a','#8a5ac0','#3aa0a0','#c06a9
 function bikuAdd(fi,size){if(save.biku.length>=BIKU_CAP)return false;save.biku.push({f:fi,s:size});persist();return true}
 function testBiku(){const L=FISH.map((f,i)=>i).filter(i=>!/ぬし/.test(FISH[i].n));/* 図鑑には 入れない */
   while(save.biku.length<BIKU_CAP){const f=L[Math.floor(Math.random()*L.length)],F=FISH[f];save.biku.push({f,s:Math.round((F.min+(F.max-F.min)*Math.pow(Math.random(),1.8))*10)/10})}persist()}
-const dinerPrice=o=>120+price(o.f,o.s);
+/* 定食の 値段：いちばん 安くて 500円。めずらしい 魚・大きい 魚ほど 高い（50円きざみ） */
+const dinerPrice=o=>500+Math.max(0,Math.round((price(o.f,o.s)-50)*2/50)*50);
 /* 料理は 魚で かわる（at：g すみび・s コンロ） */
-const dishOf=f=>{const n=FISH[f].n;return/ウナギ/.test(n)?{k:'don',n:'うな丼',at:'g'}:/ナマズ|バス|ライギョ|ギギ/.test(n)?{k:'ten',n:'てんぷら',at:'s'}:/コイ|フナ|ニゴイ|マルタ|ぬし/.test(n)?{k:'ni',n:'につけ',at:'s'}:/カジカ|タナゴ|オイカワ|カワムツ|ドジョウ/.test(n)?{k:'kara',n:'からあげ',at:'s'}:{k:'yaki',n:'しおやき',at:'g'}};
+const dishOf=f=>{const n=FISH[f].n;return/ウナギ/.test(n)?{k:'don',n:'うな丼',at:'g'}:/ナマズ|バス|ライギョ|ギギ/.test(n)?{k:'ten',n:'天ぷら',at:'s'}:/コイ|フナ|ニゴイ|マルタ|ぬし/.test(n)?{k:'ni',n:'煮つけ',at:'s'}:/カジカ|タナゴ|オイカワ|カワムツ|ドジョウ/.test(n)?{k:'kara',n:'から揚げ',at:'s'}:{k:'yaki',n:'塩焼き',at:'g'}};
 const wSay=(m,t,d=2.2)=>{m.say=t;m.sayT=d};
+/* お品書きの 名まえ：ヤマメの塩焼き定食 など */
+const setName=f=>(FISH[f].n==='ウナギ'?'':FISH[f].n+'の')+dishOf(f).n+'定食';
 function momSay(t,d){wSay(D.mom,t,d)}
 const onF=(x,y,r)=>x>r[0]-5&&x<r[2]+5&&y>r[1]-7&&y<r[3]-4;
 const roomWall=(x,y)=>x<T+6||x>RW-T-6||y<2.5*T||y>RH-14;
@@ -2564,7 +2567,7 @@ function jobPay(m,c){return[{...at(()=>[REG.mx,REG.my],'d'),until:()=>c.st==='pa
   {t:0.3,on:()=>{wSay(m,['まいど ありがとう！','また きてね！','おつりです、どうぞ'][Math.floor(Math.random()*3)],1.8);c.st='out';c.mood=2}}]}
 function jobWater(m,c){return[{st:'water',d:'u',t:0.8,end:()=>m.carry='water'},{...at(seatAt(c),'d'),t:0.5,on:()=>wSay(m,'おみず どうぞ',1.4),end:()=>{m.carry=null;c.water=true;if(c.st==='seat'){c.st='menu';c.t=0;c.mt=2.5+Math.random()*2.5}}}]}
 function jobOrder(m,c){return[{...at(seatAt(c),'d'),t:1.2,on:()=>wSay(m,'ごちゅうもんは？',1.2)},{t:1,on:()=>{if(!save.stock.length){wSay(m,'ごめんね、さかなが ないの…',2.2);leave(c,'ざんねん…');return}
-  c.want=takeFish();c.dish=dishOf(c.want.f);holdSet();c.st='wait';c.t=0;c.ordered=true;cSay(c,`${FISH[c.want.f].n}の ${c.dish.n}！`,2.2)},end:()=>{if(c.want)wSay(m,'はーい、まっててね！',1.4)}}]}
+  c.want=takeFish();c.dish=dishOf(c.want.f);holdSet();c.st='wait';c.t=0;c.ordered=true;cSay(c,`${setName(c.want.f)}！`,2.2)},end:()=>{if(c.want)wSay(m,'はーい、まっててね！',1.4)}}]}
 function jobCook(m,c){const q=c.dish,o=c.want,dur=5+Math.min(6,o.s/15);return[
   {st:'fridge',d:'u',t:0.7,end:()=>m.carry='fish'},
   {st:'prep',d:'u',t:2.6,on:()=>{m.carry=null;m.cut={o,t:0,x:m.px}},tick:dt=>{const a=Math.floor(m.cut.t*5);m.cut.t+=dt;if(ROOM&&sfxOn()&&Math.floor(m.cut.t*5)!==a)nz(0.03,{v:0.05,f:900,q:2})},end:()=>{m.cut=null;m.carry='fish'}},
@@ -2828,6 +2831,7 @@ function tray(x,y,o,q,k=1){const X=Math.round(x*2)/2,Y=Math.round(y*2)/2,R=(a,b,
   if(kd==='ten'||kd==='kara'){const n=Math.ceil(k*4);for(let i=0;i<n;i++){R(-1.8+(i%2)*2.4,-2.2+(i>>1)*1.5,2.2,1.4,kd==='ten'?'#f0c050':'#b8702c');R(-1.8+(i%2)*2.4,-2.2+(i>>1)*1.5,1.5,.5,kd==='ten'?'#ffe69a':'#e0a050')}return}
   g.save();g.beginPath();g.rect(X-3,Y-4,7*Math.max(.3,k)+.5,7);g.clip();g.translate(X+0.5,Y-0.5);drawFish(g,0,0,6.5,{...FISH[o?o.f:0],c:kd==='ni'?'#7a4a22':'#a06a3a'},1,false);g.restore()}
 /* 店の中の うごかない ところ（主人公に ちかい こまかさ＝1ドット 0.5。1回だけ かいて つかいまわす） */
+const MENUC=()=>Math.max(1,Math.floor((RW-2*T)/116));/* お品書きの 列の 数 */
 function roomBg(){if(ROOMBG)return ROOMBG;const cv2=document.createElement('canvas');cv2.width=RW*2;cv2.height=(RH+BT)*2;const b=cv2.getContext('2d');b.scale(2,2);b.translate(0,BT);
   const q=v=>Math.round(v*2)/2,R=(x,y,w,h,c)=>{b.fillStyle=c;b.fillRect(q(x),q(y),q(w),q(h))},K=INK,cy=RS.counterY,
     E=(cx,cyy,rx,ry,c)=>{b.fillStyle=c;for(let y=-ry;y<=ry;y+=.5){const w=q(rx*Math.sqrt(Math.max(0,1-(y*y)/(ry*ry+.3))));b.fillRect(q(cx-w),q(cyy+y),w*2,.5)}},
@@ -2843,7 +2847,7 @@ function roomBg(){if(ROOMBG)return ROOMBG;const cv2=document.createElement('canv
   /* お品書きの かべ：天井の はり・しっくい・大きな 黒板 */
   R(0,-BT,RW,BT,'#f0dfb8');for(let k=0;k<420;k++)R(ih(k,4,75)*RW,-BT+ih(k,5,75)*BT,1,.5,ih(k,6,75)>.5?'#f8ecce':'#e0cb9c');
   R(0,-BT,RW,5,'#6b4020');R(0,-BT,RW,.5,'#9a6a3a');R(0,-BT+4.5,RW,.5,K);R(0,-BT+5,RW,2,'rgba(60,35,15,.25)');for(let x=4;x<RW;x+=22)R(x,-BT+2,12,.5,'#54301a');
-  {const x=T+3,y=-BT+7.5,w=RW-2*T-6,h=BT-9.5;R(x+1,y+h+.5,w,1.5,'rgba(60,35,15,.35)');R(x-.5,y-.5,w+1,h+1,K);R(x,y,w,h,'#9a6436');R(x,y,w,.5,'#d09a60');R(x,y+h-1,w,1,'#6b4020');R(x+2,y+2,w-4,h-4,'#23382e');R(x+2,y+2,w-4,1,'#142219');for(let k=0;k<60;k++)R(x+3+ih(k,1,90)*(w-14),y+4+ih(k,2,90)*(h-8),3+ih(k,3,90)*6,.5,'#294236');R(x+6,y+12,w-12,.5,'#6f8a7a');const n=Math.floor((RW-2*T)/76);for(let i=1;i<n;i++)R(T+5+i*76,y+14,.5,h-18,'#4a6456')}
+  {const x=T+3,y=-BT+7.5,w=RW-2*T-6,h=BT-9.5;R(x+1,y+h+.5,w,1.5,'rgba(60,35,15,.35)');R(x-.5,y-.5,w+1,h+1,K);R(x,y,w,h,'#9a6436');R(x,y,w,.5,'#d09a60');R(x,y+h-1,w,1,'#6b4020');R(x+2,y+2,w-4,h-4,'#23382e');R(x+2,y+2,w-4,1,'#142219');for(let k=0;k<60;k++)R(x+3+ih(k,1,90)*(w-14),y+4+ih(k,2,90)*(h-8),3+ih(k,3,90)*6,.5,'#294236');R(x+6,y+12,w-12,.5,'#6f8a7a');const n=MENUC();for(let i=1;i<n;i++)R(T+7+i*(RW-2*T-14)/n-.5,y+14,.5,h-18,'#4a6456')}
   R(0,0,RW,4,'#6b4020');R(0,0,RW,.5,'#9a6a3a');R(0,3.5,RW,.5,K);R(0,4,RW,2.5,'rgba(60,35,15,.25)');for(let x=6;x<RW;x+=22)R(x,1.5,9,.5,'#54301a');
   R(0,T+5,RW,7,'#9a6436');for(let x=0;x<RW;x+=5){R(x,T+5,.5,7,'#6b4020');R(x+.5,T+5,.5,7,'#bb8450')}R(0,T+5,RW,.5,'#c89058');R(0,T+11.5,RW,.5,K);
   /* よこの かべ */
@@ -2893,7 +2897,7 @@ function roomBg(){if(ROOMBG)return ROOMBG;const cv2=document.createElement('canv
 function drawRegister(x,y,open){const R=(a,b,w,h,c)=>{g.fillStyle=c;g.fillRect(x+a,y+b,w,h)},K=INK;
   R(-7,-1,14,7.5,K);R(-6.5,-.5,13,6.5,'#6a7484');R(-6.5,-.5,13,.5,'#b0bccc');R(5.5,0,1,6,'#4a5262');if(open){R(-6,3,12,6.5,K);R(-5.5,3.5,11,5.5,'#3a404a');R(-5,4.5,2.5,2,'#ffd45a');R(-2,4.5,2.5,2,'#e0e4e8');R(1,4.5,4,2.5,'#8ac07a');R(-5.5,8,11,1,'#8a96a6')}else{R(-5.5,2.5,11,2.5,'#525c6c');R(-1.5,3,3,.5,'#e0e4e8')}
   R(-6,-7.5,12,7,K);R(-5.5,-7,11,6,'#dfe4e8');R(-5.5,-7,11,.5,'#ffffff');for(let r=0;r<3;r++)for(let c=0;c<5;c++)R(-5+c*2,-6+r*1.7,1.5,1.2,c===4?(r===2?'#4aa05a':'#e2582a'):'#8a94a2');
-  R(-5.5,-13,11,6,K);R(-5,-12.5,10,5,'#3a4250');R(-4.5,-12,9,4,'#0e2a22');g.fillStyle='#7affb0';g.font='3.8px DotGothic16, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(open?'まいど':'¥'+(save.m%100000),x,y-9.8);g.textAlign='left'}
+  R(-5.5,-13,11,6,K);R(-5,-12.5,10,5,'#3a4250');R(-4.5,-12,9,4,'#0e2a22');g.fillStyle='#7affb0';g.font='3.8px DotGothic16, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(open?'まいど':'¥'+(save.m<1e5?save.m:Math.floor(save.m/1e4)+'万'),x,y-9.8);g.textAlign='left'}
 function drawRoom(){
   /* 外と おなじ 大きさで、主人公を おいかける（上下の ボタンに かくれないよう 少し よゆう） */
   g.setTransform(P,0,0,P,0,0);g.fillStyle='#1a110a';g.fillRect(0,0,W,H);
@@ -2905,10 +2909,10 @@ function drawRoom(){
   R(-2,-2-BT,RW+4,RH+BT+4,'#0c0704');g.drawImage(roomBg(),ox,oy-BT,RW,RH+BT);
   /* お品書き：冷蔵庫に ある 魚を ぜんぶ、数と 値段つきで（多いときは ページが かわる） */
   {const M={};for(const o of save.stock){const y=dinerPrice(o),e=M[o.f]=M[o.f]||{f:o.f,n:0,lo:y,hi:y};e.n++;e.lo=Math.min(e.lo,y);e.hi=Math.max(e.hi,y)}
-    const L=Object.values(M),N=5*Math.floor((RW-2*T)/76),pg=Math.max(1,Math.ceil(L.length/N)),k=Math.floor(S.t/5)%pg,y0=-BT+15,lt=(s,x,y,z2,c,al)=>{g.fillStyle=c;g.font=`${z2}px DotGothic16, sans-serif`;g.textAlign=al;g.textBaseline='middle';g.fillText(s,ox+x,oy+y);g.textAlign='left'};
-    lt('本日の さかな',T+9,y0,7,'#ffe28a','left');lt(`ぜんぶで ${save.stock.length}ひき${pg>1?`　${k+1}/${pg}`:''}`,RW-T-9,y0,6,'#cfe0d4','right');
+    const L=Object.values(M),cols=MENUC(),cw=(RW-2*T-14)/cols,N=6*cols,pg=Math.max(1,Math.ceil(L.length/N)),k=Math.floor(S.t/5)%pg,y0=-BT+15,lt=(s,x,y,z2,c,al)=>{g.fillStyle=c;g.font=`${z2}px DotGothic16, sans-serif`;g.textAlign=al;g.textBaseline='middle';g.fillText(s,ox+x,oy+y);g.textAlign='left'};
+    lt('本日の 定食',T+9,y0,7,'#ffe28a','left');lt(`さかな ${save.stock.length}ひき${pg>1?`　${k+1}/${pg}`:''}`,RW-T-9,y0,6,'#cfe0d4','right');
     if(!L.length)lt('うりきれ',RW/2,y0+25,12,'#ff9a8a','center');
-    L.slice(k*N,k*N+N).forEach((e,i)=>{const x=T+7+Math.floor(i/5)*76,y=y0+11.5+(i%5)*7.8,n=FISH[e.f].n;lt(n,x,y,n.length>6?4.6:n.length>5?5.3:6,'#fff6e0','left');lt(`×${e.n}`,x+41,y,6,'#9ad4b4','right');lt(`${e.lo}円${e.hi>e.lo?'〜':''}`,x+69,y,6,'#ffd45a','right')})}
+    L.slice(k*N,k*N+N).forEach((e,i)=>{const x=T+7+Math.floor(i/6)*cw,y=y0+10.5+(i%6)*6.7,n=setName(e.f);lt(n,x+2,y,n.length>12?5.4:6,'#fff6e0','left');lt(`×${e.n}`,x+cw-29,y,6,'#9ad4b4','right');lt(`${e.lo}円${e.hi>e.lo?'〜':''}`,x+cw-2,y,6,'#ffd45a','right')})}
   /* すみの あかり・ゆげ */
   {const k=0.5+0.5*Math.sin(S.t*7)*Math.sin(S.t*3.1);g.fillStyle=`rgba(255,150,60,${0.16+0.2*k})`;for(const x of ST.grill)g.fillRect(ox+x-8.5,oy+19,17,6.5);for(const x of ST.grill)for(let i=0;i<4;i++){const a=(S.t*0.8+i*.27)%1;g.fillStyle=`rgba(255,190,90,${.9*(1-a)})`;g.fillRect(ox+x-6+i*4+Math.sin(S.t*3+i)*1.5,oy+20-a*12,.7,.7)}}
   for(const p of[RS.rice.x,RS.miso.x+1])for(let i=0;i<3;i++){const k=(S.t*0.4+i/3)%1;g.fillStyle=`rgba(255,255,255,${0.42*(1-k)})`;g.beginPath();g.arc(ox+p+Math.sin(S.t*1.6+i*3)*2.5,oy+13-k*13,1.2+k*2.6,0,7);g.fill()}
@@ -2954,7 +2958,7 @@ function drawRoom(){
 function dinerHud(){growUI();if(!S.started)return;const items=[`ビク ${save.biku.length}/${BIKU_CAP}`,`${save.m.toLocaleString()}円`];
   g.font='15px DotGothic16, sans-serif';g.textBaseline='middle';let x=10;const y=VH-54;
   items.forEach((t,i)=>{const w=g.measureText(t).width+20;const full=i===0&&save.biku.length>=BIKU_CAP&&Math.sin(S.t*8)>0;win(x,y,w,26);if(full){g.fillStyle='#c0392b';g.fillRect(x,y,w,26)}g.fillStyle='#f6ecd0';g.fillText(t,x+10,y+13);x+=w+14});
-  if(ROOM){g.font='13px DotGothic16, sans-serif';const t=`さかな ${save.stock.length} ・ うれた ${D.sold}`,w=g.measureText(t).width;g.fillStyle='rgba(20,12,6,.78)';g.fillRect(VW-w-16,y+2,w+12,22);g.fillStyle='#f6ecd0';g.textAlign='right';g.fillText(t,VW-10,y+13);g.textAlign='left'}}
+  if(ROOM){g.font='13px DotGothic16, sans-serif';const t=`さかな ${save.stock.length} ・ うれた ${D.sold}`,w=g.measureText(t).width;if(x>VW-w-16)return;g.fillStyle='rgba(20,12,6,.78)';g.fillRect(VW-w-16,y+2,w+12,22);g.fillStyle='#f6ecd0';g.textAlign='right';g.fillText(t,VW-10,y+13);g.textAlign='left'}}
 function drawWorld(){
   g.setTransform(P,0,0,P,0,0);g.imageSmoothingEnabled=false;
   if(ROOM){drawRoom();return}
