@@ -52,7 +52,10 @@ jobs:
           sleep 25
           xcrun simctl io "$udid" screenshot shots/title.png
           xcrun simctl spawn "$udid" launchctl list | grep tsurimonogatari
-      - uses: actions/upload-artifact@v5
+          swift ios/scripts/read_screen.swift shots/title.png | tee shots/title.txt
+          grep -q 'このアプリについて' shots/title.txt   # タイトルが出ている
+          grep -qE '1 ?/ ?26' shots/title.txt            # ひかえのセーブ（1しゅるい）が もどっている
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: shots
