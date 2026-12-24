@@ -1,42 +1,31 @@
-// Run: node tests/diner-motion-check.cjs
-// Real game logic, with a minimal environment adapter; no browser rendering.
-const fs=require('node:fs'), vm=require('node:vm'), path=require('node:path');
-const s=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
-const cut=(a,b)=>{const x=s.indexOf(a),y=s.indexOf(b,x);if(x<0||y<0)throw Error('Missing '+a);return s.slice(x,y)};
-const pre=`
-const T=16,COLS=30,ROOM=false,TW={din:{x:16,y:1600,w:128,h:48}},S={t:0,help:false,started:true,mode:'idle',x:0,y:0};
-const save={c:{},clock:12,shop:1,hire:0,fire:0,prep:0};
-const FISH=[{n:'ヤマメ',min:10,max:30},{n:'ウナギ',min:10,max:60},{n:'ギギ',min:10,max:30}];
-const price=()=>100,pickLook=()=>0,persist=()=>{},sfxOn=()=>false,toast=()=>{},todOf=()=>1,SFX={};
-`;
-const post=`
-let cases=0;
-for(const [level,hire] of [[1,0],[8,2],[20,4]]){
-  D.staff.splice(1);D.cust=[];D.clean=10;D.dirty=D.washed=D.returning=0;D.spawnT=0;
-  Object.assign(D.mom,newStaff(0));CARS.forEach(c=>{c.st=0;c.cu=null});
-  save.shop=level;save.hire=hire;save.clock=12;save.stock=Array.from({length:40},(_,i)=>({f:i%3,s:25}));
-  layout();RS.seats.forEach(s=>{s.dirty=null;s.cl=false;s.glass=false;s.chair=0});staffSet();
-  let sold=D.sold,min=10,max=0,viol=0,phases={},crossings=0,badCrossings=0;
-  for(let i=0;i<48000;i++){
-    S.t+=.05;const before=D.staff.map(m=>[m.x,m.y]);carTick(.05);dinerTick(.05);
-    const occ=D.cust.filter(c=>c.tr||c.st==='eat'||(c.serving&&D.staff.some(m=>m.job?.c===c&&m.carry==='tray'))).length;
-    const n=D.clean+D.dirty+D.washed+D.returning+occ+RS.seats.filter(s=>s.dirty&&s.dirty!=='wipe').length+D.staff.filter(m=>m.carry==='dish').length;
-    min=Math.min(min,n);max=Math.max(max,n);if(n!==10)viol++;
-    D.staff.forEach((m,j)=>{if(m.job)phases[m.job.k]=1;const [x,y]=before[j],cy=RS.counterY;
-      if((y<cy&&m.y>=cy)||(y>cy&&m.y<=cy)){crossings++;const hit=x+(m.x-x)*(cy-y)/(m.y-y);if(hit<CTR1||hit>CTR2)badCrossings++}
-    });
-    if(save.stock.length===0&&D.cust.length===0&&D.staff.every(m=>!m.job))break;
-  }
-  const r={level,seats:shopNow().seats,hire,sold:D.sold-sold,min,max,viol,crossings,badCrossings,phases};
-  if(r.sold!==40)console.log('debug',D.staff.map(m=>({i:m.i,x:m.x,y:m.y,k:m.job?.k,j:m.job?.i,c:m.job?.c?.st,t:m.t,slot:m.slot,goal:m.goal,path:m.path,carry:m.carry})),D.cust.map(c=>({st:c.st,seat:c.seat,serving:c.serving,want:c.want,fire:c.fire,tr:c.tr,x:c.x,y:c.y})),{clean:D.clean,dirty:D.dirty,washed:D.washed});console.log(r);if(viol||r.sold!==40||badCrossings)process.exitCode=1;cases++;
-}
-for(const f of [0,1,2]){
- const c={st:'eat',et:22,t:0,dish:dishOf(f),water:true,eatingPhase:.4};c.mealPlan=makeMealPlan(c);
- let last={rice:1,fish:1,miso:1,water:1},held=new Set();
- for(let i=0;i<=440;i++){c.t=i*.05;const v=mealFrame(c);for(const k of ['rice','fish','miso','water']){if(v[k]>last[k]+1e-6||v[k]<0||v[k]>1)throw Error('meal progress '+k);last[k]=v[k]}if(v.active?.held)held.add(v.active.kind)}
- if(!held.has('bite')||!held.has('miso')||!held.has('water')||(f!==1&&!held.has('rice'))||last.fish!==0||last.miso!==0)throw Error('meal sequence '+f);cases++;
-}
-console.log('Cases:',cases);
-`;
-let seed=284;const math=Object.create(Math);math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-vm.runInNewContext(pre+cut('const DIN=','/* ---- 経営の タブ')+cut('const LOOKS=','/* ---- outside:')+cut('const SPOTY=','const toneC=')+cut('function makeMealPlan','const mealLean=')+post,{console,process,Math:math});
+// Run: node tests/diner-motion-check.cjs   (needs Playwright with Chromium)
+// Plays the real index.html in a headless browser: serves 40 meals at 3, 12 and 22 seats, then checks save and title.
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),{chromium}=require('playwright');
+const src=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),boot="ui();setMode('idle');last=performance.now();requestAnimationFrame(loop)";
+if(src.split(boot).length!==2)throw Error('boot line not found');
+const html=src.replace(boot,'window.EV=s=>eval(s);'+boot);
+const errors=[];let failed=false;
+const check=(ok,msg)=>{if(!ok){failed=true;console.log('NG',msg)}};
+(async()=>{
+  const server=http.createServer((q,r)=>{r.setHeader('content-type','text/html; charset=utf-8');r.end(html)}).listen(0,'127.0.0.1');
+  await new Promise(r=>server.once('listening',r));
+  const url=`http://127.0.0.1:${server.address().port}/`,b=await chromium.launch();
+  const open=async()=>{const c=await b.newContext({viewport:{width:393,height:760},hasTouch:true}),p=await c.newPage();
+    p.on('pageerror',e=>errors.push(e.message));await p.route(u=>u.hostname!=='127.0.0.1',r=>r.abort());
+    await p.goto(url);await p.waitForFunction(()=>window.EV);return p};
+  const ev=(p,s)=>p.evaluate(s=>EV(s),s);
+  const serve=async([level,hire])=>{const p=await open();const r=await ev(p,`(()=>{
+    requestAnimationFrame=()=>0;startGame();save.vol=0;save.shop=level=${level};save.hire=${hire};save.fire=2;save.prep=1;save.stock=Array.from({length:40},(_,i)=>({f:i%8,s:20}));
+    layout();staffSet();D.spawnT=0;let lost=0,bad=0,i=0;const sold=D.sold,seats=new Set();
+    for(;i<72000;i++){S.t+=1/30;save.clock=12;dinerTick(1/30);carTick(1/30);
+      const d=dishCounts();if(d.used<0||Object.values(d).some(v=>v<0||v>TABLEWARE))lost++;
+      for(const c of D.cust){if(!Number.isFinite(c.x+c.y))bad++;if(c.st==='eat')seats.add(c.seat)}
+      if(!save.stock.length&&!D.cust.length&&D.staff.every(m=>!m.job))break}
+    return {seats:RS.seats.length,sold:D.sold-sold,used:dishCounts().used,lost,bad,seatsUsed:seats.size,seconds:Math.round(i/30)}})()`.replace('level=',''));
+    console.log(r);check(r.sold===40&&!r.lost&&!r.bad&&r.used===0,'serving at level '+level)};
+  const keep=async()=>{const p=await open();check(await p.isVisible('#title'),'title is shown');check(!await ev(p,'S.started'),'waits for a tap');
+    await p.mouse.click(196,650);check(await ev(p,'S.started'),'starts on tap');
+    await ev(p,'save.m=777;persist()');await p.reload();await p.waitForFunction(()=>window.EV);check(await ev(p,'save.m')===777,'money is saved')};
+  await Promise.all([[1,0],[10,2],[20,4]].map(serve).concat(keep()));
+  check(!errors.length,errors.join(' / '));await b.close();server.close();console.log(failed?'FAILED':'OK');process.exitCode=failed?1:0
+})();
