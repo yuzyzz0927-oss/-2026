@@ -11,3 +11,10 @@
 
 ## 追加確認
 - 実Canvasで車3台の到着・駐車・出庫を503フレーム、1374回の画像描画で確認。全車の状態・位置・当たり判定は旧版と一致。駐車時に画像の実ピクセルも確認。譲さんから今回の車変更は車単体テストでOKと確認済み。ゲーム全体のブラウザ実機テストは未実施。
+
+## 川・橋・地面：仁淀川を参考にした描画更新
+- `assets/diner/outdoor/river-render-patch.js` を車パッチの後に適用。mainのindex.htmlと単一HTMLビルドの両方に組み込み。
+- 49～51行の木橋、79～81行の欄干なしコンクリート沈下橋、街の欄干付き道路橋を描き分け。青緑の水、白灰色の礫、草の配色を変更。
+- 仁淀川水系河川整備計画 https://www.skr.mlit.go.jp/kochi/niyodoseibikeikaku/plan/keikaku.pdf と名越屋沈下橋 https://niyodoblue.jp/agent/spot/detail.php?id=155 を参考にしたオリジナル描画。
+- 実Canvasで全マップ描画・画像目視確認。3,712マスのMAP・SD・walk・wetは変更前と完全一致。車描画パッチも保持。実際のブラウザによる全体プレイは未実施。
+- Claudeは単一HTMLに `require('./assets/diner/outdoor/river-render-patch.js')(html)` を適用。描画以外の機構・後ろの小屋・木の数・配置は未変更。アンカーが変わっていたら描画だけ手動統合。
