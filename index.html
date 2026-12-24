@@ -966,6 +966,7 @@ body.inroom #helpBtn[data-active="1"]{background:#834127}
 #chores .jobs{display:grid;grid-template-columns:1fr 1fr;gap:6px}#chores .jobs label{margin:0;padding:6px 8px;min-height:52px;display:grid;grid-template-columns:auto 1fr;column-gap:8px;row-gap:0;align-items:center}
 #chores .jobs input{grid-row:1/3}#chores .jobs b{font-size:15px;align-self:end}#chores .jobs span{font-size:12px;align-self:start;white-space:nowrap}
 #skill mark{background:#c0402c;color:#fff6e0;font-size:14px;padding:2px 7px;border-radius:4px;margin-left:4px}
+#chores .how{border:2px solid #be8345;border-radius:6px;padding:9px 10px;margin-bottom:10px;background:#fff4dc}#chores .how>b{font-size:16px;color:#235244}#chores .how p{margin:2px 0 8px;font-size:13px}#chores .how>button{width:100%;min-height:44px;margin-top:8px;font-size:16px;background:#225946;color:#fff8da;border-color:#194031}
 #chores label.lock{background:#e9dcc2;border-style:dashed;cursor:default}#chores label.lock b{opacity:.55}
 #dishReport{border-top:1px dashed #b98d56;padding-top:8px;margin-top:10px;font-size:12px;line-height:1.6;color:#69462a}
 #dishReport strong{display:block;font-size:13px;color:#205342}
@@ -975,10 +976,11 @@ body.inroom #helpBtn[data-active="1"]{background:#834127}
 <header><h2 id="workTitle">お手伝い</h2><button id="backHelp">とじる</button></header>
 <section>
 <div id="skill"><b id="skillLv"></b><span id="skillPt"></span><i><u id="skillBar"></u></i><small id="skillNext"></small></div>
-<p>自動でやる仕事を選んでね。<br>選ばなかった仕事はママにおまかせ。</p>
+<div class="how"><b>自分で 手伝う</b><p>会計・洗い物・配膳・下膳の そばに 行ってね。おそいと ママが やってくれるよ。</p><button id="byHand">自分で 手伝う</button></div>
+<div class="how"><b>自動で 手伝う</b><p>やる しごとを えらんでね。レベルで ふえるよ。</p>
 <div class="jobs">
 <label><input type="checkbox" id="hPay" checked><b>会計</b><span>レジでお金を受け取る</span></label>
-<label><input type="checkbox" id="hWash" checked><b>皿洗い</b><span>流しで洗って、水を切る</span></label>
+<label><input type="checkbox" id="hWash" checked><b>洗い物</b><span>流しで洗って、水を切る</span></label>
 <label><input type="checkbox" id="hClear" checked><b>下膳</b><span>器を下げて、台を拭く</span></label>
 <label><input type="checkbox" id="hServe" checked><b>配膳</b><span></span></label>
 <label><input type="checkbox" id="hOrder" checked><b>注文取り</b><span></span></label>
@@ -987,10 +989,11 @@ body.inroom #helpBtn[data-active="1"]{background:#834127}
 <label><input type="checkbox" id="hPlate" checked><b>盛りつけ</b><span></span></label>
 </div>
 <div class="row"><b>下膳する場所</b><select aria-label="下膳する場所" id="clearSide"><option value="near">近いほう</option><option value="hall">お客さん側</option><option value="kitchen">カウンター内</option></select></div>
+<button id="goHelp">自動で 手伝う</button></div>
 <div id="dishReport"><strong>お皿・ご飯茶碗・汁椀　各10個</strong><span id="stockCount"></span><br>3組以上洗えたら、手が空いたときにまとめて戻すよ。</div>
 <small id="workNote">途中でも「お手伝い中」から変更できます。</small>
 </section>
-<footer><button id="endHelp" hidden>やめる</button><button id="byHand">自分で動く</button><button id="goHelp">自動で手伝う</button></footer>
+<footer><button id="endHelp" hidden>やめる</button></footer>
 </dialog>
 
 
@@ -3078,7 +3081,7 @@ function jobWash(m){return washJobs(m)}
 const kitOnly=(m,c)=>m.i||D.staff.length<2||RS.seats[c.seat].k==='c'||c.pat>20;
 const WORK={
   pay:(m,by,set,main)=>{const L=D.cust.filter(c=>c.st==='topay'||c.st==='pay').sort((a,b)=>a.q-b.q),c=L[0];if(c&&!c.serving&&(assigned('pay')?false:S.help&&!HLP.auto?c.rw>12||L.length>2:main||c.rw>5))set('pay',c,jobPay)},
-  serve:(m,by,set)=>{if(!assigned('serve'))set('serve',by(c=>c.tr&&c.tr.bowls&&(!S.help||HLP.auto||!canHelp('serve')||S.t-c.tr.at>3.5)&&kitOnly(m,c)),jobServe)},
+  serve:(m,by,set)=>{if(!assigned('serve'))set('serve',by(c=>c.tr&&c.tr.bowls&&(!S.help||HLP.auto||S.t-c.tr.at>10)&&kitOnly(m,c)),jobServe)},
   bowls:(m,by,set)=>set('bowls',by(c=>c.tr&&c.tr.fish&&!c.tr.bowls),jobBowls),
   fish:(m,by,set)=>assigned('plate')||set('fish',by(c=>c.tr&&c.tr.set&&!c.tr.fish),jobFish),
   tray:(m,by,set)=>set('tray',freeTray()>=0&&by(c=>fireDone(c)&&!c.tr),jobTray),
@@ -3088,8 +3091,8 @@ const WORK={
   cook:(m,by,set)=>set('cook',by(c=>c.st==='wait'&&(!assigned('prep')||c.prep||c.t>8)&&!c.fire&&!c.tr&&freeFire(c.dish.at)),jobCook),
   cookU:(m,by,set)=>set('cook',by(c=>c.st==='wait'&&(!assigned('prep')||c.prep||c.t>8)&&c.pat>PATM*.5&&!c.fire&&!c.tr&&freeFire(c.dish.at)),jobCook),/* 長く まっている 人が いたら 先に つくる */
   clearW:(m,by,set)=>{if(D.cust.some(c=>c.st==='bench'))WORK.clear(m,by,set)},/* まっている人が いたら 先に かたづける */
-  clear:(m,by,set)=>{if(assigned('clear'))return;const i=RS.seats.findIndex((s,i)=>s.dirty&&!s.cl&&S.t-(s.freedAt??-1)>(S.help&&!HLP.auto?3.5:.42)&&kitOnly(m,{seat:i}));if(i>=0)set('clear',null,m=>jobClear(m,i))},
-  wash:(m,by,set)=>{if(!assigned('wash')&&HLP.task?.kind!=='wash'&&D.dirty>0&&!D.staff.some(o=>o.job&&o.job.k==='wash'))set('wash',null,jobWash)}};
+  clear:(m,by,set)=>{if(assigned('clear'))return;const i=RS.seats.findIndex((s,i)=>s.dirty&&!s.cl&&S.t-(s.freedAt??-1)>(S.help&&!HLP.auto?12:.42)&&kitOnly(m,{seat:i}));if(i>=0)set('clear',null,m=>jobClear(m,i))},
+  wash:(m,by,set)=>{if(!assigned('wash')&&!(S.help&&!HLP.auto&&D.dirty<6)&&/* 自分で 動く ときは 6組 たまるまで のこして おく */HLP.task?.kind!=='wash'&&D.dirty>0&&!D.staff.some(o=>o.job&&o.job.k==='wash'))set('wash',null,jobWash)}};
 const ROLE={solo:'pay serve bowls fish tray cookU order water clearW cook clear wash',/* ママ ひとり */
   cook:'fish tray cook bowls serve pay order water clearW clear wash',/* ママ（バイトが いるとき）：料理と 配膳台 */
   hall:'pay serve order water clearW clear wash bowls tray fish cook',/* バイト1：配膳・注文・お会計 */
@@ -3937,7 +3940,7 @@ const hSay=(t,d=1.6)=>{S.say=t;S.sayT=d};
 const gapX=x=>x>CTR1-1&&x<CTR2+1;
 const payCust=()=>D.cust.find(c=>c.st==='pay'&&!c.paidF);
 const HLP={i:0,cut:null,auto:false,pay:true,wash:true,clear:true,serve:true,order:true,prep:true,guide:true,plate:true,side:'near',task:null,walk:false,goal:null,path:[],tally:{pay:0,wash:0,clear:0,serve:0,order:0,prep:0,guide:0,plate:0},avoid:0};
-const duties={pay:'会計',wash:'皿洗い',clear:'下膳',serve:'配膳',order:'注文取り',prep:'仕込み',guide:'ご案内',plate:'盛りつけ',all:'ぜんぶの しごと'};
+const duties={pay:'会計',wash:'洗い物',clear:'下膳',serve:'配膳',order:'注文取り',prep:'仕込み',guide:'ご案内',plate:'盛りつけ',all:'ぜんぶの しごと'};
 /* お手伝いの レベル：しごと 1つで 1ポイント（save.hp）。5レベルごとに 新しい しごとを おぼえて、つぎの 5レベルで それが 早くなる。
    sec＝1回に かかる 秒（おぼえた とき → さいごの レベル） */
 const HELP_MAX=100,HELP_LV=[{lv:1,k:'pay',sec:[6.4,5.2,4,2.7,.9]},{lv:5,k:'wash',sec:[8,6.6,5.3,4,2.8,1.4]},{lv:10,k:'clear',sec:[4.6,3.9,3.2,2.6,2,1.5,1.35,1.2,1.05,.9,.8]},{lv:15,k:'clear',more:1},{lv:20,k:'serve',sec:[3.6,3,2.5,2,1.5,1.1]},{lv:25,k:'all',more:1},{lv:30,k:'all',hold:2},
@@ -3947,12 +3950,12 @@ const HELP_MAX=100,HELP_LV=[{lv:1,k:'pay',sec:[6.4,5.2,4,2.7,.9]},{lv:5,k:'wash'
 const helpNeed=l=>l<20?4+4*l:Math.round(130*(l/20)**1.6);
 const HELP_PT=[0];for(let l=1;l<HELP_MAX;l++)HELP_PT.push(HELP_PT[l-1]+helpNeed(l));
 const HELP_JOB=HELP_LV.filter(h=>h.sec);
-const helpLv=()=>HELP_PT.filter(p=>(save.hp||0)>=p).length,helpOf=k=>HELP_JOB.find(h=>h.k===k),canHelp=k=>helpLv()>=helpOf(k).lv;
+const helpLv=()=>HELP_PT.filter(p=>(save.hp||0)>=p).length,helpOf=k=>HELP_JOB.find(h=>h.k===k),canHelp=k=>helpLv()>=helpOf(k).lv,BASIC=['pay','wash','serve','clear'],canDo=k=>canHelp(k)||!HLP.auto&&BASIC.includes(k);/* canHelp＝自動で できる、canDo＝いまの やり方（自動・自分）で できる */
 const helpSec=k=>{const h=helpOf(k);return h.sec[Math.max(0,Math.min(h.sec.length-1,helpLv()-h.lv))]},helpHold=()=>HELP_LV.filter(h=>h.hold&&h.lv<=helpLv()).pop()?.hold||1;/* 下膳で いちどに 重ねて もてる 数 */
 /* レベル25から：歩くのも しごとも ぜんぶ 早くなる（30まで しっかり、そのあと 100まで すこしずつ）。かかる 時間に かける 数 */
 const helpAll=()=>{const l=helpLv();return l<25?1:l<=30?1-.07*(l-24):.58-.0018*(l-30)};
 /* レベル lv に なると 何が あるか */
-const isStar=()=>helpLv()>=HELP_MAX,helpNews=(lv,end)=>{if(lv===HELP_MAX)return '称号「看板息子」'+(end?'を もらった！':'が もらえるよ');const h=HELP_JOB.find(h=>h.lv===lv);if(h)return `「${duties[h.k]}」を おぼえ`+(end?'た':'るよ');const up=HELP_LV.find(h=>h.lv===lv&&h.hold);if(up)return `お皿を ${up.hold}つ 重ねて 下膳でき`+(end?'るようになった':'るよ');const now=HELP_LV.filter(h=>h.lv<lv||h.more&&h.lv===lv).pop();return `「${duties[now.k]}」が 早くな`+(end?'った':'るよ')};
+const isStar=()=>helpLv()>=HELP_MAX,helpNews=(lv,end)=>{if(lv===HELP_MAX)return '称号「看板息子」'+(end?'を もらった！':'が もらえるよ');const h=HELP_JOB.find(h=>h.lv===lv);if(h)return BASIC.includes(h.k)?`自動でも「${duties[h.k]}」が でき`+(end?'るようになった':'るよ'):`「${duties[h.k]}」を おぼえ`+(end?'た':'るよ');const up=HELP_LV.find(h=>h.lv===lv&&h.hold);if(up)return `お皿を ${up.hold}つ 重ねて 下膳でき`+(end?'るようになった':'るよ');const now=HELP_LV.filter(h=>h.lv<lv||h.more&&h.lv===lv).pop();return `「${duties[now.k]}」が 早くな`+(end?'った':'るよ')};
 function helpPt(){
  const old=helpLv();save.hp=(save.hp||0)+1;
  const lv=helpLv();
@@ -3966,14 +3969,14 @@ function helpSkill(){
  $('skillBar').style.width=(n?Math.round((pt-a)/(n-a)*100):100)+'%';
  $('skillNext').textContent=n?`あと ${(n-pt).toLocaleString()}ポイントで `+helpNews(lv+1):'ぜんぶ おぼえたよ！';
  for(const h of HELP_JOB){const c=$('h'+h.k[0].toUpperCase()+h.k.slice(1)),ok=lv>=h.lv,s=c.parentNode.querySelector('span');c.disabled=!ok;if(!ok)c.checked=false;
-  const n=1+Math.round(4*Math.min(1,(lv-h.lv)/(h.sec.length-1)));s.innerHTML=ok?`<em>${'★'.repeat(n)}${'☆'.repeat(5-n)}</em>${h.k==='clear'&&helpHold()>1?` ${helpHold()}つ重ね`:''}`:`レベル${h.lv}で おぼえる`;c.parentNode.classList.toggle('lock',!ok)}
+  const n=1+Math.round(4*Math.min(1,(lv-h.lv)/(h.sec.length-1)));s.innerHTML=ok?`<em>${'★'.repeat(n)}${'☆'.repeat(5-n)}</em>${h.k==='clear'&&helpHold()>1?` ${helpHold()}つ重ね`:''}`:`レベル${h.lv}から`;c.parentNode.classList.toggle('lock',!ok)}
  $('clearSide').parentNode.hidden=!canHelp('clear')
 }
 const assigned=k=>!!(ROOM&&S.help&&HLP.auto&&HLP[k]);
 const activeHelp=()=>!!(S.help&&(HLP.auto||HLP.task));
 const sinkTaken=()=>HLP.task?.station;
 const rack=()=>ST.sink[0];
-const totals=()=>HELP_JOB.filter(h=>canHelp(h.k)).map(h=>duties[h.k]+' '+HLP.tally[h.k]).join('　');
+const totals=()=>HELP_JOB.filter(h=>canDo(h.k)||HLP.tally[h.k]).map(h=>duties[h.k]+' '+HLP.tally[h.k]).join('　');
 function helpMenu(){
  if(!ROOM||!S.started||keiOpen()||$('chores').open)return;
  au();S.joy=null;S.keys={};if(!S.help)S.fy=1;
@@ -3981,7 +3984,7 @@ function helpMenu(){
  helpSkill();
  $('clearSide').value=HLP.side;$('endHelp').hidden=!S.help;
  $('workNote').textContent=S.help?totals()+(HLP.task?'（今の仕事が済んでから変更）':''):'途中でも「お手伝い中」から変更できます。';
- $('goHelp').textContent=S.help?'自動で続ける':'自動で手伝う';
+ $('goHelp').textContent=S.help&&HLP.auto?'自動で つづける':'自動で 手伝う';$('byHand').textContent=S.help&&!HLP.auto?'自分で つづける':'自分で 手伝う';$('chores').querySelector('footer').hidden=!S.help;
  const v=dishCounts();
  $('stockCount').textContent='配膳台 '+v.ready+'　使用中 '+v.used+'　洗い待ち '+v.dirty+'　水切り '+v.drying+(v.moving?'　運搬中 '+v.moving:'');
  refreshHelp();$('chores').showModal()
@@ -3997,7 +4000,7 @@ function helpOn(auto=true){
  HLP.side=$('clearSide').value;HLP.auto=auto;
  S.help=true;S.keys={};S.joy=null;S.stillAt=null;HLP.goal=null;
  if(start){hSay('てつだうよ！');momSay('ありがとう、たすかる！',2)}
- if(!auto)toast(['レジ','流し','食後の席','配膳台','お客さん','まな板','入口','焼き場'].slice(0,HELP_JOB.filter(h=>helpLv()>=h.lv).length).join('・')+'の そばで 手伝えるよ');
+ if(!auto)toast('そばに 行くと 手伝えるよ：'+HELP_JOB.filter(h=>canDo(h.k)).map(h=>duties[h.k]).join('・'));
  if(sfxOn())SFX.pop()
 }
 function helpOff(){
@@ -4019,11 +4022,11 @@ function helpOff(){
   if(a.carry){D.dirty++;HLP.tally.clear++;helpPt();trayTap();if(a.reserved&&s.dirty==='wipe')s.dirty=null}
   if(a.reserved)s.cl=false
  }
- HLP.task=null;HLP.walk=false;HLP.goal=null;HLP.parking=false;HLP.auto=false;HLP.avoid=0;
+ const sum=totals();HLP.task=null;HLP.walk=false;HLP.goal=null;HLP.parking=false;HLP.auto=false;HLP.avoid=0;
  S.help=false;S.pay=null;S.keys={};S.joy=null;S.fy=1;
  if(ROOM&&S.y<RS.counterY+12){S.x=(CTR1+CTR2)/2;S.y=RS.counterY+14}
- hSay(canHelp('wash')?'今日はお皿を'+HLP.tally.wash+'枚洗ったよ！':'お会計、'+HLP.tally.pay+'人 できたよ！',3);
- toast(totals())
+ hSay(HLP.tally.wash>HLP.tally.pay?'今日はお皿を'+HLP.tally.wash+'枚洗ったよ！':'お会計、'+HLP.tally.pay+'人 できたよ！',3);
+ toast(sum)
 }
 $('helpBtn').onclick=helpMenu;
 $('backHelp').onclick=()=>$('chores').close();
@@ -4040,7 +4043,7 @@ function showHelpUI(){
 function helperLabel(){
  const a=HLP.task;
  if(a?.kind==='return')return '食器を戻す';
- if(a)return ({wipe:'台拭き',drop:'流しへ',scrub:'皿洗い',settle:'会計',collect:'下膳'})[a.phase]||duties[a.kind];
+ if(a)return ({wipe:'台拭き',drop:'流しへ',scrub:'洗い物',settle:'会計',collect:'下膳'})[a.phase]||duties[a.kind];
  return HLP.auto?'自動・待機中':'自分で操作'
 }
 function nextDirty(auto,far){
@@ -4068,7 +4071,7 @@ function claimWork(){
  if((auto?HLP.pay:near(REG.mx,REG.my,17))&&c&&!c.serving&&!c.paidF&&(auto||c.st==='pay')){
   c.serving=true;return {kind:'pay',c,phase:'register'}
  }
- if(canHelp('serve')&&(!auto||HLP.serve)){
+ if(canDo('serve')&&(!auto||HLP.serve)){
   const v=D.cust.filter(v=>v.tr?.bowls&&!v.serving&&(auto||near(PASS.tr[v.tr.i].x,K2,17))).sort((a,b)=>(a.tr.at||0)-(b.tr.at||0))[0];
   if(v){v.serving=true;return {kind:'serve',c:v,phase:'pass'}}
  }
@@ -4091,9 +4094,9 @@ function claimWork(){
   if(v){v.serving=true;return {kind:'prep',c:v,phase:'tank',board:e.id}}
  }}
  const sink=rack();
- const canWash=D.dirty>0&&sink&&canHelp('wash')&&(auto?HLP.wash:near(sink.x,sink.y,19))&&!D.staff.some(m=>m.job?.k==='wash'||m.slot===sink.id);
+ const canWash=D.dirty>0&&sink&&canDo('wash')&&(auto?HLP.wash:near(sink.x,sink.y,19))&&!D.staff.some(m=>m.job?.k==='wash'||m.slot===sink.id);
  if(canWash&&D.dirty>=4)return {kind:'wash',phase:'sink',station:sink.id};
- if(canHelp('clear')&&(!auto||HLP.clear)&&!(auto&&waitStack())){
+ if(canDo('clear')&&(!auto||HLP.clear)&&!(auto&&waitStack())){
   const a=nextDirty(auto);
   if(a)return a
  }
