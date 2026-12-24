@@ -1,5 +1,5 @@
 // Run: node tests/home-check.cjs   (needs Playwright with Chromium)
-// The house behind the diner: its door opens the house (not the diner), all 20 levels are walkable, reforming costs money and is saved, and Mama's day keeps its hours.
+// The house behind the diner: its door opens the house (not the diner), all 20 levels are walkable, reforming costs money and is saved, and Mama's day keeps its hours, and Mama's phone calls ring, are answered or missed.
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),{chromium}=require('playwright');
 const src=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),boot="ui();setMode('idle');last=performance.now();requestAnimationFrame(loop)";
 if(src.split(boot).length!==2)throw Error('boot line not found');
@@ -30,6 +30,11 @@ const check=(ok,msg)=>{if(!ok){failed=true;console.log('NG',msg)}};
         if(o.home!==null&&save.clock<9){if(o.shop===null&&MH.st==='shop')o.shop=h();if(o.open===null&&MH.sign)o.open=h()}}
       o.sold=D.sold;return JSON.stringify(o)})()`)));
     console.log(JSON.stringify(r));check(r.sold>0,'the diner still sells');check(r.shut>=14&&r.home>=14&&r.home<16,'Mama shuts the diner and is home after 14');check(r.shop>=6&&r.shop<=6.8,'back in the kitchen about 6:30');check(r.open>6.5&&r.open<7.1,'sign is turned by 7')};
-  await Promise.all([house(),day()]);
+  const phone=async()=>{const p=await open();
+    const r=JSON.parse(await p.evaluate(()=>EV(`(()=>{requestAnimationFrame=()=>0;startGame();save.vol=0;save.intro=1;S.lying=false;S.mode='idle';save.stock=[];save.clock=8;S.x=11*T;S.y=100*T;const o={},run=n=>{for(let i=0;i<n;i++)update(1/30)};delete save.phoneHi;run(260);o.hi=PH.ring>0&&PH.why;PH.ring=0;run(2);
+      run(5);o.ring=PH.ring>0&&PH.why;phOpen();run(30);o.scr=PH.scr;phAct('send');for(let i=0;i<8;i++){run(5);phAct('ok')}o.after=PH.scr;phAct('end');run(30);o.shut=!PH.open;run(60);o.again=PH.ring>0;
+      D.cust=[];save.clock=18.05;MH.st='home';run(5);o.dinner=PH.ring>0&&PH.why;run(30*14);o.miss=PH.miss;phOpen();run(30);phAct('1');phAct('1');o.back=PH.scr;phAct('end');phAct('1');phAct('1');o.dial=PH.scr;run(70);o.talk=PH.scr;return JSON.stringify(o)})()`)));
+    console.log(JSON.stringify(r));check(r.hi==='hi','the first call comes soon after going out');check(r.ring==='fish'&&r.scr==='ring'&&r.after==='menu'&&r.shut&&!r.again,'Mama calls once when fish run low');check(r.dinner==='dinner'&&r.miss==='dinner'&&r.back==='talk','a missed call can be returned');check(r.dial==='dial'&&r.talk==='talk','calling Mama')};
+  await Promise.all([house(),day(),phone()]);
   check(!errors.length,errors.join('; '));console.log(failed?'FAILED':'OK');await b.close();server.close();process.exit(failed?1:0)
 })().catch(e=>{console.error(e);process.exit(1)});
