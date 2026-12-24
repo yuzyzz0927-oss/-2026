@@ -45,9 +45,9 @@ const check=(ok,msg)=>{if(!ok){failed=true;console.log('NG',msg)}};
       D.cust=[];save.clock=18.05;MH.st='home';run(5);o.dinner=PH.ring>0&&PH.why;run(30*14);o.miss=PH.miss;phOpen();run(30);phAct('1');phAct('1');o.back=PH.scr;phAct('end');phAct('1');phAct('1');o.dial=PH.scr;run(70);o.talk=PH.scr;return JSON.stringify(o)})()`)));
     console.log(JSON.stringify(r));check(r.hi==='hi','the first call comes soon after going out');check(r.ring==='fish'&&r.scr==='ring'&&r.after==='menu'&&r.shut&&!r.again,'Mama calls once when fish run low');check(r.dinner==='dinner'&&r.miss==='dinner'&&r.back==='talk','a missed call can be returned');check(r.dial==='dial'&&r.talk==='talk','calling Mama')};
   const names=async()=>{const p=await open(),E=s=>p.evaluate(s=>EV(s),s);
-    await E("delete save.named;startGame();0");await p.fill('#nmShop','  ゆず<亭>  ');await p.fill('#nmHero','ゆず');await p.click('#nmOk');await p.reload();await p.waitForFunction(()=>window.EV);
+    const asked=await E("delete save.named;startGame();const o=$('modal').classList.contains('show');openNames();o");await p.fill('#nmShop','  ゆず<亭>  ');await p.fill('#nmHero','ゆず');await p.click('#nmOk');await p.reload();await p.waitForFunction(()=>window.EV);
     const r=await E("(()=>{const o=[shopName(),heroName(),HI()];startGame();o.push($('modal').classList.contains('show'));openNames();o.push($('nmShop').value);$('nmShop').value=' ';saveNames();o.push(shopName());return o})()");
-    console.log(JSON.stringify(r));check(r[0]==='ゆず<亭>'&&r[1]==='ゆず'&&r[2].includes('ゆず')&&r[3]===false&&r[4]==='ゆず<亭>'&&r[5]==='ママの食堂','names are asked once, kept and shown as typed')};
+    console.log(JSON.stringify(r));check(r[0]==='ゆず<亭>'&&r[1]==='ゆず'&&r[2].includes('ゆず')&&r[3]===false&&r[4]==='ゆず<亭>'&&r[5]==='川辺食堂'&&asked===false,'names are never asked at start, kept and shown as typed')};
   await Promise.all([house(),day(),phone(),names()]);
   check(!errors.length,errors.join('; '));console.log(failed?'FAILED':'OK');await b.close();server.close();process.exit(failed?1:0)
 })().catch(e=>{console.error(e);process.exit(1)});
