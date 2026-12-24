@@ -7,7 +7,7 @@ const pre=`
 const T=16,COLS=30,ROOM=false,TW={din:{x:16,y:1600,w:128,h:48}},S={t:0,help:false,started:true,mode:'idle',x:0,y:0};
 const save={c:{},clock:12,shop:1,hire:0,fire:0,prep:0};
 const FISH=[{n:'ヤマメ',min:10,max:30},{n:'ウナギ',min:10,max:60},{n:'ギギ',min:10,max:30}];
-const price=()=>100,persist=()=>{},sfxOn=()=>false,toast=()=>{},todOf=()=>1,SFX={};
+const price=()=>100,pickLook=()=>0,persist=()=>{},sfxOn=()=>false,toast=()=>{},todOf=()=>1,SFX={};
 `;
 const post=`
 let cases=0;
