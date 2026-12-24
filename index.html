@@ -2614,7 +2614,7 @@ function kitSet(){KSLOT={};for(let i=0;i<KB0;i++){KSLOT['bR'+i]={x:XR-10-i*20,dy
   for(const L of['aL','aR'])for(let i=0,o=0;i<KA0;i++){const w=kit.sink===L+i?40:20;KSLOT[L+i].x=L==='aR'?XR-o-w/2:T+o+w/2;o+=w}
   EQ=ids.filter(id=>kit[id]).map(id=>{const q=KSLOT[kit[id]];return{id,k:kindOf(id),q:kit[id],x:q.x,dy:q.dy,y:q.dy?K2:K1}});
   for(const k of['sink','prep','miso','rice'])ST[k]=EQ.filter(e=>e.k===k);
-  const n=KCOL;PASS.x=(T+XR)/2;PASS.w=(n+1)*20;PASS.tr=[];for(let i=0;i<n*2;i++)PASS.tr.push({x:PASS.x-n*10+20+(i>>1)*20,y:i%2?63.5:71.5})}
+  const n=KCOL;PASS.x=(T+XR)/2;PASS.w=(n+1)*20;/* 左＝お盆の山、まん中＝おぼんを たてに 3つ、右はし＝お皿・茶わん・おわん */PASS.tr=[72.4,64.6,56.8].map(y=>({x:PASS.x+5,y}))}
 let SEAT_STEPS=1;/* 席を 何段階まで つかうか。いまは 1＝はじめの 3席だけ（2026-12-24 ゆず）。SHOP.length に すると 22席まで ふやせる。セーブの save.shop は かえない */
 const shopLv=()=>Math.max(1,Math.min(SEAT_STEPS,save.shop||1)),shopNow=()=>SHOP[shopLv()-1];
 /* テーブルを おく じゅん（1つに 2席）。右の 2つめから 下は レジ。あいだと まん中の 通り道は いつも あける */
@@ -3969,8 +3969,8 @@ function dishCounts(){
  const ready=D.shelf,dirty=D.dirty,drying=D.cleanDishes,moving=D.haul;
  return {ready,dirty,drying,moving,used:TABLEWARE-ready-dirty-drying-moving}
 }
-const dishBay=()=>PASS.x+6;
-const dishSlots=()=>[[PASS.x-3,56.7],[PASS.x+6,56.7],[PASS.x+15,56.7]];
+const dishBay=()=>PASS.x+24,DISH_STEP=.45;/* 1まい かさねた ときの 高さ */
+const dishSlots=()=>[[PASS.x+24,59.4],[PASS.x+24,66.5],[PASS.x+24,73.3]];/* 右はしに おくから お皿・茶わん・おわん */
 function rinseDone(){
  D.dirty--;D.cleanDishes++;
  if(ROOM&&sfxOn())bell(1340,0,.025,.28)
@@ -4060,14 +4060,15 @@ function dishPiece(i,x,y,dirty=false){
  }else bowlPixel(i===1?'rice':'soup',x,y,dirty)
 }
 function passDishShelf(){
- const r=PASS.x-10;
- dMark(r,53.5,32,6.5,'#3a2418');dMark(r+.5,54,31,4.7,'#9d7350');
- dMark(r+.5,58.5,31,.8,'#e5b274');
+ const r=PASS.x+19;
+ dMark(r,53.3,10.4,22.5,'#3a2418');dMark(r+.5,53.8,9.4,21.5,'#9d7350');dMark(r+.5,53.8,9.4,.6,'#c99560');
+ for(const y of [61.2,68.4])dMark(r+.5,y,9.4,.6,'#6b4a30');
+ dMark(r+.5,74.9,9.4,.6,'#e5b274');
  const n=D.shelf+(stowing()?D.haul:0);
  const spots=dishSlots();
  for(let i=0;i<3;i++){
   const [x,y]=spots[i];
-  for(let j=0;j<n;j++)dishPiece(i,x,y-j*.8)
+  for(let j=0;j<n;j++)dishPiece(i,x,y-j*DISH_STEP)
  }
 }
 function cleanLoad(x,y,dir,phase,t,empty){
@@ -4084,8 +4085,8 @@ function cleanLoad(x,y,dir,phase,t,empty){
   for(let i=0;i<3;i++){
    const f=stow?momEase((t-.035-i*.29)/.29):0;
    const xx=lerpD(tx+(i-1)*5.2,loc[i][0],f);
-   const yy=lerpD(ty-.55-(D.haul-1)*.51,loc[i][1]-D.shelf*.8,f)-4*arc01(f);
-   for(let j=0;j<D.haul;j++)dishPiece(i,xx,yy-j*lerpD(.57,.8,f));
+   const yy=lerpD(ty-.55-(D.haul-1)*.51,loc[i][1]-D.shelf*DISH_STEP,f)-4*arc01(f);
+   for(let j=0;j<D.haul;j++)dishPiece(i,xx,yy-j*lerpD(.57,DISH_STEP,f));
    if(stow&&f>.68&&f<1)twinkle(xx+2.7,yy-2,(f-.68)/.32)
   }
  }
@@ -4183,7 +4184,7 @@ function familyPlayer(ox,oy,camX,camY){
  const sway=phase==='scrub'?beat.swing*beat.rub*.78:phase==='unload'?-8*arc01(t):phase==='takeClean'?9*arc01(t):0;
  const X=pxSnap(ox+lerpD(S.x+HLP.avoid,table?seat.tx+follow-1:S.x,lean)+sway);
  const Y=pxSnap(oy+lerpD(S.y,table?seat.ty-face*(phase==='wipe'?8.3:10.1):S.y,lean)-shift*(phase==='scrub'?10:6)+(phase==='scrub'?beat.rub*.55*Math.sin(47*t):phase==='stow'||phase==='stack'?3:0));
- const q=1.5,behind=face<0||a?.carry&&S.fy<0||phase==='unload'||phase==='scrub';
+ const q=1,behind=face<0||a?.carry&&S.fy<0||phase==='unload'||phase==='scrub';
  const body=()=>{g.save();g.imageSmoothingEnabled=false;g.translate(X,Y+7);g.scale(q,q-.24*bow-.13*lean);g.translate(-X,-Y-7);
  drawPlayer(X,Y,camX,camY);g.restore()};
  const behindLoad=a?.kind==='return'&&S.fy<0;
@@ -4197,14 +4198,14 @@ function familyPlayer(ox,oy,camX,camY){
   if(behindLoad)body();return
  }
  const arm=(x,y,side)=>{
-  const xx=X+side*4,yy=Y+.5;
+  const xx=X+side*2.8,yy=Y+2.3;
   [x,y]=wrist(xx,yy,x,y,7.1);
   const flex=1-Math.min(1,Math.hypot(x-xx,y-yy)/7.1);
   const ex=lerpD(xx,x,.48)+side*(.45+flex*1.2),ey=lerpD(yy,y,.48)+.8+flex;
-  for(const [w,col]of[[3.4,'#2e1d14'],[2,'#ffbd76']]){
+  for(const [w,col]of[[2.6,'#2e1d14'],[1.5,'#ffbd76']]){
    dLine(xx,yy,ex,ey,w,col);dLine(ex,ey,x,y,w,col)
   }
-  dMark(x-1.5,y-1.5,3,3,'#382019');dMark(x-1,y-1,2,2,'#ffd090');
+  dMark(x-1.25,y-1.25,2.5,2.5,'#382019');dMark(x-.75,y-.75,1.5,1.5,'#ffd090');
   return [x,y]
  };
  if(phase==='settle'){
@@ -4264,7 +4265,7 @@ function familyPlayer(ox,oy,camX,camY){
    dMark(hx-1.25,hy-1.25,2.5,2.5,'#3a2018');dMark(hx-1,hy-1,2,2,'#ffc783')
   }
  }
- if(phase==='scrub')washingArms(X,Y,t,D.dirty>=3);
+ if(phase==='scrub'){g.save();g.translate(X,Y+7);g.scale(.72,.72);g.translate(-X,-Y-7);washingArms(X,Y,t,D.dirty>=3);g.restore()}
  if(behind)body();
  if(phase==='scrub'||phase==='settle'){
   dMark(X-7,Y+9,14,2,'#281b14');dMark(X-6.5,Y+9.5,13*t,1,'#ffdf70')
@@ -4955,7 +4956,7 @@ function drawRoom(){
   if(!S.help){const x=(CTR1+CTR2)/2,y=RS.counterY+2+Math.sin(S.t*3);R(x-9.5,y-4.5,19,9,INK);R(x-9,y-4,18,8,'#3e8a6a');tx('手伝う',x,y+.3,5.6,'#fffaf0')}
   else if(S.pay){}
   else if(!S.pay&&payCust()){const y=REG.my+Math.sin(S.t*6)*2;tx('▼',REG.mx,y-4,10,'#ffd45a');tx('お会計',REG.mx,y-13,7,'#7a2a10')}
-  if(S.sayT>0&&S.say)bub(S.say,S.x,S.y-24);
+  if(S.sayT>0&&S.say)bub(S.say,S.x,S.y-18);
   /* ふきだし */
   for(const c of IN)if(c.sayT>0)bub(c.say,c.x,c.y-(c.st==='wait'?41:c.st==='eat'&&RS.seats[c.seat]?.d==='u'?39:23));
   for(const m of D.staff)if(m.sayT>0&&m.say)bub(m.say,m.x,m.y-(newArt&&m===D.mom?25:20));
