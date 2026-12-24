@@ -1,0 +1,11 @@
+const fs=require('fs');
+const cp=require('child_process');
+const path=require('path');
+process.chdir(__dirname);
+cp.execFileSync('python3',['restore_kitchen_v7.py'],{stdio:'inherit'});
+const patch=require('./assets/diner/outdoor/car-render-patch.js');
+const river=require('./assets/diner/outdoor/river-render-patch.js');
+const html=fs.readFileSync('kitchen-test-v7.html','utf8');
+const url='data:image/png;base64,'+fs.readFileSync('assets/diner/outdoor/cars.png').toString('base64');
+fs.writeFileSync('kitchen-test-v7-car-art.html',river(patch(html,url)));
+console.log('Created kitchen-test-v7-car-art.html');
