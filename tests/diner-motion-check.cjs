@@ -15,7 +15,7 @@ const check=(ok,msg)=>{if(!ok){failed=true;console.log('NG',msg)}};
     await p.goto(url);await p.waitForFunction(()=>window.EV);return p};
   const ev=(p,s)=>p.evaluate(s=>EV(s),s);
   const serve=async([level,hire])=>{const p=await open();const r=await ev(p,`(()=>{
-    requestAnimationFrame=()=>0;startGame();save.vol=0;SEAT_STEPS=SHOP.length;save.shop=level=${level};save.hire=${hire};save.fire=2;save.prep=1;save.stock=Array.from({length:40},(_,i)=>({f:i%8,s:20}));
+    requestAnimationFrame=()=>0;save.named=1;startGame();save.vol=0;SEAT_STEPS=SHOP.length;save.shop=level=${level};save.hire=${hire};save.fire=2;save.prep=1;save.stock=Array.from({length:40},(_,i)=>({f:i%8,s:20}));
     layout();staffSet();D.spawnT=0;let lost=0,bad=0,i=0;const sold=D.sold,seats=new Set();
     for(;i<72000;i++){S.t+=1/30;save.clock=10;dinerTick(1/30);carTick(1/30);
       const d=dishCounts();if(d.used<0||Object.values(d).some(v=>v<0||v>TABLEWARE))lost++;

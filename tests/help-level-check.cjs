@@ -12,7 +12,7 @@ const check=(ok,msg)=>{if(!ok){failed=true;console.log('NG',msg)}};
   const run=async level=>{const p=await b.newPage();p.on('pageerror',e=>errors.push(e.message));await p.route(u=>u.hostname!=='127.0.0.1',r=>r.abort());
     await p.goto(`http://127.0.0.1:${server.address().port}/`);await p.waitForFunction(()=>window.EV);
     const r=await p.evaluate(level=>EV(`(()=>{
-      requestAnimationFrame=()=>0;startGame();save.vol=0;save.intro=1;save.clock=10;save.hp=HELP_PT[${level-1}];S.x=DIN.door.x;S.y=DIN.door.y+12;enterRoom();
+      requestAnimationFrame=()=>0;save.named=1;startGame();save.vol=0;save.intro=1;save.clock=10;save.hp=HELP_PT[${level-1}];S.x=DIN.door.x;S.y=DIN.door.y+12;enterRoom();
       helpMenu();$('goHelp').click();let bad=0,drops=0,hold=0;const step=()=>{save.clock=10;save.hp=Math.min(save.hp,HELP_PT[${level}]-1||1e9);while(save.stock.length<9)save.stock.push({f:save.stock.length%8,s:20});update(1/30);
         const d=dishCounts();if(d.used<0||Object.values(d).some(v=>v<0||v>TABLEWARE)||!Number.isFinite(S.x+S.y))bad++;hold=Math.max(hold,HLP.task?.stack?.length||0);for(const c of D.cust)if(c.mood===0&&!c.seen){c.seen=1;drops++}};
       for(let i=0;i<24000;i++)step();const tally={...HLP.tally},sold=D.sold;
