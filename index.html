@@ -15,6 +15,7 @@
 <script src="assets/diner/kitchen-confirmed-v7/part11.js"></script>
 <script src="assets/diner/kitchen-confirmed-v7/part12.js"></script>
 <script src="assets/diner/kitchen-confirmed-v7/part13.js"></script>
+<script src="assets/diner/outdoor/car-render-patch.js"></script>
 <script>
 try {
 const parts=globalThis.__dinerParts;
@@ -23,6 +24,6 @@ const bytes=Uint8Array.from(atob(parts.join("")), c=>c.charCodeAt(0));
 if(bytes.length!==15718418) throw Error("データサイズが一致しません");
 const original=new TextDecoder("utf-8",{fatal:true}).decode(bytes);
 delete globalThis.__dinerParts;
-document.open();document.write(original);document.close();
+document.open();document.write(typeof globalThis.applyDinerCarArt==="function"?globalThis.applyDinerCarArt(original):original);document.close();
 } catch(e) {document.getElementById("loading").textContent="読み込めませんでした。リポジトリ全体を取得し、assetsフォルダと一緒に開いてください。 "+e.message;}
 </script></body></html>
