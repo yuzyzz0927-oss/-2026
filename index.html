@@ -947,6 +947,9 @@ body.inroom #helpBtn[data-active="1"]{background:#834127}
 #skill i{grid-column:1/3;height:12px;border:2px solid #402615;border-radius:4px;background:#e4cfa6;overflow:hidden}#skill u{display:block;height:100%;background:#e8a02c;text-decoration:none}
 #chores #skill small{grid-column:1/3;margin:0;font-size:13px}
 #chores label em{font-style:normal;color:#c9760f;letter-spacing:1px}
+#chores .jobs{display:grid;grid-template-columns:1fr 1fr;gap:6px}#chores .jobs label{margin:0;padding:6px 8px;min-height:52px;display:grid;grid-template-columns:auto 1fr;column-gap:8px;row-gap:0;align-items:center}
+#chores .jobs input{grid-row:1/3}#chores .jobs b{font-size:15px;align-self:end}#chores .jobs span{font-size:12px;align-self:start;white-space:nowrap}
+#skill mark{background:#c0402c;color:#fff6e0;font-size:14px;padding:2px 7px;border-radius:4px;margin-left:4px}
 #chores label.lock{background:#e9dcc2;border-style:dashed;cursor:default}#chores label.lock b{opacity:.55}
 #dishReport{border-top:1px dashed #b98d56;padding-top:8px;margin-top:10px;font-size:12px;line-height:1.6;color:#69462a}
 #dishReport strong{display:block;font-size:13px;color:#205342}
@@ -957,10 +960,16 @@ body.inroom #helpBtn[data-active="1"]{background:#834127}
 <section>
 <div id="skill"><b id="skillLv"></b><span id="skillPt"></span><i><u id="skillBar"></u></i><small id="skillNext"></small></div>
 <p>自動でやる仕事を選んでね。<br>選ばなかった仕事はママにおまかせ。</p>
+<div class="jobs">
 <label><input type="checkbox" id="hPay" checked><b>会計</b><span>レジでお金を受け取る</span></label>
 <label><input type="checkbox" id="hWash" checked><b>皿洗い</b><span>流しで洗って、水を切る</span></label>
 <label><input type="checkbox" id="hClear" checked><b>下膳</b><span>器を下げて、台を拭く</span></label>
-<label><input type="checkbox" id="hServe" checked><b>配膳</b><span>ママの料理を運ぶ</span></label>
+<label><input type="checkbox" id="hServe" checked><b>配膳</b><span></span></label>
+<label><input type="checkbox" id="hOrder" checked><b>注文取り</b><span></span></label>
+<label><input type="checkbox" id="hPrep" checked><b>仕込み</b><span></span></label>
+<label><input type="checkbox" id="hGuide" checked><b>ご案内</b><span></span></label>
+<label><input type="checkbox" id="hPlate" checked><b>盛りつけ</b><span></span></label>
+</div>
 <div class="row"><b>下膳する場所</b><select aria-label="下膳する場所" id="clearSide"><option value="near">近いほう</option><option value="hall">お客さん側</option><option value="kitchen">カウンター内</option></select></div>
 <div id="dishReport"><strong>お皿・ご飯茶碗・汁椀　各10個</strong><span id="stockCount"></span><br>3組以上洗えたら、手が空いたときにまとめて戻すよ。</div>
 <small id="workNote">途中でも「お手伝い中」から変更できます。</small>
@@ -3010,9 +3019,10 @@ const freeFire=k=>EQ.find(e=>(e.k===(k==='g'?'grill':'stove')||e.k==='fire')&&!D
 const atEq=id=>at(()=>{const e=eqOf(id);return[e.x,e.y]},'u');
 /* 配膳台の おぼんの まえ：ちかい ほうの れつから（かべぎわなら 前を むく・カウンターぎわなら うしろを むく） */
 const atPass=(m,c,lane)=>{let y=lane;return{at:()=>{if(!y)y=m.y<66?K1:K2;return[PASS.tr[c.tr.i].x,y]},d:()=>y===K1?'d':'u'}};
-function jobCook(m,c){const q=c.dish,o=c.want,e=freeFire(q.at).id;c.fire={e,k:q.k,o,t:0,dur:5+Math.min(6,o.s/15),on:false};return[
+function jobCook(m,c){const q=c.dish,o=c.want,e=freeFire(q.at).id;c.fire={e,k:q.k,o,t:0,dur:5+Math.min(6,o.s/15),on:false};const pre=c.prep;return[
+  ...(pre?[{skip:()=>true},{...atEq(pre),t:.35,end:()=>{c.prep=null;m.carry='fish'}}]:[
   {st:'tank',d:'r',t:1.5,on:()=>m.net=true,end:()=>{m.net=false;m.carry='fish'}},
-  {st:'prep',d:'u',t:2.6,on:()=>{m.carry=null;m.cut={o,t:0,e:m.slot}},tick:dt=>{const a=momChop(m).done;m.cut.t+=dt;if(ROOM&&sfxOn()&&momChop(m).done!==a)nz(.055,{v:.08,f:780+45*a,q:2})},end:()=>{m.cut=null;m.carry='fish'}},
+  {st:'prep',d:'u',t:2.6,on:()=>{m.carry=null;m.cut={o,t:0,e:m.slot}},tick:dt=>{const a=momChop(m).done;m.cut.t+=dt;if(ROOM&&sfxOn()&&momChop(m).done!==a)nz(.055,{v:.08,f:780+45*a,q:2})},end:()=>{m.cut=null;m.carry='fish'}}]),
   {...atEq(e),t:.7,end:()=>{m.carry=null;c.fire.on=true}},
   {...atEq(e),t:2.4,on:()=>{c.fire.tending={t:0,dur:2.4}},tick:dt=>{c.fire.tending.t+=dt},end:()=>{c.fire.tending=null;c.fire.flipped=true}}]}
 const fireDone=c=>c.fire&&c.fire.on&&c.fire.t>=c.fire.dur;
@@ -3044,13 +3054,13 @@ const WORK={
   pay:(m,by,set,main)=>{const L=D.cust.filter(c=>c.st==='topay'||c.st==='pay').sort((a,b)=>a.q-b.q),c=L[0];if(c&&!c.serving&&(assigned('pay')?false:S.help&&!HLP.auto?c.rw>12||L.length>2:main||c.rw>5))set('pay',c,jobPay)},
   serve:(m,by,set)=>{if(!assigned('serve'))set('serve',by(c=>c.tr&&c.tr.bowls&&(!S.help||HLP.auto||!canHelp('serve')||S.t-c.tr.at>3.5)&&kitOnly(m,c)),jobServe)},
   bowls:(m,by,set)=>set('bowls',by(c=>c.tr&&c.tr.fish&&!c.tr.bowls),jobBowls),
-  fish:(m,by,set)=>set('fish',by(c=>c.tr&&c.tr.set&&!c.tr.fish),jobFish),
+  fish:(m,by,set)=>assigned('plate')||set('fish',by(c=>c.tr&&c.tr.set&&!c.tr.fish),jobFish),
   tray:(m,by,set)=>set('tray',freeTray()>=0&&by(c=>fireDone(c)&&!c.tr),jobTray),
   /* 注文は 手が あいた 人から 取りに いく（お客さんは よばない）。きかれたら、すわって すぐでも 答える */
-  order:(m,by,set)=>set('order',by(c=>['seat','menu','call'].includes(c.st)&&kitOnly(m,c)),jobOrder),
+  order:(m,by,set)=>assigned('order')||set('order',by(c=>['seat','menu','call'].includes(c.st)&&kitOnly(m,c)),jobOrder),
   water:(m,by,set)=>set('water',by(c=>!c.water&&(c.st==='seat'||c.st==='wait')&&kitOnly(m,c)),jobWater),
-  cook:(m,by,set)=>set('cook',by(c=>c.st==='wait'&&!c.fire&&!c.tr&&freeFire(c.dish.at)),jobCook),
-  cookU:(m,by,set)=>set('cook',by(c=>c.st==='wait'&&c.pat>PATM*.5&&!c.fire&&!c.tr&&freeFire(c.dish.at)),jobCook),/* 長く まっている 人が いたら 先に つくる */
+  cook:(m,by,set)=>set('cook',by(c=>c.st==='wait'&&(!assigned('prep')||c.prep||c.t>8)&&!c.fire&&!c.tr&&freeFire(c.dish.at)),jobCook),
+  cookU:(m,by,set)=>set('cook',by(c=>c.st==='wait'&&(!assigned('prep')||c.prep||c.t>8)&&c.pat>PATM*.5&&!c.fire&&!c.tr&&freeFire(c.dish.at)),jobCook),/* 長く まっている 人が いたら 先に つくる */
   clearW:(m,by,set)=>{if(D.cust.some(c=>c.st==='bench'))WORK.clear(m,by,set)},/* まっている人が いたら 先に かたづける */
   clear:(m,by,set)=>{if(assigned('clear'))return;const i=RS.seats.findIndex((s,i)=>s.dirty&&!s.cl&&S.t-(s.freedAt??-1)>(S.help&&!HLP.auto?3.5:.42)&&kitOnly(m,{seat:i}));if(i>=0)set('clear',null,m=>jobClear(m,i))},
   wash:(m,by,set)=>{if(!assigned('wash')&&HLP.task?.kind!=='wash'&&D.dirty>0&&!D.staff.some(o=>o.job&&o.job.k==='wash'))set('wash',null,jobWash)}};
@@ -3492,7 +3502,7 @@ function washingArms(x,y,t,crowded){
  }
 }
 function momStage(m){
- const j=m.job;if(!j||!m.on||m.walk)return '';
+ const j=m.job;if(!j||!m.on||m.walk||j.k==='cook'&&j.i===1&&!m.cut)return '';
  return ({cook:['net','cut','heat','tend'],fish:['plate','set'],tray:['wood','woodSet'],bowls:['mini','rice','soup','unpack','returnMini'],serve:['get','serve'],water:['fill','water'],clear:['clear','wipe','drop'],wash:['wash'],restock:['takeClean','stow','stack'],order:['ask','listen'],pay:['bill','change','thanks']})[j.k]?.[j.i]||''
 }
 function momTime(m){return momUnit(m.t/(m.job?.steps[m.job.i]?.t||1))}
@@ -3767,11 +3777,13 @@ function workerTick(m,dt0){const dt=dt0*(1+0.04*(shopLv()-1));if(m.sayT>0)m.sayT
 const hSay=(t,d=1.6)=>{S.say=t;S.sayT=d};
 const gapX=x=>x>CTR1-1&&x<CTR2+1;
 const payCust=()=>D.cust.find(c=>c.st==='pay'&&!c.paidF);
-const HLP={auto:false,pay:true,wash:true,clear:true,serve:true,side:'near',task:null,walk:false,goal:null,path:[],tally:{pay:0,wash:0,clear:0,serve:0},avoid:0};
-const duties={pay:'会計',wash:'皿洗い',clear:'下膳',serve:'配膳',all:'ぜんぶの しごと'};
+const HLP={i:0,cut:null,auto:false,pay:true,wash:true,clear:true,serve:true,order:true,prep:true,guide:true,plate:true,side:'near',task:null,walk:false,goal:null,path:[],tally:{pay:0,wash:0,clear:0,serve:0,order:0,prep:0,guide:0,plate:0},avoid:0};
+const duties={pay:'会計',wash:'皿洗い',clear:'下膳',serve:'配膳',order:'注文取り',prep:'仕込み',guide:'ご案内',plate:'盛りつけ',all:'ぜんぶの しごと'};
 /* お手伝いの レベル：しごと 1つで 1ポイント（save.hp）。5レベルごとに 新しい しごとを おぼえて、つぎの 5レベルで それが 早くなる。
    sec＝1回に かかる 秒（おぼえた とき → さいごの レベル）、need＝その あいだの 1レベルに いる ポイント */
-const HELP_MAX=100,HELP_LV=[{lv:1,k:'pay',need:4,sec:[6.4,5.2,4,2.7,.9]},{lv:5,k:'wash',need:8,sec:[8,6.6,5.3,4,2.8,1.4]},{lv:10,k:'clear',need:12,sec:[4.6,3.9,3.2,2.6,2,1.5,1.35,1.2,1.05,.9,.8]},{lv:15,k:'clear',need:14,more:1},{lv:20,k:'serve',need:16,sec:[3.6,3,2.5,2,1.5,1.1]},{lv:25,k:'all',need:20,more:1},{lv:30,k:'all',need:24,hold:2},{lv:55,k:'all',need:30,hold:3},{lv:80,k:'all',need:40,hold:4},{lv:100,k:'all',need:0,hold:5}];
+const HELP_MAX=100,HELP_LV=[{lv:1,k:'pay',need:4,sec:[6.4,5.2,4,2.7,.9]},{lv:5,k:'wash',need:8,sec:[8,6.6,5.3,4,2.8,1.4]},{lv:10,k:'clear',need:12,sec:[4.6,3.9,3.2,2.6,2,1.5,1.35,1.2,1.05,.9,.8]},{lv:15,k:'clear',need:14,more:1},{lv:20,k:'serve',need:16,sec:[3.6,3,2.5,2,1.5,1.1]},{lv:25,k:'all',need:20,more:1},{lv:30,k:'all',need:24,hold:2},
+ {lv:40,k:'order',need:24,sec:[3,2.5,2,1.6,1.2]},{lv:45,k:'all',need:24,more:1},{lv:50,k:'prep',need:30,sec:[6.4,5.6,4.8,4.1,3.4]},{lv:55,k:'all',need:30,hold:3},
+ {lv:60,k:'guide',need:30,sec:[2,1.7,1.5,1.2,1]},{lv:65,k:'all',need:30,more:1},{lv:75,k:'all',need:40,hold:4},{lv:80,k:'plate',need:40,sec:[3,2.6,2.2,1.8,1.5]},{lv:85,k:'all',need:40,more:1},{lv:100,k:'all',need:0,hold:5,star:1}];
 const HELP_PT=[0];for(let l=1;l<HELP_MAX;l++)HELP_PT.push(HELP_PT[l-1]+HELP_LV.filter(h=>h.lv<=l).pop().need);
 const HELP_JOB=HELP_LV.filter(h=>h.sec);
 const helpLv=()=>HELP_PT.filter(p=>(save.hp||0)>=p).length,helpOf=k=>HELP_JOB.find(h=>h.k===k),canHelp=k=>helpLv()>=helpOf(k).lv;
@@ -3779,7 +3791,7 @@ const helpSec=k=>{const h=helpOf(k);return h.sec[Math.max(0,Math.min(h.sec.lengt
 /* レベル25から：歩くのも しごとも ぜんぶ 早くなる（30まで しっかり、そのあと 100まで すこしずつ）。かかる 時間に かける 数 */
 const helpAll=()=>{const l=helpLv();return l<25?1:l<=30?1-.07*(l-24):.58-.0018*(l-30)};
 /* レベル lv に なると 何が あるか */
-const helpNews=(lv,end)=>{const h=HELP_JOB.find(h=>h.lv===lv);if(h)return `「${duties[h.k]}」を おぼえ`+(end?'た':'るよ');const up=HELP_LV.find(h=>h.lv===lv&&h.hold);if(up)return `お皿を ${up.hold}つ 重ねて 下膳でき`+(end?'るようになった':'るよ');const now=HELP_LV.filter(h=>h.lv<lv||h.more&&h.lv===lv).pop();return `「${duties[now.k]}」が 早くな`+(end?'った':'るよ')};
+const isStar=()=>helpLv()>=HELP_MAX,helpNews=(lv,end)=>{if(lv===HELP_MAX)return '称号「看板息子」'+(end?'を もらった！':'が もらえるよ');const h=HELP_JOB.find(h=>h.lv===lv);if(h)return `「${duties[h.k]}」を おぼえ`+(end?'た':'るよ');const up=HELP_LV.find(h=>h.lv===lv&&h.hold);if(up)return `お皿を ${up.hold}つ 重ねて 下膳でき`+(end?'るようになった':'るよ');const now=HELP_LV.filter(h=>h.lv<lv||h.more&&h.lv===lv).pop();return `「${duties[now.k]}」が 早くな`+(end?'った':'るよ')};
 function helpPt(){
  const old=helpLv();save.hp=(save.hp||0)+1;
  const lv=helpLv();
@@ -3789,22 +3801,22 @@ function helpPt(){
 }
 function helpSkill(){
  const lv=helpLv(),pt=save.hp||0,a=HELP_PT[lv-1],n=HELP_PT[lv];
- $('skillLv').textContent='レベル '+lv;$('skillPt').textContent='スキルポイント '+pt+(n?' / '+n:'');
+ $('skillLv').innerHTML='レベル '+lv+(isStar()?' <mark>看板息子</mark>':'');$('skillPt').textContent='スキルポイント '+pt+(n?' / '+n:'');
  $('skillBar').style.width=(n?Math.round((pt-a)/(n-a)*100):100)+'%';
  $('skillNext').textContent=n?`あと ${n-pt}ポイントで `+helpNews(lv+1):'ぜんぶ おぼえたよ！';
- for(const h of HELP_JOB){const c=$({pay:'hPay',wash:'hWash',clear:'hClear',serve:'hServe'}[h.k]),ok=lv>=h.lv,s=c.parentNode.querySelector('span');c.disabled=!ok;if(!ok)c.checked=false;
-  const n=1+Math.round(4*Math.min(1,(lv-h.lv)/(h.sec.length-1)));s.innerHTML=ok?`はやさ <em>${'★'.repeat(n)}${'☆'.repeat(5-n)}</em>${h.k==='clear'&&helpHold()>1?` ${helpHold()}つ重ね`:''}`:`レベル${h.lv}で おぼえる`;c.parentNode.classList.toggle('lock',!ok)}
+ for(const h of HELP_JOB){const c=$('h'+h.k[0].toUpperCase()+h.k.slice(1)),ok=lv>=h.lv,s=c.parentNode.querySelector('span');c.disabled=!ok;if(!ok)c.checked=false;
+  const n=1+Math.round(4*Math.min(1,(lv-h.lv)/(h.sec.length-1)));s.innerHTML=ok?`<em>${'★'.repeat(n)}${'☆'.repeat(5-n)}</em>${h.k==='clear'&&helpHold()>1?` ${helpHold()}つ重ね`:''}`:`レベル${h.lv}で おぼえる`;c.parentNode.classList.toggle('lock',!ok)}
  $('clearSide').parentNode.hidden=!canHelp('clear')
 }
 const assigned=k=>!!(ROOM&&S.help&&HLP.auto&&HLP[k]);
 const activeHelp=()=>!!(S.help&&(HLP.auto||HLP.task));
 const sinkTaken=()=>HLP.task?.station;
 const rack=()=>ST.sink[0];
-const totals=()=>'会計 '+HLP.tally.pay+'人'+(canHelp('wash')?'　皿洗い '+HLP.tally.wash+'枚':'')+(canHelp('clear')?'　下膳 '+HLP.tally.clear+'組':'')+(canHelp('serve')?'　配膳 '+HLP.tally.serve+'食':'');
+const totals=()=>HELP_JOB.filter(h=>canHelp(h.k)).map(h=>duties[h.k]+' '+HLP.tally[h.k]).join('　');
 function helpMenu(){
  if(!ROOM||!S.started||keiOpen()||$('chores').open)return;
  au();S.joy=null;S.keys={};if(!S.help)S.fy=1;
- for(const k of ['Pay','Wash','Clear','Serve'])$('h'+k).checked=HLP[k.toLowerCase()];
+ for(const k of ['Pay','Wash','Clear','Serve','Order','Prep','Guide','Plate'])$('h'+k).checked=HLP[k.toLowerCase()];
  helpSkill();
  $('clearSide').value=HLP.side;$('endHelp').hidden=!S.help;
  $('workNote').textContent=S.help?totals()+(HLP.task?'（今の仕事が済んでから変更）':''):'途中でも「お手伝い中」から変更できます。';
@@ -3814,17 +3826,17 @@ function helpMenu(){
  refreshHelp();$('chores').showModal()
 }
 function refreshHelp(){
- $('goHelp').disabled=!['Pay','Wash','Clear','Serve'].some(k=>$('h'+k).checked);
+ $('goHelp').disabled=!['Pay','Wash','Clear','Serve','Order','Prep','Guide','Plate'].some(k=>$('h'+k).checked);
  $('clearSide').disabled=!$('hClear').checked
 }
 function helpOn(auto=true){
  const start=!S.help;
- if(start)HLP.tally={pay:0,wash:0,clear:0,serve:0};
- for(const k of ['Pay','Wash','Clear','Serve'])HLP[k.toLowerCase()]=$('h'+k).checked&&canHelp(k.toLowerCase());
+ if(start)HLP.tally={pay:0,wash:0,clear:0,serve:0,order:0,prep:0,guide:0,plate:0};
+ for(const k of ['Pay','Wash','Clear','Serve','Order','Prep','Guide','Plate'])HLP[k.toLowerCase()]=$('h'+k).checked&&canHelp(k.toLowerCase());
  HLP.side=$('clearSide').value;HLP.auto=auto;
  S.help=true;S.keys={};S.joy=null;S.stillAt=null;HLP.goal=null;
  if(start){hSay('てつだうよ！');momSay('ありがとう、たすかる！',2)}
- if(!auto)toast(['レジ','流し','食後の席','配膳台'].slice(0,HELP_JOB.filter(h=>helpLv()>=h.lv).length).join('・')+'の そばで 手伝えるよ');
+ if(!auto)toast(['レジ','流し','食後の席','配膳台','お客さん','まな板','入口','焼き場'].slice(0,HELP_JOB.filter(h=>helpLv()>=h.lv).length).join('・')+'の そばで 手伝えるよ');
  if(sfxOn())SFX.pop()
 }
 function helpOff(){
@@ -3834,6 +3846,9 @@ function helpOff(){
  if(a?.kind==='pay'){
   if(a.c.paidF){a.c.st='out';a.c.mood=2;HLP.tally.pay++;helpPt()}else a.c.serving=false
  }
+ HLP.cut=null;
+ if(a?.kind==='plate'){if(a.plate)a.c.tr.fish=true;a.c.serving=false}
+ if(a?.kind==='order'||a?.kind==='prep')a.c.serving=false;
  if(a?.kind==='serve'){
   if(a.meal){helpServe(a.c);HLP.tally.serve++;helpPt()}else a.c.serving=false
  }
@@ -3885,6 +3900,7 @@ function nextDirty(auto,far){
   }
   return null
 }
+const waitStack=()=>RS.seats.filter(s=>s.dirty?.k).length<helpHold()&&!D.cust.some(c=>c.st==='bench')&&D.cust.some(c=>c.st==='eat'&&c.et-c.t<12);
 function claimWork(){
  const auto=HLP.auto,near=(x,y,d=16)=>Math.hypot(S.x-x,S.y-y)<d;
  const c=D.cust.filter(v=>v.st==='pay'||v.st==='topay').sort((a,b)=>a.q-b.q)[0];
@@ -3895,10 +3911,28 @@ function claimWork(){
   const v=D.cust.filter(v=>v.tr?.bowls&&!v.serving&&(auto||near(PASS.tr[v.tr.i].x,K2,17))).sort((a,b)=>(a.tr.at||0)-(b.tr.at||0))[0];
   if(v){v.serving=true;return {kind:'serve',c:v,phase:'pass'}}
  }
+ {const can=k=>canHelp(k)&&(!auto||HLP[k]);
+ if(can('order')){
+  const v=D.cust.filter(v=>['seat','menu','call'].includes(v.st)&&!v.serving&&(auto||near(...seatAt(v)(),17))).sort((a,b)=>b.pat-a.pat)[0];
+  if(v){v.serving=true;return {kind:'order',c:v,phase:'toAsk'}}
+ }
+ if(can('plate')){
+  const v=D.cust.find(v=>fireDone(v)&&v.tr?.set&&!v.tr.fish&&!v.serving&&(auto||near(eqOf(v.fire.e).x,eqOf(v.fire.e).y,17)));
+  if(v){v.serving=true;return {kind:'plate',c:v,phase:'pan'}}
+ }
+ if(can('guide')){
+  const v=D.cust.find(v=>!v.led&&(v.st==='come'&&v.leg>0||v.st==='in'&&v.y>RS.door.y-20)&&(auto||near(RS.door.x,RS.door.y-14,40)));
+  if(v){v.led=true;return {kind:'guide',c:v,phase:'door',wait:0}}
+ }
+ if(can('prep')){
+  const e=ST.prep.find(e=>!D.cust.some(c=>c.prep===e.id&&c.st==='wait')&&!D.staff.some(m=>m.slot===e.id)&&(auto||near(e.x,e.y,17)));
+  const v=e&&!D.staff.some(m=>m.job?.k==='cook'&&m.job.i<2)&&D.cust.filter(v=>v.st==='wait'&&!v.fire&&!v.tr&&!v.prep&&!v.serving).sort((a,b)=>b.pat-a.pat)[0];
+  if(v){v.serving=true;return {kind:'prep',c:v,phase:'tank',board:e.id}}
+ }}
  const sink=rack();
  const canWash=D.dirty>0&&sink&&canHelp('wash')&&(auto?HLP.wash:near(sink.x,sink.y,19))&&!D.staff.some(m=>m.job?.k==='wash'||m.slot===sink.id);
  if(canWash&&D.dirty>=4)return {kind:'wash',phase:'sink',station:sink.id};
- if(canHelp('clear')&&(!auto||HLP.clear)){
+ if(canHelp('clear')&&(!auto||HLP.clear)&&!(auto&&waitStack())){
   const a=nextDirty(auto);
   if(a)return a
  }
@@ -3952,7 +3986,7 @@ function helpTick(dt){
   if(phase==='toRack'||phase==='takeClean'){
    // Recheck while hands are empty. A newly arrived customer takes priority.
    if((w.pay&&D.cust.some(c=>!c.serving&&!c.paidF&&(c.st==='pay'||c.st==='topay')))||
-      (w.clear&&RS.seats.some(s=>s.dirty&&s.dirty!=='wipe'&&!s.cl))||(w.serve&&D.cust.some(c=>c.tr?.bowls&&!c.serving))||D.dirty){
+      (w.clear&&!waitStack()&&RS.seats.some(s=>s.dirty&&s.dirty!=='wipe'&&!s.cl))||(w.serve&&D.cust.some(c=>c.tr?.bowls&&!c.serving))||D.dirty){
     putAwayDone(true);w.task=null;w.goal=null;w.walk=false;return
    }
   }
@@ -3979,6 +4013,49 @@ function helpTick(dt){
   S.fx=0;S.fy=1;if(a.c.st!=='pay')return;
   begin('settle',helpSec('pay'));S.pay=a;hSay(dinerPrice(a.c.want)+'円です！',a.dur*.55);return
  }
+ if(phase==='toAsk'){
+  const [x,y]=seatAt(a.c)();
+  if(helperMove(x,y,dt)){begin('ask',helpSec('order'),0,1);hSay('ごちゅうもんは？',a.dur*.55)}
+  return
+ }
+ if(phase==='pan'){
+  const e=eqOf(a.c.fire.e);
+  if(helperMove(e.x,e.y,dt))begin('scoop',helpSec('plate')*.5,0,-1);
+  return
+ }
+ if(phase==='toTray'){
+  if(helperMove(PASS.tr[a.c.tr.i].x,K1,dt,true))begin('dress',helpSec('plate')*.5,0,1);
+  return
+ }
+ if(phase==='door'){
+  const c=a.c;
+  if(helperMove(RS.door.x-15,RS.door.y-22,dt)){S.fx=0;S.fy=1}
+  a.wait+=dt;
+  if(c.gone||a.wait>7){w.task=null;w.goal=null;w.walk=false;return}
+  if(c.st==='come'||c.st==='in'&&c.seat==null)return;
+  hSay('いらっしゃいませ！',1.6);w.goal=null;
+  if(c.st==='in')a.phase='lead';else complete();
+  return
+ }
+ if(phase==='lead'){
+  const s=RS.seats[a.c.seat];
+  if(!s){complete();return}
+  const [x,y]=s.k==='t'?[s.sx,s.sy]:[s.x+10,RS.counterY+33.6];
+  if(helperMove(x,y,dt)){begin('offer',helpSec('guide'),0,-1);hSay('こちらへ どうぞ！',1.6)}
+  return
+ }
+ if(phase==='tank'){
+  const q=ST.tank[0];
+  if(helperMove(q.x,q.y,dt))begin('net',helpSec('prep')*.35,1,0);
+  return
+ }
+ if(phase==='toBoard'){
+  const e=eqOf(a.board);
+  if(D.staff.some(m=>m.slot===e.id))return;
+  a.station=e.id;
+  if(helperMove(e.x,e.y,dt)){begin('cut',helpSec('prep')*.65,0,-1);w.cut={o:a.c.want,t:0,e:e.id}}
+  return
+ }
  if(phase==='pass'){
   if(helperMove(PASS.tr[a.c.tr.i].x,K2,dt))begin('lift',helpSec('serve')*.4,0,-1);
   return
@@ -4001,7 +4078,24 @@ function helpTick(dt){
   return
  }
  a.t+=dt;
- if(phase==='lift'){
+ if(phase==='ask'){
+  if(a.t>=a.dur){
+   if(save.stock.length){takeOrder(a.c);hSay('はーい！',1.1)}else{hSay('ごめんね、さかなが ないの…',2);leave(a.c,'ざんねん…')}
+   a.c.serving=false;complete()
+  }
+ }else if(phase==='scoop'){
+  if(a.t>=a.dur){a.c.fire=null;a.plate=true;a.phase='toTray';a.t=a.dur=0}
+ }else if(phase==='dress'){
+  if(a.t>=a.dur){a.c.tr.fish=true;a.c.serving=false;a.plate=false;trayTap();complete()}
+ }else if(phase==='offer'){
+  if(a.t>=a.dur){a.c.glad=true;complete()}
+ }else if(phase==='net'){
+  if(a.t>=a.dur){a.fish=true;a.phase='toBoard';a.t=a.dur=0}
+ }else if(phase==='cut'){
+  const n=momChop(w).done;w.cut.t=a.t/a.dur*2.6;
+  if(ROOM&&sfxOn()&&momChop(w).done!==n)nz(.055,{v:.08,f:780+45*n,q:2});
+  if(a.t>=a.dur){w.cut=null;a.c.prep=a.board;a.c.serving=false;complete()}
+ }else if(phase==='lift'){
   if(!a.meal&&a.t>=a.dur*.35){a.meal={...PASS.tr[a.c.tr.i]};a.c.tr=null;trayTap()}
   if(a.t>=a.dur){a.phase='bring';a.t=a.dur=0}
  }else if(phase==='give'){
@@ -4251,7 +4345,7 @@ function familyPlayer(ox,oy,camX,camY){
  const sway=phase==='scrub'?beat.swing*beat.rub*.78:phase==='unload'?-8*arc01(t):phase==='takeClean'?9*arc01(t):0;
  const X=pxSnap(ox+lerpD(S.x+HLP.avoid,table?seat.tx+follow-1:S.x,lean)+sway);
  const Y=pxSnap(oy+lerpD(S.y,table?seat.ty-face*(phase==='wipe'?8.3:10.1):S.y,lean)-shift*(phase==='scrub'?10:6)+(phase==='scrub'?beat.rub*.55*Math.sin(47*t):phase==='stow'||phase==='stack'?3:0));
- const q=1,behind=face<0||(a?.carry||a?.meal||a?.stack)&&S.fy<0||phase==='unload'||phase==='scrub';
+ const q=1,behind=face<0||(a?.carry||a?.meal||a?.stack||a?.plate||a?.fish)&&S.fy<0||phase==='cut'||phase==='scoop'||phase==='unload'||phase==='scrub';
  const body=()=>{g.save();g.imageSmoothingEnabled=false;g.translate(X,Y+7);g.scale(q,q-.24*bow-.13*lean);g.translate(-X,-Y-7);
  drawPlayer(X,Y,camX,camY);g.restore()};
  const behindLoad=a?.kind==='return'&&S.fy<0;
@@ -4296,6 +4390,33 @@ function familyPlayer(ox,oy,camX,camY){
    const [hx,hy]=arm(x,y,1);
    dMark(hx-3.5,hy+face*1.3-1.5,7,3,'#416074');dMark(hx-3,hy+face*1.3-1.5,6,2,'#fffbe1');
    twinkle(tx-4,ty-1,(t-.58)/.38)
+  }
+ }
+ if(phase==='ask'){
+  const [hx,hy]=arm(X-3,Y+3.5,-1);dMark(hx-1.5,hy-3,5,5.5,'#3a2018');dMark(hx-1,hy-2.5,4,4.5,'#fffaf0');
+  for(let i=0;i<3;i++)if(t>.4+i*.18)dMark(hx-.4,hy-1.7+i*1.3,2.8,.6,'#6b7f93');
+  arm(hx+2.5+Math.sin(t*40)*.8,hy+.6,1)
+ }else if(phase==='offer')arm(X+7*momEase(t/.3)*(1-momEase((t-.8)/.2)),Y-1,1);
+ else if(phase==='net'){
+  const k=Math.sin(t*Math.PI),nx=X+13+3*Math.sin(t*12),ny=Y+1+4*k;
+  const [hx,hy]=arm(X+6,Y+1,1);
+  dLine(hx,hy,nx-2,ny,2,'#2e1d14');dLine(hx,hy,nx-2,ny,1,'#c89a5a');
+  g.fillStyle='rgba(240,250,250,.8)';g.fillRect(nx-2,ny-3,7,6);
+  if(t>.55){g.save();g.translate(nx+1.5,ny);kitchenFish(FISH[a.c.want.f],9);g.restore()}
+ }else if(a.fish&&phase==='toBoard'){
+  const sd=S.fx?Math.sign(S.fx):0,fx=X+sd*6,fy=Y+(S.fy<0?-3:3);
+  for(const j of [-1,1])arm(fx+j*3.5,fy+1,j);
+  g.save();g.translate(fx,fy);kitchenFish(FISH[a.c.want.f],11);g.restore()
+ }else if(phase==='cut'&&HLP.cut){
+  const e=eqOf(a.board),[hx,hy]=choppingBlade(HLP,ox+e.x,oy+e.dy);
+  arm(hx,hy,1);arm(ox+e.x-5,oy+e.dy+21.5,-1)
+ }else if(a.kind==='plate'){
+  const pl=(x,y)=>{for(const j of [-1,1])arm(x+j*5,y+1.5,j);g.save();g.imageSmoothingEnabled=false;g.drawImage(mealTile(a.c.dish.k),2,2,30,14,x-6.5,y-3,13,6);g.restore();hotSteam(x,y-1,7,2,.75,1.8)};
+  const sd=S.fx?Math.sign(S.fx):0,hx=X+sd*6,hy=Y+(S.fy<0?-3:2.6);
+  if(phase==='scoop'){const e=eqOf(a.c.fire.e),k=arc01(t/.9);for(const j of [-1,1])arm(lerpD(X+j*4,ox+e.x+j*3.5,k),lerpD(Y,oy+e.dy+24,k),j)}
+  else if(a.plate){
+   const q=PASS.tr[a.c.tr.i],k=phase==='dress'?momEase((t-.1)/.7):0;
+   pl(lerpD(hx,ox+q.x,k),lerpD(hy,oy+q.y-1,k)-arc01(k)*3)
   }
  }
  if(a.kind==='serve'){
@@ -4353,7 +4474,7 @@ function familyPlayer(ox,oy,camX,camY){
  }
  if(phase==='scrub'){g.save();g.translate(X,Y+7);g.scale(.72,.72);g.translate(-X,-Y-7);washingArms(X,Y,t,D.dirty>=3);g.restore()}
  if(behind)body();
- if(phase==='scrub'||phase==='settle'){
+ if(['scrub','settle','ask','cut'].includes(phase)){
   dMark(X-7,Y+9,14,2,'#281b14');dMark(X-6.5,Y+9.5,13*t,1,'#ffdf70')
  }
 }
@@ -4422,8 +4543,8 @@ function dinerTick(dt){
   fireTick(dt*(1+0.04*(shopLv()-1)));
   /* お客さんが くる：くるまが あいていれば くるまで、いっぱいなら 歩いて。店が 大きいほど よく くる */
   D.spawnT-=dt;const N=shopNow().seats,pend=D.cust.filter(c=>['car','come','in','look','bench','seat','menu','call','wait'].includes(c.st)).length;
-  if(D.spawnT<=0){D.spawnT=((todOf(save.clock)===3?22:11)+Math.random()*10)*3/N;const car=[0,1,2].find(i=>!CARS[i].st&&!D.cust.some(c=>c.car===i)),noOrd=D.cust.filter(c=>!c.ordered&&c.st!=='go'&&c.st!=='out').length;
-    if(isOpen()&&(car!=null||N>3)&&D.cust.filter(c=>c.st!=='go').length<N&&pend<2+D.staff.length*3+save.fire&&save.stock.length>noOrd){const cs=CUSTC.filter(k=>!D.cust.some(c=>c.col===k)),L=cs.length?cs:CUSTC,c={x:RS.door.x,y:RS.door.y+6,ox:0,oy:0,car:car??null,seat:null,st:'car',t:0,col:drawGuestKey(L),want:null,pat:0,mood:1};
+  if(D.spawnT<=0){D.spawnT=((todOf(save.clock)===3?22:11)+Math.random()*10)*3/N*(isStar()?.7:1);const car=[0,1,2].find(i=>!CARS[i].st&&!D.cust.some(c=>c.car===i)),noOrd=D.cust.filter(c=>!c.ordered&&c.st!=='go'&&c.st!=='out').length;
+    if(isOpen()&&(car!=null||N>3||isStar())&&D.cust.filter(c=>c.st!=='go').length<N+(isStar()?1:0)&&pend<2+D.staff.length*3+save.fire&&save.stock.length>noOrd){const cs=CUSTC.filter(k=>!D.cust.some(c=>c.col===k)),L=cs.length?cs:CUSTC,c={x:RS.door.x,y:RS.door.y+6,ox:0,oy:0,car:car??null,seat:null,st:'car',t:0,col:drawGuestKey(L),want:null,pat:0,mood:1};
       if(car==null){c.st='come';c.home=c.ox=Math.random()<.5?-14:COLS*T+14;c.oy=WALKY}D.cust.push(c)}}
   for(const c of D.cust){const s=c.seat!=null&&RS.seats[c.seat],k=c.car!=null?CARS[c.car]:null;c.t+=dt;if(c.sayT>0)c.sayT-=dt;
     if(c.st==='car'){if(k.st===3&&k.cu===c){if((c.pt=(c.pt||0)+dt)>0.7){c.st='come';c.ox=k.px;c.oy=SPOTY+26}}}
@@ -4436,7 +4557,7 @@ function dinerTick(dt){
     else if(c.st==='in'||c.st==='bench'){
       if(c.seat==null){const f=RS.seats.map((s,i)=>i).filter(i=>!RS.seats[i].dirty&&!D.cust.some(o=>o.seat===i));if(f.length){c.seat=f[Math.floor(Math.random()*f.length)];c.st='in'}
         else{if(c.st!=='bench'){c.st='bench';c.b=[0,1,2,3].find(i=>!D.cust.some(o=>o!==c&&o.st==='bench'&&o.b===i))??3;cSay(c,'まって いよう');if(c.b>1&&!c.looked&&goLook(c))continue}if(goTo(c,BENCH[c.b].x,BENCH[c.b].y,GUEST_MOTION.walk.speed,dt))c.dir=c.b<2?'l':'r'}}
-      else if(goTo(c,s.x,s.y,GUEST_MOTION.walk.speed,dt)){c.st='settle';c.turnFrom=c.dir||'d';c.t=0;c.pat=0}}
+      else if(goTo(c,s.x,s.y,GUEST_MOTION.walk.speed*(c.led?1.25:1),dt)){c.st='settle';c.turnFrom=c.dir||'d';c.t=0;c.pat=0}}
     else if(c.st==='settle'&&c.t>=GUEST_MOTION.sit.seconds){c.st='seat';c.dir=s.d;c.t=0;if(c.trialFirst&&!c.ordered&&save.stock.length)takeOrder(c)}
     else if(c.st==='menu'){if(c.t>c.mt){c.st='call';c.t=0}}
     else if(c.st==='eat'){const b=Math.floor(c.t/4);if(b!==c.bite&&c.t<c.et-GUEST_MOTION.eat.emptyPause-1){c.bite=b;if(Math.random()<5/shopNow().seats)cSay(c,['うまい！','もぐもぐ','ごはんが すすむ','ふう、あったまる'][Math.floor(Math.random()*4)],1.5)}
@@ -4445,7 +4566,7 @@ function dinerTick(dt){
     else if(c.st==='topay'||c.st==='pay'){const n=D.cust.filter(o=>(o.st==='topay'||o.st==='pay')&&o.q<c.q).length;if(goTo(c,REG.cx-n*15,REG.cy,GUEST_MOTION.walk.speed,dt)){c.dir=n?'r':'u';if(!n){c.st='pay';c.rw=(c.rw||0)+dt}}}
     else if(c.st==='out'){c.seat=null;if(goTo(c,RS.door.x,RS.door.y+10,GUEST_MOTION.walk.exit,dt)){c.st='go';c.leg=0;c.ox=DIN.door.x;c.oy=DIN.door.y+3}}
     /* またせすぎ：ソワソワ → おこって かえる */
-    if((c.st==='seat'||c.st==='call'||c.st==='wait')&&!c.serving&&!c.fire&&!c.tr){const a=c.pat;c.pat+=dt;if(a<PATM*.6&&c.pat>=PATM*.6)cSay(c,'まだかなあ…',2.4);if(c.pat>PATM){leave(c,'もう まてない！');momSay('ああっ、ごめんなさい…',2)}}}
+    if((c.st==='seat'||c.st==='call'||c.st==='wait')&&!c.serving&&!c.fire&&!c.tr){const a=c.pat;c.pat+=dt*(c.glad?.6:1);if(a<PATM*.6&&c.pat>=PATM*.6)cSay(c,'まだかなあ…',2.4);if(c.pat>PATM){leave(c,'もう まてない！');momSay('ああっ、ごめんなさい…',2)}}}
   D.cust=D.cust.filter(c=>!c.gone);
   D.coins=D.coins.filter(q=>(q.t+=dt)<1.4);
   if(ROOM&&S.mode==='idle')helpTick(dt);for(const m of D.staff)staffTick(m,dt)}
@@ -4946,9 +5067,9 @@ function eqFx(e,ox,oy){const p=e.x,X0=ox+p,Y0=oy+e.dy,R=(x,y,w,h,c)=>{g.fillStyl
   if(e.k==='rice'||e.k==='miso')hotSteam(X0,Y0+(e.k==='rice'?12.5:11.5),13,3,.96,e.k==='rice'?0:2.7);
   if(e.k==='stove'&&!D.cust.some(c=>c.fire?.on&&c.fire.e===e.id))stoveVessel(X0,Y0+20,null);
   if(e.k==='prep'){
-    const m=D.staff.find(worker=>worker.cut?.e===e.id);
+    const m=[...D.staff,HLP].find(worker=>worker.cut?.e===e.id);
     g.drawImage(eqArt(m?'prepCut':'prep'),X0-12,Y0+8,24,31);
-    if(!m)return;
+    if(!m){const c=D.cust.find(c=>c.prep===e.id&&c.st==='wait');if(c){g.save();g.translate(X0-1.5,Y0+19.8);kitchenFish(FISH[c.want.f],13,true);g.restore()}return}
     if(newArt){chopBench(m,X0,Y0);return}
     const k=m.cut.t/2.6,boardY=newArt?19.8:22.5;
     g.save();g.translate(X0-1.5,Y0+boardY);if(newArt){kitchenFish(FISH[m.cut.o.f],13,k>.55)}else drawFish(g,0,0,13,FISH[m.cut.o.f],1,false);g.restore();for(let i=0;i<Math.floor(k*5);i++)R(3-i*2.4,boardY-2,.5,4,'#fff6e0');
@@ -5028,7 +5149,7 @@ function drawRoom(){
   for(const e of EQ)if(e.dy)L.push([70,()=>{if(e.k!=='prep')eqPut(g,e,ox+e.x,oy+8+e.dy);eqFx(e,ox,oy)}]);
   L.push([70,()=>{g.save();g.translate(ox,oy);passArt(g);g.restore();D.cust.filter(c=>c.tr&&c.tr.set&&!(newArt&&D.mom.job?.c===c&&momStage(D.mom)==='get'&&momTime(D.mom)>=.38)).sort((a,b)=>PASS.tr[a.tr.i].y-PASS.tr[b.tr.i].y).forEach(c=>{const q=PASS.tr[c.tr.i];tray(ox+q.x,oy+q.y,c.want,c.dish,1,c.tr)})}]);
   L.push([REG.y,()=>{drawRegister(ox+REG.x,oy+REG.y-3,D.coins.length>0);drawCat(ox+XR-14,oy+REG.y-11)}]);
-  L.push([['stow','stack'].includes(HLP.task?.phase)?71:S.y,()=>{familyPlayer(ox,oy,camX,camY)}]);L.sort((a,b)=>a[0]-b[0]).forEach(q=>q[1]());
+  L.push([['stow','stack','dress'].includes(HLP.task?.phase)?71:S.y,()=>{familyPlayer(ox,oy,camX,camY)}]);L.sort((a,b)=>a[0]-b[0]).forEach(q=>q[1]());
   for(const c of IN){const bx=ox+c.x,by=oy+c.y-24;
     if(c.st==='wait'&&!c.tr?.bowls&&!D.staff.some(m=>m.job?.k==='serve'&&m.job.c===c)&&!(HLP.task?.kind==='serve'&&HLP.task.c===c)){g.fillStyle=INK;g.fillRect(bx-10,by-6.5,20,13);g.fillRect(bx-1,by+6.5,2.5,2.5);g.fillStyle='#fffaf0';g.fillRect(bx-9.5,by-6,19,12);g.fillRect(bx-.5,by+5.5,1.5,2);g.save();g.translate(bx,by-1);if(newArt){kitchenFish(FISH[c.want.f],14)}else drawFish(g,0,0,14,FISH[c.want.f],1,false);g.restore();
       const k=Math.min(1,c.pat/PATM);g.fillStyle='#d8ceb8';g.fillRect(bx-8,by+3.5,16,1.5);g.fillStyle=k>0.7?'#e8402a':'#4ac06a';g.fillRect(bx-8,by+3.5,16*(1-k),1.5)}
