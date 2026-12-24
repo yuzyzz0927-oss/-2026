@@ -1,3 +1,5 @@
+> 2026-12-24 追記：main の `index.html` は、ふつうのゲーム（新しい人の絵入り、1ファイル）にもどした。下の「mainのindex.htmlを開くと」は、コミット e62c849 のときの説明。テスト版そのものは `docs/archive/diner-test-20261224-0837/` から復元できる。
+
 # 2026-12-24 テスト版復元
 
 mainのindex.htmlを開くと、同梱の13個のJSから最後に公開された食堂テスト版（Site version 1、2026-12-24 08:37 JST、source commit 2cecf6c2fd3d786d6ea63b20fcf4bea05ae31c09）をバイト単位で復元して起動します。ゲーム本体に変更は加えていません。
