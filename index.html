@@ -2661,7 +2661,7 @@ save.prep=save.prep||0;
 save.day=save.day||1;save.today=save.today||{y:0,n:0};layout();
 if(save.hold&&save.hold.length)save.stock.push(...save.hold);save.hold=[];/* 料理の とちゅうで とじた ぶんは 生簀に もどす */
 /* はたらく 人：staff[0] が かあさん。ほかは やとった バイト */
-const OPEN_H=6,CLOSE_H=22;/* 開店と 閉店の 時こく */
+const OPEN_H=7,CLOSE_H=14;/* 開店と 閉店の 時こく */
 const isOpen=()=>save.clock>=OPEN_H&&save.clock<CLOSE_H,soldOut=()=>!save.stock.length;
 const IDLE=[0,26,-26,48,-48];/* 手が あいた ときに 立つ ところ（まん中から） */
 const newStaff=i=>({x:PASS.x+IDLE[i],y:K2,i,id:i?'h'+i:'mom',job:null,t:0,carry:null,say:'',sayT:0,dir:'d',path:[],slot:null,cut:null,wash:false});
