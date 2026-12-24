@@ -3780,11 +3780,13 @@ const payCust=()=>D.cust.find(c=>c.st==='pay'&&!c.paidF);
 const HLP={i:0,cut:null,auto:false,pay:true,wash:true,clear:true,serve:true,order:true,prep:true,guide:true,plate:true,side:'near',task:null,walk:false,goal:null,path:[],tally:{pay:0,wash:0,clear:0,serve:0,order:0,prep:0,guide:0,plate:0},avoid:0};
 const duties={pay:'会計',wash:'皿洗い',clear:'下膳',serve:'配膳',order:'注文取り',prep:'仕込み',guide:'ご案内',plate:'盛りつけ',all:'ぜんぶの しごと'};
 /* お手伝いの レベル：しごと 1つで 1ポイント（save.hp）。5レベルごとに 新しい しごとを おぼえて、つぎの 5レベルで それが 早くなる。
-   sec＝1回に かかる 秒（おぼえた とき → さいごの レベル）、need＝その あいだの 1レベルに いる ポイント */
-const HELP_MAX=100,HELP_LV=[{lv:1,k:'pay',need:4,sec:[6.4,5.2,4,2.7,.9]},{lv:5,k:'wash',need:8,sec:[8,6.6,5.3,4,2.8,1.4]},{lv:10,k:'clear',need:12,sec:[4.6,3.9,3.2,2.6,2,1.5,1.35,1.2,1.05,.9,.8]},{lv:15,k:'clear',need:14,more:1},{lv:20,k:'serve',need:16,sec:[3.6,3,2.5,2,1.5,1.1]},{lv:25,k:'all',need:20,more:1},{lv:30,k:'all',need:24,hold:2},
- {lv:40,k:'order',need:24,sec:[3,2.5,2,1.6,1.2]},{lv:45,k:'all',need:24,more:1},{lv:50,k:'prep',need:30,sec:[6.4,5.6,4.8,4.1,3.4]},{lv:55,k:'all',need:30,hold:3},
- {lv:60,k:'guide',need:30,sec:[2,1.7,1.5,1.2,1]},{lv:65,k:'all',need:30,more:1},{lv:75,k:'all',need:40,hold:4},{lv:80,k:'plate',need:40,sec:[3,2.6,2.2,1.8,1.5]},{lv:85,k:'all',need:40,more:1},{lv:100,k:'all',need:0,hold:5,star:1}];
-const HELP_PT=[0];for(let l=1;l<HELP_MAX;l++)HELP_PT.push(HELP_PT[l-1]+HELP_LV.filter(h=>h.lv<=l).pop().need);
+   sec＝1回に かかる 秒（おぼえた とき → さいごの レベル） */
+const HELP_MAX=100,HELP_LV=[{lv:1,k:'pay',sec:[6.4,5.2,4,2.7,.9]},{lv:5,k:'wash',sec:[8,6.6,5.3,4,2.8,1.4]},{lv:10,k:'clear',sec:[4.6,3.9,3.2,2.6,2,1.5,1.35,1.2,1.05,.9,.8]},{lv:15,k:'clear',more:1},{lv:20,k:'serve',sec:[3.6,3,2.5,2,1.5,1.1]},{lv:25,k:'all',more:1},{lv:30,k:'all',hold:2},
+ {lv:40,k:'order',sec:[3,2.5,2,1.6,1.2]},{lv:45,k:'all',more:1},{lv:50,k:'prep',sec:[6.4,5.6,4.8,4.1,3.4]},{lv:55,k:'all',hold:3},
+ {lv:60,k:'guide',sec:[2,1.7,1.5,1.2,1]},{lv:65,k:'all',more:1},{lv:75,k:'all',hold:4},{lv:80,k:'plate',sec:[3,2.6,2.2,1.8,1.5]},{lv:85,k:'all',more:1},{lv:100,k:'all',hold:5,star:1}];
+/* レベル l から つぎまでに いる ポイント：20までは ふつうより ちょっと 難しく、20からは ほんとうに 難しく（2026-12-24 ゆず） */
+const helpNeed=l=>l<20?4+4*l:Math.round(130*(l/20)**1.6);
+const HELP_PT=[0];for(let l=1;l<HELP_MAX;l++)HELP_PT.push(HELP_PT[l-1]+helpNeed(l));
 const HELP_JOB=HELP_LV.filter(h=>h.sec);
 const helpLv=()=>HELP_PT.filter(p=>(save.hp||0)>=p).length,helpOf=k=>HELP_JOB.find(h=>h.k===k),canHelp=k=>helpLv()>=helpOf(k).lv;
 const helpSec=k=>{const h=helpOf(k);return h.sec[Math.max(0,Math.min(h.sec.length-1,helpLv()-h.lv))]},helpHold=()=>HELP_LV.filter(h=>h.hold&&h.lv<=helpLv()).pop()?.hold||1;/* 下膳で いちどに 重ねて もてる 数 */
@@ -3801,9 +3803,9 @@ function helpPt(){
 }
 function helpSkill(){
  const lv=helpLv(),pt=save.hp||0,a=HELP_PT[lv-1],n=HELP_PT[lv];
- $('skillLv').innerHTML='レベル '+lv+(isStar()?' <mark>看板息子</mark>':'');$('skillPt').textContent='スキルポイント '+pt+(n?' / '+n:'');
+ $('skillLv').innerHTML='レベル '+lv+(isStar()?' <mark>看板息子</mark>':'');$('skillPt').textContent='スキルポイント '+pt.toLocaleString()+(n?' / '+n.toLocaleString():'');
  $('skillBar').style.width=(n?Math.round((pt-a)/(n-a)*100):100)+'%';
- $('skillNext').textContent=n?`あと ${n-pt}ポイントで `+helpNews(lv+1):'ぜんぶ おぼえたよ！';
+ $('skillNext').textContent=n?`あと ${(n-pt).toLocaleString()}ポイントで `+helpNews(lv+1):'ぜんぶ おぼえたよ！';
  for(const h of HELP_JOB){const c=$('h'+h.k[0].toUpperCase()+h.k.slice(1)),ok=lv>=h.lv,s=c.parentNode.querySelector('span');c.disabled=!ok;if(!ok)c.checked=false;
   const n=1+Math.round(4*Math.min(1,(lv-h.lv)/(h.sec.length-1)));s.innerHTML=ok?`<em>${'★'.repeat(n)}${'☆'.repeat(5-n)}</em>${h.k==='clear'&&helpHold()>1?` ${helpHold()}つ重ね`:''}`:`レベル${h.lv}で おぼえる`;c.parentNode.classList.toggle('lock',!ok)}
  $('clearSide').parentNode.hidden=!canHelp('clear')
