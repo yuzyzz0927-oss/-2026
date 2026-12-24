@@ -15,7 +15,7 @@ const check=(ok,msg)=>{if(!ok){failed=true;console.log('NG',msg)}};
     await p.goto(url);await p.waitForFunction(()=>window.EV);return p};
   const ev=(p,s)=>p.evaluate(s=>EV(s),s);
   const serve=async([level,hire])=>{const p=await open();const r=await ev(p,`(()=>{
-    requestAnimationFrame=()=>0;startGame();save.vol=0;save.shop=level=${level};save.hire=${hire};save.fire=2;save.prep=1;save.stock=Array.from({length:40},(_,i)=>({f:i%8,s:20}));
+    requestAnimationFrame=()=>0;startGame();save.vol=0;SEAT_STEPS=SHOP.length;save.shop=level=${level};save.hire=${hire};save.fire=2;save.prep=1;save.stock=Array.from({length:40},(_,i)=>({f:i%8,s:20}));
     layout();staffSet();D.spawnT=0;let lost=0,bad=0,i=0;const sold=D.sold,seats=new Set();
     for(;i<72000;i++){S.t+=1/30;save.clock=12;dinerTick(1/30);carTick(1/30);
       const d=dishCounts();if(d.used<0||Object.values(d).some(v=>v<0||v>TABLEWARE))lost++;
@@ -25,7 +25,8 @@ const check=(ok,msg)=>{if(!ok){failed=true;console.log('NG',msg)}};
     console.log(r);check(r.sold===40&&!r.lost&&!r.bad&&r.used===0,'serving at level '+level)};
   const keep=async()=>{const p=await open();check(await p.isVisible('#title'),'title is shown');check(!await ev(p,'S.started'),'waits for a tap');
     await p.mouse.click(196,650);check(await ev(p,'S.started'),'starts on tap');
-    await ev(p,'save.m=777;persist()');await p.reload();await p.waitForFunction(()=>window.EV);check(await ev(p,'save.m')===777,'money is saved')};
+    check(await ev(p,'save.shop=20;layout();RS.seats.length')===3,'only 3 seats for now');check(!(await ev(p,'KV="";keiHtml()')).includes('席を ふやす'),'no seat button for now');
+    await ev(p,'save.shop=1;layout();save.m=777;persist()');await p.reload();await p.waitForFunction(()=>window.EV);check(await ev(p,'save.m')===777,'money is saved')};
   await Promise.all([[1,0],[10,2],[20,4]].map(serve).concat(keep()));
   check(!errors.length,errors.join(' / '));await b.close();server.close();console.log(failed?'FAILED':'OK');process.exitCode=failed?1:0
 })();

@@ -2613,7 +2613,8 @@ function kitSet(){KSLOT={};for(let i=0;i<KB0;i++){KSLOT['bR'+i]={x:XR-10-i*20,dy
   EQ=ids.filter(id=>kit[id]).map(id=>{const q=KSLOT[kit[id]];return{id,k:kindOf(id),q:kit[id],x:q.x,dy:q.dy,y:q.dy?K2:K1}});
   for(const k of['sink','prep','miso','rice'])ST[k]=EQ.filter(e=>e.k===k);
   const n=KCOL;PASS.x=(T+XR)/2;PASS.w=(n+1)*20;PASS.tr=[];for(let i=0;i<n*2;i++)PASS.tr.push({x:PASS.x-n*10+20+(i>>1)*20,y:i%2?63.5:71.5})}
-const shopLv=()=>Math.max(1,Math.min(SHOP.length,save.shop||1)),shopNow=()=>SHOP[shopLv()-1];
+let SEAT_STEPS=1;/* 席を 何段階まで つかうか。いまは 1＝はじめの 3席だけ（2026-12-24 ゆず）。SHOP.length に すると 22席まで ふやせる。セーブの save.shop は かえない */
+const shopLv=()=>Math.max(1,Math.min(SEAT_STEPS,save.shop||1)),shopNow=()=>SHOP[shopLv()-1];
 /* テーブルを おく じゅん（1つに 2席）。右の 2つめから 下は レジ。あいだと まん中の 通り道は いつも あける */
 const TPOS=[[52,158],[140,158],[52,198],[52,238],[140,198],[52,278],[140,238],[52,318],[140,278]];
 function layout(){const L=shopNow(),cy=RS.counterY;XR=SHOPW*T-T;RW=XR+32;RH=SHOPH*T+rowsUp(L.seats)*40;/* XR＝家具が おける 右はし。その 右は かべ いっぱいの 生簀 */
@@ -2635,8 +2636,8 @@ const BIKU_CAP=6;
 const TEST_BIKU=true;/* ★ためし用：はじめる たびに ビクを ランダムな 魚で いっぱいに する。リリース前に false に もどす */
 save.biku=save.biku||[];save.stock=save.stock||[];save.m=save.m||0;
 /* 前の セーブ：段階で ついてきた お手伝いさんと 火は、そのまま もっている ことに する */
-if(save.hire==null){const l=shopLv();save.hire=l>12?3:l>7?2:l>2?1:0}
-if(save.fire==null){const l=shopLv();save.fire=l>3?2:l>2?1:0}
+if(save.hire==null){const l=save.shop||1;save.hire=l>12?3:l>7?2:l>2?1:0}
+if(save.fire==null){const l=save.shop||1;save.fire=l>3?2:l>2?1:0}
 save.prep=save.prep||0;
 save.day=save.day||1;save.today=save.today||{y:0,n:0};layout();
 if(save.hold&&save.hold.length)save.stock.push(...save.hold);save.hold=[];/* 料理の とちゅうで とじた ぶんは 生簀に もどす */
@@ -4274,7 +4275,7 @@ function usedTray(x,y,kind,k){
 }
 
 /* 席を ふやす：お金を はらって つぎの 段階へ。お客さんは そのまま（歩く道だけ さがしなおす） */
-const growNext=()=>SHOP[shopLv()];
+const growNext=()=>shopLv()<SEAT_STEPS?SHOP[shopLv()]:null;
 function staffSet(){while(D.staff.length<1+save.hire)D.staff.push(newStaff(D.staff.length))}
 const spend=y=>{save.m-=y;persist();if(sfxOn())SFX.register(3)},reGoal=()=>{for(const w of[...D.staff,...D.cust])w.goal=null};
 /* ならびが かわったら、歩く道を さがしなおす。主人公が 物の 中に なったら 通り道へ 出す */
@@ -4306,7 +4307,7 @@ function keiHtml(){if(KV==='kit')return kitHtml();if(KA&&KA.t<Date.now())KA=null
     return`<button class="btn" data-kei="${k}" aria-pressed="${!!(a&&ok)}" style="opacity:${ok||a?1:.6}"><span>${q.n}<small>${q.now}${q.next?' → '+q.next:''}</small></span><small>${max?'さいだい':a?(ok?'もう1回 タップ':q.lock?'まだ おけない':`あと ${yenS(q.y-save.m)}`):yenS(q.y)}</small></button>`},
     link=(v,n,d)=>`<button class="btn" data-kv="${v}"><span>${n}<small>${d}</small></span><small>ひらく ▶</small></button>`;
   if(KV==='fac')return`<h2 style="font-size:22px;white-space:nowrap">厨房施設拡張 <span style="font-size:18px">${yenS(save.m)}</span></h2><div class="items">${item('fire')}${item('prep')}${link('kit','もようがえ','どうぐの ならびを かえる')}</div><button class="btn" data-kv="">経営に もどる</button>`;
-  return`<h2>経営 <span>${yenS(save.m)}</span></h2><p>${save.day}日目　${timeS()}　${isOpen()?'営業中':'準備中'}（${OPEN_H}時〜${CLOSE_H}時）<br>きょうの うりあげ　${yenS(save.today.y)}（${save.today.n}食）</p><div class="items">${item('shop')}${item('hire')}${link('fac','厨房施設拡張','焼き場・まな板・もようがえ')}</div><button class="btn" data-close>とじる</button>`}
+  return`<h2>経営 <span>${yenS(save.m)}</span></h2><p>${save.day}日目　${timeS()}　${isOpen()?'営業中':'準備中'}（${OPEN_H}時〜${CLOSE_H}時）<br>きょうの うりあげ　${yenS(save.today.y)}（${save.today.n}食）</p><div class="items">${SEAT_STEPS>1?item('shop'):''}${item('hire')}${link('fac','厨房施設拡張','焼き場・まな板・もようがえ')}</div><button class="btn" data-close>とじる</button>`}
 function keiDraw(){const h=keiHtml();if(h===KH)return;KH=h;$('mc').innerHTML=h}
 function openKei(){M.id='keiei';KA=null;KV='';KSEL=null;showCard(KH=keiHtml())}
 $('mc').addEventListener('click',e=>{if(!keiOpen())return;const t=s=>e.target.closest(s);
