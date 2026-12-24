@@ -18,12 +18,17 @@ const check=(ok,msg)=>{if(!ok){failed=true;console.log('NG',msg)}};
       o.stuck=[];for(let l=1;l<=20;l++){save.home=l;const q=houseDim(),st=[[q.gx,q.mh-9]],seen=new Set([st[0]+'']);while(st.length){const[x,y]=st.pop();for(const[a,b]of[[3,0],[-3,0],[0,3],[0,-3]]){const n=[x+a,y+b];if(!seen.has(n+'')&&!houseBlocked(...n)&&n[1]<q.mh+16){seen.add(n+'');st.push(n)}}}
         const P=[...seen].map(s=>s.split(',').map(Number)),X=q.mw+8;if(!P.some(([x,y])=>x>X&&y<q.ty)||!P.some(([x,y])=>x>X&&y>q.ty+16))o.stuck.push(l);
         HOUSE=true;S.x=q.gx;S.y=q.mh-14;S.cx=S.x;S.cy=S.y;for(const c of[2,5.2,5.8,15.4,16.4,17.4,18.4,20,23]){save.clock=c;MH.st='home';for(let i=0;i<4;i++)update(1/30);drawWorld()}HOUSE=false;drawWorld()}
-      o.meals=[];for(const c of[5.7,15.2,18.2]){save.home=1;HOUSE=true;save.clock=c;MH.st='home';MH.near=0;MH.eat=0;const t=houseItems().find(i=>i.k==='table');S.x=t.x-12;S.y=t.y+8;for(let i=0;i<45;i++)update(1/30);o.meals.push(MH.eat>0);walk('l',3)}HOUSE=false;
+      o.meals=[];for(const c of[5.7,15.2,18.2]){save.home=1;HOUSE=true;save.clock=c;MH.st='home';MH.near=0;MH.eat=0;const t=houseItems().find(i=>i.k==='table');S.x=t.x-12;S.y=t.y+8;save.sta=30;for(let i=0;i<45;i++)update(1/30);const a=MH.eat>0,full=save.meal.p<.2;for(let i=0;i<330;i++)update(1/30);o.meals.push(a&&full&&save.meal.p===1&&save.sta>60&&!MH.eat);walk('l',3)}HOUSE=false;
       o.sleep=[];for(const c of[10,15,23,3]){HOUSE=true;MH.st='home';save.clock=c;save.day=5;S.sleep=null;goSleep();const z=!!S.sleep;for(let i=0;i<130;i++)update(1/30);o.sleep.push([z,save.day,save.clock>5.5&&save.clock<6].join())}HOUSE=false;
+      /* ママが まだ 店に いる 夜でも ねられて、うりあげは 入る */
+      {MH.st='shop';D.cust=[];save.clock=10;for(let i=0;i<1800&&D.cust.length<2;i++){while(save.stock.length<12)save.stock.push({f:save.stock.length%15,s:20});update(1/15)}save.clock=22;enterHouse();const n=D.cust.length,m=save.m;goSleep();for(let i=0;i<130;i++)update(1/30);o.late=[n>1,D.cust.length,save.m>m,MH.st,save.clock<6,save.sta].join();exitHouse()}
+      /* 体力：歩くと へり、じっとすると もどる。0でも 歩ける */
+      {save.clock=10;save.sta=50;S.x=11.9*T;S.y=WALKY;const x=S.x;walk('r',60);const a=save.sta;for(let i=0;i<300;i++)update(1/30);const b=save.sta;save.sta=0;const x1=S.x;walk('l',30);o.sta=[a<50&&a>48,b>a+2,x1-S.x>40&&x1-S.x<75].join()}
       save.home=1;save.m=HOME[1][2]-1;openHome();const tap=()=>document.querySelector('[data-home]')?.click();tap();tap();o.poor=homeLv();save.m=HOME[1][2]+5;openHome();tap();o.once=homeLv();tap();o.level=homeLv();o.left=save.m;return JSON.stringify(o)})()`));
     await p.reload();await p.waitForFunction(()=>window.EV);r.saved=await E('homeLv()');console.log(JSON.stringify(r));
     check(r.enter,'the front door opens the house, not the diner');check(r.leave,'leaving the house');check(!r.stuck.length,'toilet and bath can be reached at levels '+r.stuck);
     check(r.meals.every(Boolean),'eating with Mama at breakfast, snack and dinner '+r.meals);
+    check(r.late==='true,0,true,home,true,100','sleeping while Mama is still at the diner '+r.late);check(r.sta==='true,true,true','stamina '+r.sta);
     check(r.sleep.join('|')==='false,5,false|true,6,true|true,6,true|true,5,true','sleeping brings the morning '+r.sleep.join('|'));
     check(r.poor===1&&r.once===1&&r.level===2&&r.left===5,'reform costs money and needs two taps');check(r.saved===2,'house level is saved')};
   const day=async()=>{const p=await open();
