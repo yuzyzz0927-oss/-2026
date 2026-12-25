@@ -16,7 +16,7 @@ const page=html.replace(end,'window.EV=s=>eval(s);'+end);
           const q=D.cust.find(wantsWater),c=payCust(),t=D.cust.find(v=>v.tr?.bowls&&!v.serving),d=RS.seats.find(s=>s.dirty&&s.dirty!=='wipe'&&!s.cl),k=rack();
           if(c&&!c.serving)go(REG.mx,REG.my);else if(q)go(cupsAt().x,cupsAt().y);else if(t)go(PASS.tr[t.tr.i].x,K2);else if(d)go(d.k==='t'?d.sx:d.x,d.sy);else if(D.dirty&&k)go(k.x,k.y)}
         update(1/30);if(D.cust.some(c=>/まてない/.test(c.say)&&c.t<.04))lost++}
-      const tally={...HLP.tally},sold=D.sold;helpOff();for(let i=0;i<30*60;i++){save.clock=10;update(1/30)}
+      const tally={...HLP.tally},sold=D.sold;helpOff();for(let i=0;i<30*120;i++){save.clock=10;update(1/30)}/* 1人 食べおわるのに 1分ちかく かかる */
       return {hand:${hand},lock,tally,sold,after:D.sold-sold,lost}})()`),[hand,!!idle])};
   const [h,a,z]=await Promise.all([run(true),run(false),run(true,true)]);for(const r of[h,a,z])console.log(JSON.stringify(r));
   check(z.sold>4&&!z.lost&&Object.values(z.tally).every(n=>!n),'Mama does it all when the player is too slow');check(!h.lost,'nobody gives up');
