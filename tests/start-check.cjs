@@ -19,5 +19,10 @@ const page=html.replace(end,'window.EV=s=>eval(s);'+end);
   const stop=async()=>{const p=await open({c:{'アユ':{n:1}},m:5});check(await ev(p,'!!TUT.h'),'no guide for a save with a catch');
     const r=await ev(p,`requestAnimationFrame=()=>0;startGame();S.lying=false;S.x=DIN.door.x;S.y=DIN.door.y+12;enterRoom();let now=last;const run=()=>{const c=save.clock;for(let i=0;i<30;i++)loop(now+=33);return save.clock>c};const o=[run()];openKei();o.push(run());helpOn(true);o.push(run());helpOff();$('modal').classList.remove('show');o.push(run());phOpen();o.push(run());o.join()`);
     check(r==='true,false,true,true,false','time stands still behind the menus unless helping automatically: '+r)};
-  await Promise.all([fresh(),stop()]);
+  // アタリ：ツンツンでは ならず、本当の アタリで 1回だけ 音と 振動。釣りの 間は 時計が ゆっくり、カードの 間は とまる
+  const bite=async()=>{const p=await open();const r=await ev(p,`requestAnimationFrame=()=>0;startGame();S.lying=false;let early=0,n=0,v=0;SFX.bite=()=>{n++;if(S.wt<S.biteAt)early++};Object.defineProperty(navigator,'vibrate',{value:()=>{v++},configurable:true});
+      cast(1,.3,.4);let i=0;while(i++<9000&&!(S.tg&&S.wt>=S.biteAt))update(1/30);for(i=0;i<8;i++)update(1/30);const hit=strike();S.mode='idle';let c=save.clock;const span=()=>{c=save.clock;for(let i=0;i<30;i++){S.stop=0;update(1/30)}return save.clock-c};
+      const idle=span();S.mode='msg';S.msgT=99;const fish=span();S.mode='idle';$('modal').classList.add('show');const card=span();[early,n,v>1,hit,fish>0&&fish<idle*.5,card].join()`);
+    check(r==='0,1,true,true,true,0','a real bite is announced once and time is slow while fishing: '+r)};
+  await Promise.all([fresh(),stop(),bite()]);
   await b.close();server.close();for(const e of errors)console.log('ERR',e);console.log(bad||errors.length?'FAILED':'OK');process.exit(bad||errors.length?1:0)})();
