@@ -5646,7 +5646,7 @@ $('mc').addEventListener('click',e=>{if(M.id!=='ama'||!e.target.closest('[data-a
 {const b=$('amaBtn');b.addEventListener('pointerdown',e=>e.stopPropagation());b.onclick=e=>{e.stopPropagation();if(AMA.now)openAma(AMA.now)}}
 /* ---- 川辺の 魚屋：ノーマルの 魚だけ 売る。値段は 定食の UO_CUT ばいなので、焼いて 出すと 少しだけ もうかる。
    st：shop 店番 → out 食堂へ 歩く → in 店の中を 生簀へ → put 生簀に 入れる → leave 出口へ → back 帰り道 ---- */
-const UO_CUT=.85,UO_KIND=5,UO_NUM=3,UO_FROM=5,UO_TO=18,UO_SPEED=72;
+const UO_CUT=.65,UO_KIND=5,UO_NUM=3,UO_FROM=5,UO_TO=18,UO_SPEED=72;
 const UOS={x:24,y:50.4*T,w:68,h:50},UOSIDE=[UOS.x+UOS.w+10,UOS.y+UOS.h-4],UODOOR=[DIN.door.x,DIN.door.y+10];
 const UO={st:'shop',t:0,x:0,y:0,ox:0,oy:0,dir:'d',col:CUSTC[guestNames.indexOf('魚屋さん')],seat:null,say:'',sayT:0,near:false,cart:{}};
 save.uo=save.uo||{};
@@ -5659,9 +5659,11 @@ const uoOpen=()=>save.clock>=UO_FROM&&save.clock<UO_TO,uoAway=()=>UO.st!=='shop'
 function uoList(){
  if(save.uo.d===save.day&&save.uo.L)return save.uo.L;
  const K=FISH.map((f,i)=>i).filter(i=>FISH[i].r<=2&&!isEel(i)&&!FISH[i].nushi),L=[];
- while(L.length<UO_KIND&&K.length){const f=K.splice(Math.floor(Math.random()*K.length),1)[0],F=FISH[f],o={f,s:Math.round((F.min+(F.max-F.min)*(.2+Math.random()*.38))*10)/10};rcpFor(o);L.push({...o,y:Math.ceil(dinerPrice(o)*UO_CUT/10)*10,n:UO_NUM})}
+ while(L.length<UO_KIND&&K.length){const f=K.splice(Math.floor(Math.random()*K.length),1)[0],F=FISH[f],o={f,s:Math.round((F.min+(F.max-F.min)*(.2+Math.random()*.38))*10)/10};rcpFor(o);L.push({...o,n:UO_NUM})}
  save.uo.d=save.day;save.uo.L=L;UO.cart={};persist();return L}
-const uoCount=()=>uoList().reduce((a,q,i)=>a+(UO.cart[i]||0),0),uoSum=()=>uoList().reduce((a,q,i)=>a+(UO.cart[i]||0)*q.y,0);
+/* 買う 値段。いつも いまの 定食の 値段から 計算するので、定食より 高く ならない */
+const uoYen=q=>Math.floor(dinerPrice(q)*UO_CUT/10)*10;
+const uoCount=()=>uoList().reduce((a,q,i)=>a+(UO.cart[i]||0),0),uoSum=()=>uoList().reduce((a,q,i)=>a+(UO.cart[i]||0)*uoYen(q),0);
 const uoRoom=to=>to==='biku'?bikuCap()-save.biku.length:PTANK-save.stock.length-save.uo.go.length;
 /* to：'shop'＝魚屋さんが 食堂へ 届ける、'biku'＝自分で 持っていく */
 function uoBuy(to){
@@ -5703,7 +5705,7 @@ const UOPIC={},uoPic=f=>{if(UOPIC[f])return UOPIC[f];const c=document.createElem
 function uoHtml(){
  const L=uoList(),n=uoCount(),y=uoSum(),shut=UO.shut=uoAway()||!uoOpen(),poor=save.m<y,why=to=>poor?`あと ${yenS(y-save.m)}`:n>uoRoom(to)?(to==='biku'?`${bagWord()}が いっぱい`:'いけすが いっぱい'):'',
   go=(to,t,sub)=>`<button class="btn" data-uogo="${to}" ${!n||why(to)?'disabled':''}>${t}<small>${n&&why(to)||sub}</small></button>`;
- return`<h2>魚屋 <span>${yenS(save.m)}</span></h2><p>${uoAway()?'「いま 配達中！ すぐ もどるよ」':!uoOpen()?'「きょうは もう おしまい！」':L.some(q=>q.n)?'「らっしゃい！ どれに する？<br>めずらしい 魚は 自分で 釣っとくれ！」':'「ぜんぶ 売り切れ！ また あした！」'}</p>`+(shut?'':`<div class="items">${L.map((q,i)=>{const k=UO.cart[i]||0;return`<div class="uorow${k?' on':''}"><img src="${uoPic(q.f)}" alt=""><span>${FISH[q.f].n} ${yenS(q.y)}<small>${q.n?`${dishOf(q).n}定食 ${yenS(dinerPrice(q))}`:'売り切れ'}</small></span><button class="btn" data-uo="${i},-1" aria-label="へらす" ${k?'':'disabled'}>−</button><b>${k}/${q.n}</b><button class="btn" data-uo="${i},1" aria-label="ふやす" ${k<q.n?'':'disabled'}>＋</button></div>`}).join('')}</div><p>${n}ひき　合計 ${yenS(y)}</p><div class="uogo">${go('shop','お店に 送る','いま すぐ 届けに 行く')}${go('biku',`${bagWord()}に 入れる`,`${save.biku.length}/${bikuCap()}`)}</div>`)+'<button class="btn" data-close>とじる</button>'}
+ return`<h2>魚屋 <span>${yenS(save.m)}</span></h2><p>${uoAway()?'「いま 配達中！ すぐ もどるよ」':!uoOpen()?'「きょうは もう おしまい！」':L.some(q=>q.n)?'「らっしゃい！ どれに する？<br>めずらしい 魚は 自分で 釣っとくれ！」':'「ぜんぶ 売り切れ！ また あした！」'}</p>`+(shut?'':`<div class="items">${L.map((q,i)=>{const k=UO.cart[i]||0;return`<div class="uorow${k?' on':''}"><img src="${uoPic(q.f)}" alt=""><span>${FISH[q.f].n} ${yenS(uoYen(q))}<small>${q.n?`${dishOf(q).n}定食 ${yenS(dinerPrice(q))}`:'売り切れ'}</small></span><button class="btn" data-uo="${i},-1" aria-label="へらす" ${k?'':'disabled'}>−</button><b>${k}/${q.n}</b><button class="btn" data-uo="${i},1" aria-label="ふやす" ${k<q.n?'':'disabled'}>＋</button></div>`}).join('')}</div><p>${n}ひき　合計 ${yenS(y)}</p><div class="uogo">${go('shop','お店に 送る','いま すぐ 届けに 行く')}${go('biku',`${bagWord()}に 入れる`,`${save.biku.length}/${bikuCap()}`)}</div>`)+'<button class="btn" data-close>とじる</button>'}
 const uoDraw=()=>{$('mc').innerHTML=uoHtml()};
 $('mc').addEventListener('click',e=>{if(M.id!=='uo')return;const q=e.target.closest('[data-uo]'),to=e.target.closest('[data-uogo]')?.dataset.uogo;
  if(q){const[i,d]=q.dataset.uo.split(',').map(Number),o=uoList()[i];if(o)UO.cart[i]=Math.max(0,Math.min(o.n,(UO.cart[i]||0)+d));uoDraw()}
