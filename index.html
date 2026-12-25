@@ -1105,14 +1105,16 @@ const KIROKU=(()=>{
  K.flush=()=>cap(send(),4000).catch(()=>false);
  K.list=()=>ALL.map(rec);
  /* えらんだ ところに セーブ。ここから 先は その 記録で つづく。上書きで 消える べつの 記録は 'mae' に のこす */
- K.saveTo=async(n,o)=>{if(n!==K.slot){const old=rec(n);await K.flush();if(old&&old.nid!==o.nid)await cap(keep('mae',old),4000).catch(()=>{});K.slot=n}const ok=K.put(o);return await K.flush()||ok};
+ K.saveTo=async(n,o)=>{if(n!==K.slot){const old=rec(n);await K.flush();if(old&&old.nid!==o.nid)await cap(keep('mae',old),4000).catch(()=>{});K.slot=n}const ok=K.put(o);if(await K.flush())return'account';return ok?(window.claude?'phone':'device'):false};
  K.del=n=>{const o=rec(n);if(o)keep('mae',o);write(n,{gone:1,at:Date.now()});return K.flush()};
  /* おくれて 見つかった 記録：use＝そっちで つづける。いま 遊んでいる ほうは あいている ところに のこす（なければ 'mae'） */
  K.pick=async use=>{const o=K.late;K.late=null;if(!o)return;const cur=now[K.slot]&&parse(now[K.slot]),from=K.slot;open=true;now[from]=null;dirty.delete(from);R[from]=o;const free=cur&&ALL.find(n=>!rec(n));
   try{localStorage.setItem(KEY(from),JSON.stringify(o))}catch(e){}
   if(free){K.slot=free;write(free,cur)}else if(cur){if(use)await cap(keep('mae',cur),4000).catch(()=>{});else{keep('mae',o);write(from,cur)}}
   if(use){o.at=Date.now()+1;write(from,o)}await K.flush();if(use)location.reload()};
- const got=a=>{for(const n of ALL){const p=R[n],o=a[n];R[n]=newer(p,o);if(p&&o&&!p.gone&&!o.gone&&p.nid!==o.nid)keep('mae',R[n]===o?p:o);if(R[n]&&R[n]!==o){now[n]=JSON.stringify(R[n]);dirty.add(n)}}open=true;K.note('開いた：スマホ '+(phone0||'なし')+'、アカウント '+(a.map((o,n)=>o&&!o.gone?n+':'+o.at:'').filter(Boolean).join()||'なし'));if(dirty.size)send()};
+ const got=a=>{for(const n of ALL){const p=R[n],o=a[n];R[n]=newer(p,o);if(p&&o&&!p.gone&&!o.gone&&p.nid!==o.nid)keep('mae',R[n]===o?p:o);if(R[n]&&R[n]!==o){now[n]=JSON.stringify(R[n]);dirty.add(n)}}open=true;K.note('開いた：スマホ '+(phone0||'なし')+'、アカウント '+(a.map((o,n)=>o&&!o.gone?n+':'+o.at:'').filter(Boolean).join()||'なし'));if(dirty.size)send();
+  /* ひかえ：開くたびに 3つとも 写しておく（1時間に 1つ、48こで ひとまわり）。まちがって 消えても もどせる ように */
+  if(ALL.some(rec))ref('bk'+Math.floor(Date.now()/36e5)%48).set({save:JSON.stringify(K.list()),at:Date.now()}).catch(()=>{})};
  const phone0=ALL.map(n=>R[n]&&!R[n].gone?n+':'+(R[n].at||1):'').filter(Boolean).join();
  /* 止まった ときの しらべ用：さいごの 20この エラーと、開いた ときに スマホの 中に 記録が あったか。本人の 置き場に だけ 書く */
  const L=[];let logT=0;K.note=t=>{t=String(t).slice(0,400);if(L.some(q=>q.t===t))return;L.push({t,at:Date.now()});if(L.length>20)L.shift();if(open&&!logT)logT=setTimeout(()=>{logT=0;ref('log').set({log:L}).catch(()=>{})},1500)};
@@ -7290,7 +7292,7 @@ function fixGame(self){
 function saveNow(){if(!ROOM&&!HOUSE&&S.mode==='idle'&&Number.isFinite(S.x+S.y))save.p=[S.x,S.y];const ok=persist();return KIROKU.flush().then(c=>c||ok)}
 /* 右下の「セーブ」：3つの 記録から えらんで セーブ。べつの 記録に 上書きする ときは きく。セーブした 記録で そのまま つづく */
 function openSave(ask){M.id='save';const l=KIROKU.list();showCard(`<h2>どこに セーブする？</h2><p class="note">いまは 記録${KIROKU.slot}で 遊んでいるよ。自動の セーブも ここに のこる。</p><div class="recs">${l.map((o,i)=>{const n=i+1;return ask===n?`<div class="rec ask"><b>記録${n}に 上書きする？<br>前の 記録は 消えるよ</b><button type="button" data-svy="${n}">上書きする</button><button type="button" data-svn="1">やめる</button></div>`:`<div class="rec${n===KIROKU.slot?' on':''}"><button type="button" class="recgo" data-sv="${n}">${KIROKU.row(n,o)}</button></div>`}).join('')}</div><button class="btn" data-svx="1">とじる</button>`)}
-function saveSlot(n){if(!ROOM&&!HOUSE&&S.mode==='idle'&&Number.isFinite(S.x+S.y))save.p=[S.x,S.y];$('modal').classList.remove('show');return KIROKU.saveTo(n,save).then(ok=>{toast(ok?`記録${n}に セーブしたよ`:'セーブ できなかった…');if(ok&&sfxOn()){bell(1047,0,.06,.4);bell(1568,.1,.06,.6)}})}
+function saveSlot(n){if(!ROOM&&!HOUSE&&S.mode==='idle'&&Number.isFinite(S.x+S.y))save.p=[S.x,S.y];$('modal').classList.remove('show');return KIROKU.saveTo(n,save).then(ok=>{toast(ok==='phone'?`記録${n}に セーブしたよ。ページを とじると 消えるかも`:ok?`記録${n}に セーブしたよ`:'セーブ できなかった…');if(ok&&sfxOn()){bell(1047,0,.06,.4);bell(1568,.1,.06,.6)}})}
 $('saveBtn').addEventListener('pointerdown',e=>e.stopPropagation());$('saveBtn').onclick=e=>{e.stopPropagation();persist();openSave()};
 $('modal').addEventListener('click',e=>{const b=e.target.closest('button'),d=b&&b.dataset;if(!d)return;if(d.sv){const n=+d.sv,o=KIROKU.list()[n-1];if(n!==KIROKU.slot&&o)openSave(n);else saveSlot(n)}else if(d.svy)saveSlot(+d.svy);else if(d.svn)openSave();else if(d.svx)$('modal').classList.remove('show')});
 addEventListener('visibilitychange',()=>{if(document.hidden&&S.started){persist();KIROKU.flush()}});
