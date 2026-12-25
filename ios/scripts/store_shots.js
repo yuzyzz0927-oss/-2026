@@ -1,9 +1,10 @@
-// お店ページ用のスクリーンショットを、いまの index.html から作りなおす（1320×2868・iPhone の大きい画面）。
+// お店ページ用のスクリーンショットを、いまの index.html から作りなおす（1206×2622・App Store Connect で必須の中型 iPhone）。
 //   つかいかた: node ios/scripts/store_shots.js 出力フォルダ
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
 const fs = require('fs'), os = require('os'), path = require('path');
 
+const W = 402, H = 874;
 const out = path.resolve(process.argv[2] || 'store_shots');
 const web = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'tsuri-')), 'Web');
 execFileSync(path.join(__dirname, 'copy_game.sh'), [web]);
@@ -19,7 +20,7 @@ const fill = "FISH.forEach(f=>{const L=rkRange(f);save.c[f.n]={d:'2026/12/23',ma
 const go = 'save.named=1;save.intro=1;save.vol=0;Object.assign(TUT,{w:1,c:1,f:1,g:1,h:1,s:1});startGame();S.lying=false;';
 const shop = `save.m=183400;save.day=12;save.clock=8;save.hire=1;save.rcp=RCP.slice(1,5).map(r=>r.k);save.stock=Array.from({length:18},(_,i)=>({f:i%9,s:22+i}));S.x=DIN.door.x;S.y=DIN.door.y+12;enterRoom();S.x+=30;S.y-=70;for(let i=0;i<2600;i++)update(1/30);S.toasts=[];`;
 const SHOTS = [
-  ['1', 'ボクが釣ったら\nママが売る。', [go + shop, 1500]],
+  ['1', 'ボクが釣ったら\nママが売る。', [go + shop, 7000]],
   ['2', 'ひいて、まいて、\nつりあげろ！', [`${go}${at(9, 60)}save.clock=12;cast(1,0,.5)`, 1500],
     [`S.fish=${fish('ニジマス')};S.size=48;S.gold=false;S.uq=false;S.stam=70;S.ten=45;S.maxD=60;S.dist=32;S.run=false;S.runT=9;setMode('fight');hitFx();S.hold=true`, 900]],
   ['3', 'つった さかなは\nカードに なる', [`${go}${at(9, 60)}save.clock=12;S.fish=${fish('ニジマス')};S.size=52;S.gold=false;S.uq=false;S.rar=rarOf(S.fish,S.size,false,false);caught()`, 3500]],
@@ -28,14 +29,14 @@ const SHOTS = [
 ];
 
 const frame = (img, text) => `<style>@import url(file://${web}/fonts/fonts.css);
-body{margin:0;width:440px;height:956px;background:linear-gradient(#2f9e8c,#12453f);overflow:hidden;text-align:center}
-h1{margin:0;height:176px;display:flex;align-items:center;justify-content:center;white-space:pre-line;color:#fff6dc;font:31px/1.45 DotGothic16;text-shadow:0 3px 0 #0b2e2b}
-img{width:352px;border-radius:34px;border:6px solid #0b2e2b;box-shadow:0 14px 40px #0008}</style><h1>${text}</h1><img src="${img}">`;
+body{margin:0;width:${W}px;height:${H}px;background:linear-gradient(#2f9e8c,#12453f);overflow:hidden;text-align:center}
+h1{margin:0;height:160px;display:flex;align-items:center;justify-content:center;white-space:pre-line;color:#fff6dc;font:31px/1.45 DotGothic16;text-shadow:0 3px 0 #0b2e2b}
+img{width:322px;border-radius:34px;border:6px solid #0b2e2b;box-shadow:0 14px 40px #0008}</style><h1>${text}</h1><img src="${img}">`;
 
 (async () => {
   const browser = await chromium.launch();
   await Promise.all(SHOTS.map(async ([name, text, ...steps]) => {
-    const ctx = await browser.newContext({ viewport: { width: 440, height: 956 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
+    const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
     const page = await ctx.newPage();
     page.on('pageerror', e => console.log(name, e.message));
     await page.goto('file://' + web + '/index.html');

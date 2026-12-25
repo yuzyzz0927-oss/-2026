@@ -41,7 +41,7 @@
 
 ## スクリーンショット
 
-`node ios/scripts/store_shots.js 出力フォルダ` で5枚できる（1320×2868）。食堂の絵とマップが仕上がったら、作りなおしてから使う。
+`node ios/scripts/store_shots.js 出力フォルダ` で5枚できる（1206×2622）。食堂の絵とマップが仕上がったら、作りなおしてから使う。
 
 ## App Store Connect の答え
 
