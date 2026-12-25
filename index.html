@@ -2745,7 +2745,7 @@ const guestNames=['赤シャツの青年','配達員さん','緑のヘアピン'
 /* 名前の ある お客さん（常連）。絵は 1れつに 8コマ：前・右・うしろ・うれしい・びっくり・こまる・おこる・かなしい。neck＝顔と 体の さかいめ。
    ひとり ふやす ときは ここに たす */
 const REGULARS=[
- {n:'せいや',rice:.7,hi:'せいやさん、いらっしゃい！',key:'#2e3a78',neck:26,img:new Image(),yum:['うむ、うまい！','パトロールの あとは これだ','ごはんが すすむ'],pay:'ごちそうさまです！'},
+ {n:'せいや',rice:.7,om:.6,hi:'せいやさん、いらっしゃい！',key:'#2e3a78',neck:26,img:new Image(),yum:['うむ、うまい！','パトロールの あとは これだ','ごはんが すすむ'],pay:'ごちそうさまです！'},
  {n:'ゆみ',hi:'ゆみさん、いらっしゃい！',key:'#5a2a4c',neck:25,img:new Image(),yum:['うまい…！','ゆげで めがねが くもる','もぐもぐ'],pay:'おいしかったです'},
  {n:'かえで',hi:'かえでちゃん、いらっしゃい！',key:'#e8782a',neck:23,img:new Image(),yum:['おいしい！','おさかな だいすき！','もぐもぐ'],pay:'また くるね！'},
  /* 美人の 3人は 名前なし（ゆず） */
@@ -2754,7 +2754,7 @@ const REGULARS=[
  {n:'ロングの 美人',key:'#c06078',neck:23,img:new Image()},
  {n:'ひかる',hi:'ひかるさん、いらっしゃい！',key:'#3e3658',neck:22,img:new Image(),yum:['おいしい…！','お昼は ここって きめてるの','もぐもぐ'],pay:'ごちそうさまでした'},
  /* big＝定食を 2つ 食べて 帰る。rice＝ごはんを おかわりする わりあい（ふつうの 人は 30%） */
- {n:'舞',hi:'舞ちゃん、いらっしゃい！',key:'#d8402c',neck:21,big:true,rice:1,img:new Image(),yum:['…おいしい','…まだ いける','もぐもぐ もぐもぐ'],pay:'…また くる'}];
+ {n:'舞',hi:'舞ちゃん、いらっしゃい！',key:'#d8402c',neck:21,big:true,rice:1,om:1,img:new Image(),yum:['…おいしい','…まだ いける','もぐもぐ もぐもぐ'],pay:'…また くる'}];
 const REG0=CUSTC.length;for(const w of REGULARS){CUSTC.push(w.key);guestNames.push(w.n)}
 let regularP=.35;/* 名前の ある お客さんが えらばれる わりあい。ひとり 1日 1回まで */
 const regularOf=c=>REGULARS[guestID(c)-REG0];
@@ -2900,7 +2900,7 @@ function traySpots(dir){
  const f=dir==='r'?1:-1;
  return {rice:[-4.4*f,-3.1*f],soup:[-4.4*f,3.1*f],main:[3.8*f,-1.9*f],side:[3.8*f,3.5*f]}
 }
-function frontMeal(kind,v,act){
+function frontMeal(kind,v,act,om){
  const pos=traySpots('d'),left=mealLeft(v.left);
  const bare=settingTile(kind,false),meal=eatenTile(kind,v.left,'both');
  g.drawImage(bare,-22,39,44,30);
@@ -2911,7 +2911,7 @@ function frontMeal(kind,v,act){
  for(const k of ['soup','rice']){
   if(act?.kind===k)continue;
   const [x,y]=pos[k];
-  g.drawImage(diningBowl(k,left[k]),x-9,y-6.6,18,13.2);
+  if(k==='rice')riceBowl(x-9,y-6.6,18,13.2,left[k],om);else g.drawImage(diningBowl(k,left[k]),x-9,y-6.6,18,13.2);
   if(left[k])hotSteam(x,y-4,7,1,left[k]*.67,k==='rice'?1:3)
  }
  if(left.main)hotSteam(pos.main[0],55,8,2,left.main*.58,2.8)
@@ -2932,7 +2932,7 @@ function seatMeal(s,x,y,o,dish,ratio,lifted,fold=0){
  for(const k of ['rice','soup']){
   if(k===lifted)continue;
   const [bx,by]=pos[k];
-  g.drawImage(diningBowl(k,left[k]),bx-3.68,by-2.72,7.36,5.45);
+  if(k==='rice')riceBowl(bx-3.68,by-2.72,7.36,5.45,left[k],o?.om);else g.drawImage(diningBowl(k,left[k]),bx-3.68,by-2.72,7.36,5.45);
   if(left[k])hotSteam(bx,by-1.5,7,1,left[k]*.8,k==='soup'?3:1)
  }
  g.restore()
@@ -2965,7 +2965,7 @@ function guestEat(c,v,x,y,s){
   hand(-1,grip,by+1.6);if(soup)hand(1,back?bx+2.6:bx-1.6*side,by+2);
   g.save();g.translate(pxSnap(bx),pxSnap(by));g.imageSmoothingEnabled=false;
   if(soup)g.rotate(-side*.23*act.tilt);
-  g.drawImage(diningBowl(act.kind,act.amount),-3.68,-2.72,7.36,5.45);g.restore();
+  if(rice)riceBowl(-3.68,-2.72,7.36,5.45,act.amount,c.want?.om);else g.drawImage(diningBowl(act.kind,act.amount),-3.68,-2.72,7.36,5.45);g.restore();
   if(act.up>.72&&!back)dMark(grip-.75,by+.6,1.5,1.6,'#ffd19a')
  }
  if(soup||v.p>=.85)return;
@@ -3035,7 +3035,7 @@ function mealWindow(c,ox,oy){
   r(x-2,y-3,4,6,ink);r(x-3,y-2,6,4,ink);r(x-2,y-2,4,4,skin);r(x-1,y-2,2,1,'#ffe3a9')
  };
  const pos=traySpots('d');
- frontMeal(c.dish.k,v,act);
+ frontMeal(c.dish.k,v,act,c.want?.om);
  if(!v.part){
   const t=momEase((finish-.36)/.17);
   const hx=lerpD(3*Math.sin(finish*26),-2,t),hy=lerpD(36+Math.cos(finish*26),33+bow*2,t);
@@ -3059,7 +3059,7 @@ function mealWindow(c,ox,oy){
    const other=soup?arm(-1,bx-7,by):null;
    g.save();g.translate(pxSnap(bx),pxSnap(by));
    if(soup)g.rotate(-.16*act.tilt);
-   g.drawImage(diningBowl(act.kind,act.amount),-9,-6.6,18,13.2);g.restore();
+   if(rice)riceBowl(-9,-6.6,18,13.2,act.amount,c.want?.om);else g.drawImage(diningBowl(act.kind,act.amount),-9,-6.6,18,13.2);g.restore();
    if(act.amount)hotSteam(bx,by-4,6,1,.45,1.5);
    fist(hx,hy);if(soup)fist(...other)
   }
@@ -3125,9 +3125,9 @@ function jobPay(m,c){return[{...at(()=>[REG.mx,REG.my],'d'),until:()=>c.st==='pa
   {t:0.9,on:()=>payIn(c)},
   {t:0.3,on:()=>{wSay(m,['まいど ありがとう！','また きてね！','おつりです、どうぞ'][Math.floor(Math.random()*3)],1.8);c.st='out';c.mood=2}}]}
 function jobWater(m,c){return[{st:'water',d:'d',t:0.8,end:()=>m.carry='water'},{...at(seatAt(c),'d'),t:0.5,on:()=>wSay(m,'おみず どうぞ',1.4),end:()=>{m.carry=null;c.water=true;if(c.st==='seat'){c.st='menu';c.t=0;c.mt=2.5+Math.random()*2.5}}}]}
-const takeOrder=c=>{{const i=save.stock.indexOf(c.fav);c.want=i>=0?save.stock.splice(i,1)[0]:takeFish()}c.dish=dishOf(c.want.f);holdSet();c.st='wait';c.t=0;c.ordered=true;cSay(c,`${setName(c.want.f)}！`,2.2)};
+const takeOrder=c=>{{const i=save.stock.indexOf(c.fav);c.want=i>=0?save.stock.splice(i,1)[0]:takeFish()}c.want.om=Math.random()<(regularOf(c)?.om??.25);c.dish=dishOf(c.want.f);holdSet();c.st='wait';c.t=0;c.ordered=true;c.omSay=c.want.om;cSay(c,`${setName(c.want.f)}！`,c.want.om?.95:2.2)};
 function jobOrder(m,c){return[{...at(seatAt(c),'d'),t:1.2,on:()=>wSay(m,'ごちゅうもんは？',1.2)},{t:1,on:()=>{if(!save.stock.length){wSay(m,'ごめんね、さかなが ないの…',2.2);leave(c,'ざんねん…');return}
-  takeOrder(c)},end:()=>{if(c.st==='wait')wSay(m,'はーい、まっててね！',1.4)}}]}
+  takeOrder(c)}},{skip:()=>!c.want?.om,t:1.1},{t:.1,end:()=>{if(c.st==='wait')wSay(m,c.want?.om?'はーい、大盛りね！':'はーい、まっててね！',1.4)}}]}
 /* あいている 火。火に かけたら はなれて、ほかの しごとが できる。買いたした 焼き場は なんでも 作れる */
 const freeFire=k=>EQ.find(e=>(e.k===(k==='g'?'grill':'stove')||e.k==='fire')&&!D.cust.some(c=>c.fire&&c.fire.e===e.id));
 const atEq=id=>at(()=>{const e=eqOf(id);return[e.x,e.y]},'u');
@@ -3619,7 +3619,7 @@ function washingArms(x,y,t,crowded){
 }
 function momStage(m){
  const j=m.job;if(!j||!m.on||m.walk||j.k==='cook'&&j.i===1&&!m.cut)return '';
- return ({cook:['net','cut','heat','tend'],fish:['plate','set'],tray:['wood','woodSet'],bowls:['mini','rice','soup','unpack','returnMini'],serve:['get','serve'],water:['fill','water'],refill:['rice','more'],clear:['clear','wipe','drop'],wash:['wash'],restock:['takeClean','stow','stack'],order:['ask','listen'],pay:['bill','change','thanks']})[j.k]?.[j.i]||''
+ return ({cook:['net','cut','heat','tend'],fish:['plate','set'],tray:['wood','woodSet'],bowls:['mini','rice','soup','unpack','returnMini'],serve:['get','serve'],water:['fill','water'],refill:['rice','more'],clear:['clear','wipe','drop'],wash:['wash'],restock:['takeClean','stow','stack'],order:['ask','listen','listen','listen'],pay:['bill','change','thanks']})[j.k]?.[j.i]||''
 }
 function momTime(m){return momUnit(m.t/(m.job?.steps[m.job.i]?.t||1))}
 /* MH.st：shop＝店、leave＝店の 出口へ、out＝家へ 歩く、home＝家で まったり（21時からは ねる）、back＝店へ 歩く */
@@ -4400,7 +4400,7 @@ function helpTick(dt){
  a.t+=dt;
  if(phase==='ask'){
   if(a.t>=a.dur){
-   if(save.stock.length){takeOrder(a.c);hSay('はーい！',1.1)}else{hSay('ごめんね、さかなが ないの…',2);leave(a.c,'ざんねん…')}
+   if(save.stock.length){takeOrder(a.c);hSay(a.c.want.om?'はーい、大盛りも できるよ！':'はーい！',a.c.want.om?1.6:1.1)}else{hSay('ごめんね、さかなが ないの…',2);leave(a.c,'ざんねん…')}
    a.c.serving=false;complete()
   }
  }else if(phase==='scoop'){
@@ -4621,7 +4621,7 @@ function riceService(m,X,Y,stage,t,reach,stick,hand){
  if(stage==='more'&&seat){const [a,b]=traySpots(seat.d).rice,k=momEase((t-.1)/.8);x=lerpD(x,seat.tx+a,k);y=lerpD(y,seat.ty+b,k)-2*arc01(k)}
  for(const j of work?[1]:[-1,1])reach(X+j*4,Y-1,x+j*3,y+1.5);
  const v=work?momEase((t-.5)/.3):1;
- g.drawImage(diningBowl('rice',v),x-4,y-3.5,8,6.6);if(v)hotSteam(x,y-3,7,1,v*.85,.8);
+ riceBowl(x-4,y-3.5,8,6.6,v,c?.want?.om);if(v)hotSteam(x,y-3,7,1,v*.85,.8);
  if(!work)return;
  const pot=eqOf(m.slot);if(!pot)return;
  const k=momEase((t-.3)/.25)-momEase((t-.8)/.2),xx=lerpD(pot.x,x,k),yy=lerpD(pot.dy+15.5,y-3.5,k)-arc01(k)*3,hx=lerpD(X-5,X-3,k),hy=lerpD(Y-4,Y-2,k);
@@ -4651,7 +4651,7 @@ function miniService(m,X,Y,stage,t,reach,stick,hand){
   const yy=lerpD(y-.8,dest.y+1.45,k)-arc01(k)*2;
   const value=i<filled?1:stage===which?momEase((t-.61)/.16):0;
   if(set&&k>0&&k<1)reach(X+3,Y-2,xx,yy+1);
-  g.drawImage(diningBowl(which,value),xx-3.2-k*.48,yy-2.45+k*.65,6.4+k*.96,5-k*1.36);
+  if(!i)riceBowl(xx-3.2-k*.48,yy-2.45+k*.65,6.4+k*.96,5-k*1.36,value,m.job.c.want?.om);else g.drawImage(diningBowl(which,value),xx-3.2-k*.48,yy-2.45+k*.65,6.4+k*.96,5-k*1.36);
   if(value)hotSteam(xx,yy-1.5,7,1,value*.85,.8+i*1.8)
  }
  if(!work)return;
@@ -4997,7 +4997,7 @@ function dinerTick(dt){
   if(D.spawnT<=0){D.spawnT=(4+Math.random()*5)*3/N*(isStar()?.7:1);const car=[0,1,2].find(i=>!CARS[i].st&&!D.cust.some(c=>c.car===i)),noOrd=D.cust.filter(c=>!c.ordered&&c.st!=='go'&&c.st!=='out').length;
     if(isOpen()&&save.clock<LAST_IN&&(car!=null||N>3||isStar())&&D.cust.filter(c=>c.st!=='go').length<N+(isStar()?1:0)&&pend<2+D.staff.length*3+save.fire&&save.stock.length>noOrd){const cs=CUSTC.filter(k=>!D.cust.some(c=>c.col===k)),L=cs.length?cs:CUSTC,c={x:RS.door.x,y:RS.door.y+6,ox:0,oy:0,car:car??null,seat:null,st:'car',t:0,col:drawGuestKey(L),want:null,pat:0,mood:1};
       if(car==null){c.st='come';c.home=c.ox=Math.random()<.5?-14:COLS*T+14;c.oy=WALKY}D.cust.push(c)}}
-  for(const c of D.cust){const s=c.seat!=null&&RS.seats[c.seat],k=c.car!=null?CARS[c.car]:null;c.t+=dt;riceWait(c,dt);if(c.sayT>0)c.sayT-=dt;
+  for(const c of D.cust){const s=c.seat!=null&&RS.seats[c.seat],k=c.car!=null?CARS[c.car]:null;c.t+=dt;riceWait(c,dt);if(c.omSay&&!(c.sayT>0)){c.omSay=false;if(c.st==='wait')cSay(c,'ごはん 大盛りで！',1.6)}if(c.sayT>0)c.sayT-=dt;
     if(c.st==='car'){if(k.st===3&&k.cu===c){if((c.pt=(c.pt||0)+dt)>0.7){c.st='come';c.ox=k.px;c.oy=SPOTY+26}}}
     else if(c.st==='come'){if(outWalk(c,[[c.ox,WALKY],[DIN.door.x,WALKY],[DIN.door.x,DIN.door.y+3]],dt)){c.st='in';c.leg=0;c.x=RS.door.x;c.y=RS.door.y+6;momSay(regularOf(c)?.hi||'いらっしゃい！',1.6);if(Math.random()<.45)goLook(c)}}
     else if(c.st==='look'){const p=LOOKS()[c.lk];if(!goTo(c,p[0],p[1],GUEST_MOTION.walk.speed,dt))c.t=0;else{c.dir='r';
@@ -5520,7 +5520,7 @@ function trayBase(x,y,o,q,k=1,tr,sip=false){
   const h=tr?8:12;
   if(tr&&!tr.bowls){
     g.save();g.imageSmoothingEnabled=false;g.drawImage(settingTile(q.k,tr.fish),x-9,y-h/2,18,h);g.restore()
-  }else paintMeal(g,q.k,x-9,y-h/2,18,h,k,sip);
+  }else{paintMeal(g,q.k,x-9,y-h/2,18,h,k,sip);if(o?.om&&k>0&&sip!=='rice'&&sip!=='both'){const l=mealLeft(k).rice;if(l){g.save();g.imageSmoothingEnabled=false;riceBowl(x-9+18*4/44,y-h/2+h*15/33,18*18/44,Math.max(5.1,h*15/33),l,1);g.restore()}}}
   return
  }
 const X=Math.round(x*2)/2,Y=Math.round(y*2)/2,R=(a,b,w,h,c)=>{g.fillStyle=c;g.fillRect(X+a,Y+b,w,h)},kd=q?q.k:'yaki',portion=mealLeft(k),emp=portion.main<=0;k=portion.main;
@@ -5836,6 +5836,8 @@ function drawRoom(){
     lt('本日の 定食',T+9,y0,7,'#ffe28a','left');lt(`さかな ${save.stock.length}ひき${pg>1?`　${k+1}/${pg}`:''}`,RW-T-9,y0,6,'#cfe0d4','right');
     if(!L.length)lt('売り切れ',RW/2,y0+25,12,'#ff9a8a','center');
     L.slice(k*N,k*N+N).forEach((e,i)=>{const x=T+7+Math.floor(i/6)*cw,y=y0+9.9+(i%6)*6.25,n=setName(e.f);lt(n,x+2,y,n.length>12?5.4:6,'#fff6e0','left');lt(`×${e.n}`,x+cw-29,y,6,'#9ad4b4','right');lt(`${e.lo}円${e.hi>e.lo?'〜':''}`,x+cw-2,y,6,'#ffd45a','right')})}
+  {const w=54,X=[XR-29,T+w/2+2].find(x=>!EQ.some(e=>!e.dy&&(e.k==='grill'||e.k==='fire')&&Math.abs(e.x-x)<w/2+9));
+    if(X){R(X-w/2-.5,5,w+1,9,INK);R(X-w/2,5.5,w,8,'#fffaf0');R(X-w/2,12.5,w,1,'#e6d8b8');R(X-1.5,4.5,3,1.5,'#e0584a');tx('大盛り・おかわり 無料',X,9.6,5,'#c0301c')}}
   for(const e of EQ)if(!e.dy)eqFx(e,ox,oy);
   drawTank(ox,oy,camX,camY,W,H);
   const IN=D.cust.filter(inRoom);
@@ -5861,7 +5863,7 @@ function drawRoom(){
     if(newArt&&m===D.mom&&MH.sit&&MH.st==='shop'&&!m.job&&!m.walk){/* いすに すわって まつ */const f=momFrame(m,'','d'),X=momHalf(m.x+ox),Y=momHalf(m.y+oy);g.save();g.imageSmoothingEnabled=false;g.drawImage(f,0,0,48,40,X-12,Y-17.5,24,20);g.drawImage(f,0,38,48,10,X-12,Y+2.5,24,5);g.restore();return}
     if(posed(m)){asCast(m,()=>drawMother(m,ox,oy));return}
     person(ox+m.x,oy+m.y,m.id,m.dir,m.walk);
-    if(m.carry==='rice1'){g.drawImage(diningBowl('rice',1),ox+m.x-4,oy+m.y-1,8,6.6);return}
+    if(m.carry==='rice1'){riceBowl(ox+m.x-4,oy+m.y-1,8,6.6,1,m.job?.c?.want?.om);return}
     if(m.net){const k=Math.sin(S.t*9)*2;R(m.x+4,m.y-1,9+k,1.2,INK);R(m.x+4,m.y-.7,9+k,.6,'#c89a5a');R(m.x+12+k,m.y-3,6,5,'rgba(240,250,250,.75)')}
     if(m.carry==='fish'){g.save();g.translate(ox+m.x,oy+m.y+1);if(newArt){kitchenFish(FISH[m.job?.c?.want?.f??0],10,!!m.job?.c?.fire&&!m.job.c.fire.on&&m.job.i>=2)}else drawFish(g,0,0,10,FISH[(m.job&&m.job.c&&m.job.c.want||{f:0}).f],1,false);g.restore()}
     if(m.carry==='clean'||m.carry==='emptyBack'){g.save();g.translate(ox,oy);cleanLoad(m.x,m.y,m.dir,momStage(m),momTime(m),m.carry==='emptyBack');g.restore();return}if(m.dir==='u'&&m.walk)return;if(m.carry==='plate'&&m.job){R(m.x-5,m.y,10,4,INK);R(m.x-4.5,m.y+.5,9,3,'#f6fafc');g.save();g.translate(ox+m.x,oy+m.y+1.5);if(newArt){g.imageSmoothingEnabled=false;g.drawImage(mealTile(m.job.c.dish.k),2,2,30,14,-5,-2.5,10,5)}else drawFish(g,0,0,8,{...FISH[m.job.c.want.f],c:'#a06a3a'},1,false);g.restore()}
@@ -5880,7 +5882,7 @@ function drawRoom(){
   L.push([REG.y,()=>{drawRegister(ox+REG.x,oy+REG.y-3,D.coins.length>0);drawCat(ox+XR-14,oy+REG.y-11)}]);
   L.push([['stow','stack','dress'].includes(HLP.task?.phase)?71:S.y,()=>{familyPlayer(ox,oy,camX,camY)}]);L.sort((a,b)=>a[0]-b[0]).forEach(q=>q[1]());
   for(const c of IN){const bx=ox+c.x,by=oy+c.y-24;
-    if(c.st==='wait'&&!c.tr?.bowls&&!D.staff.some(m=>m.job?.k==='serve'&&m.job.c===c)&&!(HLP.task?.kind==='serve'&&HLP.task.c===c)){g.fillStyle=INK;g.fillRect(bx-10,by-6.5,20,13);g.fillRect(bx-1,by+6.5,2.5,2.5);g.fillStyle='#fffaf0';g.fillRect(bx-9.5,by-6,19,12);g.fillRect(bx-.5,by+5.5,1.5,2);g.save();g.translate(bx,by-1);if(newArt){kitchenFish(FISH[c.want.f],14)}else drawFish(g,0,0,14,FISH[c.want.f],1,false);g.restore();
+    if(c.st==='wait'&&!c.tr?.bowls&&!D.staff.some(m=>m.job?.k==='serve'&&m.job.c===c)&&!(HLP.task?.kind==='serve'&&HLP.task.c===c)){g.fillStyle=INK;g.fillRect(bx-10,by-6.5,20,13);g.fillRect(bx-1,by+6.5,2.5,2.5);g.fillStyle='#fffaf0';g.fillRect(bx-9.5,by-6,19,12);g.fillRect(bx-.5,by+5.5,1.5,2);g.save();g.translate(bx,by-1);if(newArt){kitchenFish(FISH[c.want.f],14)}else drawFish(g,0,0,14,FISH[c.want.f],1,false);g.restore();if(c.want.om){g.fillStyle=INK;g.fillRect(bx+5.5,by-10,8,8);g.fillStyle='#d8402c';g.fillRect(bx+6,by-9.5,7,7);tx('大',c.x+9.5,c.y-24-5.8,6,'#fffaf0')}
       const k=Math.min(1,c.pat/PATM);g.fillStyle='#d8ceb8';g.fillRect(bx-8,by+3.5,16,1.5);g.fillStyle=k>0.7?'#e8402a':'#4ac06a';g.fillRect(bx-8,by+3.5,16*(1-k),1.5)}
     if((c.st==='seat'||c.st==='wait')&&c.pat>PATM*.6&&!c.serving&&!c.fire&&!c.tr&&Math.sin(S.t*9)>0)tx('；',c.x+8,c.y-10,7,'#8ad0ff');
     if(c.st==='out'&&c.mood===2)tx('♥',c.x,c.y-17,7,'#ff5a90');
@@ -6162,6 +6164,22 @@ function diningBowl(which,ratio){
   if(amt===3){r(7,5,2,1,'#fff3b4');r(12,6,2,1,'#4c6730')}
  }
  mealCache.set(key,img);return img
+}
+function heapBowl(step){
+ const key='heap'+step;if(mealCache.has(key))return mealCache.get(key);
+ const img=document.createElement('canvas');img.width=18;img.height=23;
+ const b=img.getContext('2d'),r=(x,y,w,h,c)=>{b.fillStyle=c;b.fillRect(x,y,w,h)};
+ b.drawImage(diningBowl('rice',1),0,8);
+ const rows=step>1?[2,4,5,6,7,7,8,8,8,8,8,8,7,7]:[3,5,6,7,7,8,8,8,7,7],top=15-rows.length;
+ rows.forEach((n,i)=>{r(9-n-1,top+i,n*2+2,1,'#8b6a48');if(!i)r(9-n,top-1,n*2,1,'#8b6a48')});
+ rows.forEach((n,i)=>{r(9-n,top+i,n*2,1,i>rows.length-3?'#f3dfb6':'#fff9e8');r(9+n-2,top+i,2,1,'#efdfb9')});
+ for(const [x,y] of [[8,1],[6,3],[10,4],[5,6],[8,7],[11,8],[4,9],[7,10],[12,11]])if(y<rows.length-1){r(x,top+y,2,1,'#ffffff');r(x+1,top+y+1,1,1,'#ead7ab')}
+ mealCache.set(key,img);return img
+}
+/* ごはんの 茶わん：om＝大盛り。x,y,w,h は ふつうの 茶わんの ばしょ */
+function riceBowl(x,y,w,h,k,om){
+ if(!om||k<=.5)g.drawImage(diningBowl('rice',om?Math.min(1,k*2):k),x,y,w,h);
+ else g.drawImage(heapBowl(k>.75?2:1),x,y-h*8/15,w,h*23/15)
 }
 function plateBowls(b,kind,amt,lifted){
  const bare=settingTile(kind,false);
