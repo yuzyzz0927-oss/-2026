@@ -15,6 +15,7 @@ Xcode でビルドするたびに `scripts/copy_game.sh` が今の `index.html` 
 | `scripts/copy_game.sh` | `index.html` をアプリに入れる。外のサイトを読む行が残っていたらビルドを止める |
 | `scripts/build_fonts.py` | フォントを作りなおす（ゲームのフォントを変えたときだけ） |
 | `scripts/store_shots.js` | お店ページ用のスクショを今のゲームから作りなおす |
+| `store/` | お店ページにのせるスクショ5枚 |
 | `STORE.md` | お店ページの文章と、App Store Connect での答え |
 | `PRIVACY.md` | プライバシーとお問い合わせのページ（App Store に URL を書くのに必要） |
 
