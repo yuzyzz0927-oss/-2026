@@ -15,8 +15,11 @@ const check=(ok,msg)=>{if(!ok){failed=true;console.log('NG',msg)}};
       const walk=(k,n)=>{S.keys={[k]:true};for(let i=0;i<n;i++)update(1/30);S.keys={}};
       S.x=HOMEDOOR.x;S.y=HOMEDOOR.y+14;for(let i=0;i<60&&!HOUSE;i++)walk('u',1);o.enter=HOUSE&&!ROOM;
       for(let i=0;i<60&&HOUSE;i++)walk('d',1);o.leave=!HOUSE&&!ROOM&&Math.hypot(S.x-HOMEDOOR.x,S.y-HOMEDOOR.y)<20;
-      o.stuck=[];for(let l=1;l<=20;l++){save.home=l;const q=houseDim(),st=[[q.gx,q.mh-9]],seen=new Set([st[0]+'']);while(st.length){const[x,y]=st.pop();for(const[a,b]of[[3,0],[-3,0],[0,3],[0,-3]]){const n=[x+a,y+b];if(!seen.has(n+'')&&!houseBlocked(...n)&&n[1]<q.mh+16){seen.add(n+'');st.push(n)}}}
+      o.stuck=[];o.beds=[];for(let l=1;l<=20;l++){save.home=l;const q=houseDim(),st=[[q.gx,q.mh-9]],seen=new Set([st[0]+'']);while(st.length){const[x,y]=st.pop();for(const[a,b]of[[3,0],[-3,0],[0,3],[0,-3]]){const n=[x+a,y+b];if(!seen.has(n+'')&&!houseBlocked(...n)&&n[1]<q.mh+16){seen.add(n+'');st.push(n)}}}
         const P=[...seen].map(s=>s.split(',').map(Number)),X=q.mw+8;if(!P.some(([x,y])=>x>X&&y<q.ty)||!P.some(([x,y])=>x>X&&y>q.ty+16))o.stuck.push(l);
+        /* ベッドは 2台 ならび、家具と かさならない。ボクの ところまで 歩いて行って、とまると ねる */
+        const I=houseItems(),n=I.filter(i=>/^bed/.test(i.k)),hit=I.some((a,i)=>I.some((b,j)=>j>i&&a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h)),z=P.some(([x,y])=>{const b=bedSpot().b;if(b?!(x-b.x-b.w>3&&x-b.x-b.w<12&&y>b.y&&y<b.y+b.h):!(Math.abs(x-bedSpot().x)<10&&y>bedSpot().y&&y<bedSpot().y+24))return false;HOUSE=true;MH.st='home';save.clock=20;S.sleep=null;S.x=x;S.y=y;S.fuT=0;for(let i=0;i<40&&!S.sleep;i++)update(1/30);const ok=!!S.sleep;S.sleep=null;HOUSE=false;return ok});
+        if(n.length!==(l<9?1:2)||hit||!z)o.beds.push([l,n.length,hit,z].join());
         HOUSE=true;S.x=q.gx;S.y=q.mh-14;S.cx=S.x;S.cy=S.y;for(const c of[2,5.2,5.8,15.4,16.4,17.4,18.4,20,23]){save.clock=c;MH.st='home';for(let i=0;i<4;i++)update(1/30);drawWorld()}HOUSE=false;drawWorld()}
       o.meals=[];for(const c of[5.7,15.2,18.2]){save.home=1;HOUSE=true;save.clock=c;MH.st='home';MH.near=0;MH.eat=0;const t=houseItems().find(i=>i.k==='table');S.x=t.x-12;S.y=t.y+8;save.sta=30;for(let i=0;i<45;i++)update(1/30);const a=MH.eat>0,full=save.meal.p<.2;for(let i=0;i<330;i++)update(1/30);o.meals.push(a&&full&&save.meal.p===1&&save.sta>60&&!MH.eat);walk('l',3)}HOUSE=false;
       o.sleep=[];for(const c of[10,15,23,3]){HOUSE=true;MH.st='home';save.clock=c;save.day=5;S.sleep=null;goSleep();const z=!!S.sleep;for(let i=0;i<130;i++)update(1/30);o.sleep.push([z,save.day,save.clock>5.5&&save.clock<6].join())}HOUSE=false;
@@ -26,7 +29,7 @@ const check=(ok,msg)=>{if(!ok){failed=true;console.log('NG',msg)}};
       {save.clock=10;save.sta=50;S.x=11.9*T;S.y=WALKY;const x=S.x;walk('r',60);const a=save.sta;for(let i=0;i<300;i++)update(1/30);const b=save.sta;save.sta=0;const x1=S.x;walk('l',30);o.sta=[a<50&&a>48,b>a+2,x1-S.x>40&&x1-S.x<75].join()}
       save.home=1;save.m=HOME[1][2]-1;openHome();const tap=()=>document.querySelector('[data-home]')?.click();tap();tap();o.poor=homeLv();save.m=HOME[1][2]+5;openHome();tap();o.once=homeLv();tap();o.level=homeLv();o.left=save.m;return JSON.stringify(o)})()`));
     await p.reload();await p.waitForFunction(()=>window.EV);r.saved=await E('homeLv()');console.log(JSON.stringify(r));
-    check(r.enter,'the front door opens the house, not the diner');check(r.leave,'leaving the house');check(!r.stuck.length,'toilet and bath can be reached at levels '+r.stuck);
+    check(r.enter,'the front door opens the house, not the diner');check(r.leave,'leaving the house');check(!r.beds.length,'two beds side by side, and walking to the hero\'s one sleeps '+r.beds.join('|'));check(!r.stuck.length,'toilet and bath can be reached at levels '+r.stuck);
     check(r.meals.every(Boolean),'eating with Mama at breakfast, snack and dinner '+r.meals);
     check(r.late==='true,0,true,home,true,100','sleeping while Mama is still at the diner '+r.late);check(r.sta==='true,true,true','stamina '+r.sta);
     check(r.sleep.join('|')==='false,5,false|true,6,true|true,6,true|true,5,true','sleeping brings the morning '+r.sleep.join('|'));
