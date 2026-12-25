@@ -239,7 +239,7 @@ body.inroom .top #sta{visibility:visible}
 #helpBtn{position:fixed;left:10px;bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:5;font-size:13px}
 #sleepBtn{position:fixed;left:max(10px,calc(50% - 230px));bottom:calc(65px + env(safe-area-inset-bottom,0px));z-index:5}
 #amaBtn,#uoBtn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom,0px));z-index:5}
-.uorow{display:flex;align-items:center;gap:6px;padding:5px 6px;background:#fffaf0;color:#2a1d12;border:2px solid #d9c9a0;border-radius:6px;text-align:left}.uorow.on{border-color:#b3341c}.uorow img{width:40px;height:26px;flex:none;object-fit:contain}.uorow>span{flex:1;font-size:14px;line-height:1.35}.uorow small{display:block;font-size:11px;opacity:.75}.uorow b{flex:none;width:26px;font-size:14px;text-align:center;font-weight:400}.items .uorow .btn{flex:none;margin:0;padding:0;width:44px;min-width:44px;justify-content:center;font-size:20px}.uorow .btn:disabled,.uogo .btn:disabled{opacity:.35}.uogo{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.uogo .btn{margin:0;white-space:normal;line-height:1.3}.uogo small{display:block;font-size:11px}
+.uorow{display:flex;align-items:center;gap:6px;padding:5px 6px;background:#fffaf0;color:#2a1d12;border:2px solid #d9c9a0;border-radius:6px;text-align:left}.uorow.on{border-color:#b3341c}.uorow img{width:40px;height:26px;flex:none;object-fit:contain}.uorow>span{flex:1;font-size:14px;line-height:1.35}.uorow em{display:block;font-style:normal;white-space:nowrap;color:#b3341c}.uorow small{white-space:nowrap;display:block;font-size:11px;opacity:.75}.uorow b{flex:none;width:34px;font-size:14px;text-align:center;font-weight:400}.items .uorow .btn{flex:none;margin:0;padding:0;width:40px;min-width:40px;justify-content:center;font-size:20px}.items .uorow .btn.all{font-size:14px}.uorow .btn:disabled,.uogo .btn:disabled{opacity:.35}.uogo{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.uogo .btn{margin:0;white-space:normal;line-height:1.3}.uogo small{display:block;font-size:11px}
 #homeBtn,#keiBtn{position:fixed;right:10px;bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:5}
 .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #0009}
 .btn:focus-visible{outline:3px solid #ffd45a}
@@ -1087,10 +1087,11 @@ const KIROKU=(()=>{
  const N=3,KEY=n=>n>1?'nushi-save-'+n:'nushi-save',DOC=n=>n>1?'now'+n:'now',WAIT=9000,GAP=4000,K={first:null,late:null,slot:1,auto:'',where:'phone',onLate:null},ALL=[1,2,3];
  const parse=t=>{try{const o=typeof t==='string'?JSON.parse(t):t;return o&&typeof o==='object'&&!Array.isArray(o)?o:null}catch(e){return null}};
  const newer=(a,b)=>!a?b:!b?a:(b.at||0)>(a.at||0)?b:a,cap=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error('time')),ms))]);
- const R=[],now=[],dirty=new Set();let doc=null,open=false,busy=null,timer=0,lastAt=0,running=false;
+ const R=[],now=[],dirty=new Set();let doc=null,open=false,busy=null,timer=0,lastAt=0,running=false,resume=0;
  for(const n of ALL)try{R[n]=parse(localStorage.getItem(KEY(n)))}catch(e){}
  const hot=window.claude&&window.claude.hot;
- try{const d=hot&&hot.data;if(d&&d.save){const n=ALL.includes(d.slot)?d.slot:1;R[n]=newer(R[n],parse(d.save))}if(hot&&hot.snapshot)hot.snapshot(()=>({save:parse(now[K.slot]),slot:K.slot}))}catch(e){}
+ try{/* 遊んでいる とちゅうで ページが 新しく なった とき：いまの ようすを わたして、えらぶ 画面を 出さずに つづける */
+  const d=hot&&hot.data;if(d&&d.save){const n=ALL.includes(d.slot)?d.slot:1;R[n]=newer(R[n],parse(d.save));if(d.play)resume=n}if(hot&&hot.snapshot)hot.snapshot(()=>{const v=K.live&&K.live();return{save:v||parse(now[K.slot]),slot:K.slot,play:!!v}})}catch(e){}
  const rec=n=>{const o=now[n]?parse(now[n]):R[n];return o&&!o.gone?o:null},ref=name=>doc.db.doc('data/users/'+doc.id+'/'+name);
  /* 店に 問い合わせて、たしかな 答えが 来るまで まつ（手もとの 写しは 信じない） */
  const read=name=>new Promise((ok,ng)=>{let off=null,done=false;off=ref(name).onSnapshot(q=>{if(done||q.metadata.fromCache)return;done=true;ok(q.exists?parse(q.data().save):null);setTimeout(()=>off&&off(),0)},ng)});
@@ -1126,6 +1127,7 @@ const KIROKU=(()=>{
   const run=()=>{running=true;T.classList.remove('pick');run0()};
   /* 記録が あれば えらぶ、なければ すぐ はじめから */
   const start=()=>{if(running)return;const l=K.list();if(!l.some(Boolean)){K.slot=1;K.first=null;run();return}
+   if(resume&&l[resume-1]){K.slot=resume;K.first=l[resume-1];K.auto='play';run();return}
    const last=l.reduce((b,o,i)=>o&&(b<0||(o.at||0)>(l[b].at||0))?i:b,-1);let ask=0,box=document.getElementById('recs');if(!box){box=document.createElement('div');box.id='recs';T.append(box)}T.classList.add('pick');
    const go=(n,auto)=>{if(running)return;running=true;K.slot=n;K.first=rec(n);K.auto=K.first?auto:'';box.remove();T.classList.remove('pick');Y.textContent='よみこみ中…';
     if(auto==='play'&&!(navigator.standalone||matchMedia('(display-mode: standalone)').matches||document.fullscreenElement)){const e=document.documentElement;try{const q=(e.requestFullscreen||e.webkitRequestFullscreen);if(q)Promise.resolve(q.call(e)).catch(()=>{})}catch(e){}}
@@ -1329,6 +1331,7 @@ const zoneOf=r=>r<14?3:r<38?0:r<64?1:2;
 let save={c:{}};let ROOM=false,HOUSE=false;/* ROOM＝食堂の中、HOUSE＝うしろの 家の中（S.x・S.y は 家の中の 位置） */
 try{save=KIROKU.first||save;save.c=save.c||{};if(save.c['フナ']&&!save.c['ギンブナ']){save.c['ギンブナ']=save.c['フナ'];delete save.c['フナ']}}catch(e){}
 const persist=()=>KIROKU.put(save);
+KIROKU.live=()=>{if(!S.started)return null;if(!ROOM&&!HOUSE&&S.mode==='idle'&&Number.isFinite(S.x+S.y))save.p=[S.x,S.y];persist();return JSON.parse(JSON.stringify(save))};
 const known=()=>Object.keys(save.c).length;
 /* ---- map ---- */
 const hs=(c,r)=>{const v=Math.sin(c*127.1+r*311.7)*43758.5;return v-Math.floor(v)};
@@ -1367,6 +1370,7 @@ const TW={road:[110,112],walk:[109,113],house:{x:2*T,y:97*T,w:8*T,h:5*T},din:{x:
   clearA(1,95,20,114);clearA(1,83,10,96);/* 家の うしろの 広い 土地 */
   for(let c=0;c<COLS;c++){for(let r=TW.walk[0];r<=TW.walk[1];r++){const rd=r>=TW.road[0]&&r<=TW.road[1],w=wet(MAP[r][c]);MAP[r][c]=rd?(w?'A':'a'):(w?'Q':'q')}}
   for(let r=88;r<=108;r++){setP(11,r);if(r>93)setP(12,r)}
+  clearA(11,83,18,91);for(let r=86;r<=89;r++)for(let c=11;c<=(r<88?11:16);c++)setP(c,r);/* 魚屋の 前と よこ。道に つながる */
   land(2,102,10,103,'p');land(2,108,10,108,'q');land(13,104,18,108,'P');
   for(const[c,r]of[[1,100],[1,105],[14,97],[17,97],[19,99],[20,102],[20,106],[3,114],[9,114],[15,114],[19,114]])if(!wet(MAP[r][c]))MAP[r][c]='T'}
 
@@ -1505,7 +1509,7 @@ const TREEC=new Map();
 function treesOver(camX,camY){const x=S.x,y=S.y;g.save();g.translate(-camX,-camY);g.beginPath();g.rect(Math.floor(x-11),Math.floor(y-24),22,33);g.clip();
   for(let r=Math.floor((y+7.75-13)/T)+1;r<=Math.floor((y+8+30)/T);r++)for(let c=Math.floor((x-24)/T);c<=Math.floor((x+24)/T);c++)if(r<ROWS&&tile(c,r)==='T'&&c>=0&&c<COLS){const k=r*COLS+c;let q=TREEC.get(k);if(!q){q=document.createElement('canvas');q.width=48;q.height=48;const b=q.getContext('2d');b.translate(16-c*T,30-r*T);tree(b,c,r);TREEC.set(k,q)}g.drawImage(q,c*T-16,r*T-30)}g.restore()}
 /* あじさいの しげみ */
-const inLand=(c,r)=>c>=1&&c<=10&&r>=83&&r<=96,bushAt=(c,r)=>r>=0&&r<ROWS&&!inLand(c,r)&&!(c>=10&&c<=17&&r>=98&&r<=105)/* 魚屋 */&&MAP[r][c]==='.'&&SD[r][c]<-2&&SD[r][c]>-6&&ih(c,r,9)>0.9&&zoneOf(r)!==3;
+const inLand=(c,r)=>c>=1&&c<=10&&r>=83&&r<=96,bushAt=(c,r)=>r>=0&&r<ROWS&&!inLand(c,r)&&!(c>=10&&c<=18&&r>=82&&r<=91)/* 魚屋 */&&MAP[r][c]==='.'&&SD[r][c]<-2&&SD[r][c]>-6&&ih(c,r,9)>0.9&&zoneOf(r)!==3;
 /* 木と しげみ：絵の 上に 足が のらないよう、下じきより 上まで 通れなく する */
 function plantHit(x,y){const c0=Math.floor((x-13)/T),c1=Math.floor((x+13)/T);
   for(let r=Math.floor(y/T);r<=Math.floor((y+17)/T);r++)for(let c=c0;c<=c1;c++){if(tile(c,r)==='T'&&c>=0&&c<COLS&&Math.abs(x-c*T-8)<11&&y>r*T-15&&y<r*T+13)return true;
@@ -3764,7 +3768,7 @@ const WORK={
   cookU:(m,by,set)=>set('cook',by(c=>c.st==='wait'&&(!assigned('prep')||c.prep)&&c.pat>PATM*.5&&!c.fire&&!c.tr&&freeFire(c.dish.at)),jobCook),/* 長く まっている 人が いたら 先に つくる */
   clearW:(m,by,set)=>{if(D.cust.some(c=>c.st==='bench'))WORK.clear(m,by,set)},/* まっている人が いたら 先に かたづける */
   clear:(m,by,set)=>{if(assigned('clear'))return;const i=RS.seats.findIndex((s,i)=>s.dirty&&!s.cl&&(S.help&&!HLP.auto?lateFor(S.t-(s.freedAt??-1),12):S.t-(s.freedAt??-1)>.42)&&kitOnly(m,{seat:i}));if(i>=0)set('clear',null,m=>jobClear(m,i))},
-  wash:(m,by,set)=>{if(!assigned('wash')&&!(S.help&&!HLP.auto&&D.dirty<6&&D.shelf>3)&&/* 自分で 動く ときは 6組 たまるか、つかえる 食器が 少なく なるまで のこして おく */HLP.task?.kind!=='wash'&&D.dirty>0&&!D.staff.some(o=>o.job&&o.job.k==='wash'))set('wash',null,jobWash)}};
+  wash:(m,by,set)=>{if(!assigned('wash')&&!(S.help&&!HLP.auto&&(D.dirty<6&&D.shelf>3||HLP.scrubOn||S.t-(HLP.sinkT??-99)<5/* いま 流しの 前で 動いている */))&&/* 自分で 動く ときは 6組 たまるか、つかえる 食器が 少なく なるまで のこして おく */HLP.task?.kind!=='wash'&&D.dirty>0&&!D.staff.some(o=>o.job&&o.job.k==='wash'))set('wash',null,jobWash)}};
 const ROLE={solo:'pay serve refill bowls fish tray cookU order water clearW cook clear wash',/* ママ ひとり */
   cook:'fish tray cook bowls serve refill pay order water clearW clear wash',/* ママ（バイトが いるとき）：料理と 配膳台 */
   hall:'pay serve refill order water clearW clear wash bowls tray fish cook',/* バイト1：配膳・注文・お会計 */
@@ -4709,7 +4713,7 @@ function handJobs(){
  for(const c of D.cust.filter(c=>c.tr?.bowls&&!c.serving).sort((a,b)=>(a.tr.at||0)-(b.tr.at||0)))L.push(['serve',PASS.tr[c.tr.i].x,K2]);
  if(D.cust.some(wantsWater))L.push(['water',cupsAt().x,cupsAt().y]);
  RS.seats.forEach(s=>{if(s.dirty?.k&&!s.cl)L.push(['clear',s.k==='t'?s.sx:s.x,s.k==='c'&&S.y>RS.counterY?RS.counterY+33.6:s.sy])});
- if(D.dirty>0&&sink&&!HLP.placed&&!D.staff.some(m=>m.job?.k==='wash'))L.push(['wash',sink.x,sink.y]);
+ if(D.dirty>0&&sink&&!D.staff.some(m=>m.job?.k==='wash'))L.push(['wash',sink.x,sink.y]);
  return L
 }
 /* もっている ものを とどける ところ */
@@ -4865,8 +4869,8 @@ function claimWork(){
   if(v){v.serving=true;return {kind:'prep',c:v,phase:'tank',board:e.id}}
  }}
  const sink=rack();
- const canWash=D.dirty>0&&sink&&canDo('wash')&&(auto?HLP.wash:!HLP.placed&&near(sink.x,sink.y,19))&&!D.staff.some(m=>m.job?.k==='wash'||m.slot===sink.id);
- if(canWash&&D.dirty>=4)return {kind:'wash',phase:'sink',station:sink.id};
+ const canWash=D.dirty>0&&sink&&canDo('wash')&&(auto?HLP.wash:HLP.scrubOn)&&!D.staff.some(m=>m.job?.k==='wash'||m.slot===sink.id);
+ if(canWash&&(D.dirty>=4||!auto))return {kind:'wash',phase:'sink',station:sink.id};
  if(canDo('clear')&&(!auto||HLP.clear)&&!(auto&&waitStack())){
   const a=nextDirty(auto);
   if(a)return a
@@ -4886,7 +4890,7 @@ const HW_SEC=1.3,washSpots=()=>[[WASHB.x-6,WASHB.y+8],[WASHB.x+6,WASHB.y+8]];
 const walkNow=()=>!!(S.keys.u||S.keys.d||S.keys.l||S.keys.r||S.joy&&Math.hypot(S.joy.x-S.joy.ox,S.joy.y-S.joy.oy)>8);
 function helpByHand(){
  if(!S.help)HLP.tally={pay:0,wash:0,clear:0,serve:0,water:0,order:0,prep:0,guide:0,plate:0};
- HLP.auto=false;HLP.task=null;HLP.goal=null;HLP.walk=false;S.help=true;S.stillAt=null
+ HLP.auto=false;HLP.task=null;HLP.goal=null;HLP.walk=false;HLP.scrubOn=HLP.free=false;S.help=true;S.stillAt=null
 }
 function handWash(dt){
  if(S.beam)return;
@@ -4973,12 +4977,23 @@ function helperMove(x,y,dt,loaded=false){
  return ok
 }
 const helpServe=c=>{startMeal(c);c.serving=false;hSay('おまちどおさま！',1.5);if(ROOM&&sfxOn())SFX.pop()};
+/* 流しの 前での 向き：up＝流しの ほう、away＝ほかの ほう、null＝おしていない。タップで 歩く ときは 行き先で きめる */
+function washDir(){const j=S.joy,k=S.keys;let dx=(k.r?1:0)-(k.l?1:0),dy=(k.d?1:0)-(k.u?1:0);
+ if(j?.go){const e=rack();return e&&Math.abs(j.go.x-e.x)<22&&j.go.y<e.y+10?'up':'away'}
+ if(!dx&&!dy&&j){dx=j.x-j.ox;dy=j.y-j.oy;if(Math.hypot(dx,dy)<9)return null}
+ return!dx&&!dy?null:dy<0&&-dy>=Math.abs(dx)*.8?'up':'away'}
 function helpTick(dt){
  if(S.sayT>0)S.sayT-=dt;
  if(!S.help){handWash(dt);return}
  const w=HLP;
  w.avoid+=(0-w.avoid)*Math.min(1,dt*9);
- if(w.placed){const e=rack();if(!e||w.auto||Math.hypot(S.x-e.x,S.y-e.y)>24)w.placed=false}/* placed＝いま 置いた ところ。はなれるまで 洗わない */
+ /* 自分で 洗う とき（ゆず 2026-12-25 16:20）：流しの 前で 上に 進むと すぐ 洗う（scrubOn）、下や 横に 行くと 後まわし。
+    お皿を 置いた 時の「上」では 洗わない。いちど はなして もう一回 上（free） */
+ if(w.auto)w.scrubOn=false;
+ else{const e=rack(),q=washDir();
+  if(!q)w.free=true;else if(e&&Math.hypot(S.x-e.x,S.y-e.y)<44)w.sinkT=S.t;
+  if(!e||q==='away'||!D.dirty||handCarry()||Math.hypot(S.x-e.x,S.y-e.y)>24){w.scrubOn=false;if(q==='away'&&w.task?.phase==='scrub'){w.task=null;w.goal=null;w.walk=false}}
+  else if(q==='up'&&w.free)w.scrubOn=true}
  if(!w.task){
   const next=claimWork();
   if(!next){
@@ -5148,7 +5163,7 @@ function helpTick(dt){
   if(more){(a.stack=a.stack||[]).push(a.carry);a.carry=null;w.goal=null;Object.assign(a,more)}
  }else if(phase==='unload'&&a.t>=a.dur){
   for(const _ of a.stack||[]){D.dirty++;w.tally.clear++;helpPt()}
-  D.dirty++;trayTap();a.carry=a.stack=null;w.placed=!w.auto;complete()
+  D.dirty++;trayTap();a.carry=a.stack=null;w.free=false;complete();if(!w.auto&&(save.washHi||0)<3){save.washHi=(save.washHi||0)+1;toast('上に 進むと 洗いもの、下に 行くと 後まわし')}
  }else if(phase==='scrub'){
   if(a.t>=a.dur){
    rinseDone();complete()
@@ -5830,12 +5845,13 @@ $('mc').addEventListener('click',e=>{if(M.id!=='ama'||!e.target.closest('[data-a
 {const b=$('amaBtn');b.addEventListener('pointerdown',e=>e.stopPropagation());b.onclick=e=>{e.stopPropagation();if(AMA.now)openAma(AMA.now)}}
 /* ---- 川辺の 魚屋：ノーマルの 魚だけ 売る。値段は 定食の UO_CUT ばいなので、焼いて 出すと 少しだけ もうかる。
    st：shop 店番 → out 食堂へ 歩く → in 店の中を 生簀へ → put 生簀に 入れる → leave 出口へ → back 帰り道 ---- */
-const UO_CUT=.65,UO_KIND=5,UO_NUM=3,UO_FROM=5,UO_TO=18,UO_SPEED=72;
-const UOS={x:186,y:100*T,w:68,h:50}/* 食堂の すぐ 上、わが家の 右どなりの 川べり */,UOSIDE=[UOS.x+UOS.w+10,UOS.y+UOS.h-4],UODOOR=[DIN.door.x,DIN.door.y+10];
+const UO_CUT=.65,UO_OFF=100/* さらに 100円 引き（ゆず 2026-12-25 16:21） */,UO_KIND=5,UO_NUM=10,UO_FROM=5,UO_TO=18,UO_SPEED=72;
+const UOS={x:202,y:85*T,w:68,h:50}/* わが家の うしろ、道の いちばん 上の 川べり */,UOSIDE=[UOS.x-12,UOS.y+UOS.h-2],UODOOR=[DIN.door.x,DIN.door.y+10];
 const UO={st:'shop',t:0,x:0,y:0,ox:0,oy:0,dir:'d',col:CUSTC[guestNames.indexOf('魚屋さん')],seat:null,say:'',sayT:0,near:false,cart:{}};
 save.uo=save.uo||{};
 /* 届けている とちゅうで とじた ぶんは、次に 開いた ときに 生簀へ */
 if(save.uo.go?.length)save.stock.push(...save.uo.go);save.uo.go=[];
+if(save.uo.L&&!save.uo.n10){for(const q of save.uo.L)q.n+=UO_NUM-3;save.uo.n10=1}/* 1種類 3びきずつ だった ころの きょうの ぶん */
 SOLID.push([UOS.x-7,UOS.y-4,UOS.x+UOS.w+7,UOS.y+UOS.h+2]);
 if(hitR(S.x,S.y,SOLID.at(-1)))S.y=UOS.y+UOS.h+6;
 const uoOpen=()=>save.clock>=UO_FROM&&save.clock<UO_TO,uoAway=()=>UO.st!=='shop',uoInRoom=()=>['in','put','leave'].includes(UO.st),uoSay=(t,d=2.2)=>{UO.say=t;UO.sayT=d};
@@ -5844,9 +5860,9 @@ function uoList(){
  if(save.uo.d===save.day&&save.uo.L)return save.uo.L;
  const K=FISH.map((f,i)=>i).filter(i=>FISH[i].r<=2&&!isEel(i)&&!FISH[i].nushi),L=[];
  while(L.length<UO_KIND&&K.length){const f=K.splice(Math.floor(Math.random()*K.length),1)[0],F=FISH[f],o={f,s:Math.round((F.min+(F.max-F.min)*(.2+Math.random()*.38))*10)/10};rcpFor(o);L.push({...o,n:UO_NUM})}
- save.uo.d=save.day;save.uo.L=L;UO.cart={};persist();return L}
+ save.uo.d=save.day;save.uo.L=L;save.uo.n10=1;UO.cart={};persist();return L}
 /* 買う 値段。いつも いまの 定食の 値段から 計算するので、定食より 高く ならない */
-const uoYen=q=>Math.floor(dinerPrice(q)*UO_CUT/10)*10;
+const uoYen=q=>Math.max(100,Math.floor(dinerPrice(q)*UO_CUT/10)*10-UO_OFF);
 const uoCount=()=>uoList().reduce((a,q,i)=>a+(UO.cart[i]||0),0),uoSum=()=>uoList().reduce((a,q,i)=>a+(UO.cart[i]||0)*uoYen(q),0);
 const uoRoom=to=>to==='biku'?bikuCap()-save.biku.length:PTANK-save.stock.length-save.uo.go.length;
 /* to：'shop'＝魚屋さんが 食堂へ 届ける、'biku'＝自分で 持っていく */
@@ -5857,14 +5873,16 @@ function uoBuy(to){
  if(to==='biku'){save.biku.push(...got);uoSay('まいど あり！')}
  else{save.uo.go=got;UO.st='out';UO.t=0;UO.leg=0;[UO.ox,UO.oy]=UOSIDE;UO.path=uoPath(UOSIDE,UODOOR);UO.dir='d';uoSay('まいど！ いま 届けて くるよ！')}
  spend(y);ui();return true}
-/* 外の 道：木・家・はたけを よけて いちばん 近い 道を さがし、まっすぐ 行ける ところは まっすぐに する */
+/* 魚屋さんの 道：道路・歩道・土の 道を 通る。草むらは とても 遠まわりに かぞえる（ダイクストラ）。まっすぐに するのは ずっと 道の 上の ときだけ */
 function uoPath(a,b){
- const C=8,w=COLS*T/C,h=ROWS*T/C,memo=new Int8Array(w*h),wall=landSolid(),
+ const C=8,w=COLS*T/C,h=ROWS*T/C,memo=new Int8Array(w*h),wall=landSolid(),road=(x,y)=>'pqQaAP'.includes(tile(Math.floor(x/T),Math.floor((y+2)/T))),
   bad=(x,y)=>{if(x>DIN.bx-8&&x<DIN.bx+DIN.bw+8&&y>DIN.by-10&&y<DIN.by+DIN.bh+5||SOLID.some(r=>hitR(x,y,r))||wall.some(r=>hitR(x,y,r))||plantHit(x,y))return true;return[[-5,-3],[5,-3],[-5,7],[5,7]].some(([p,q])=>!walk(tile(Math.floor((x+p)/T),Math.floor((y+q)/T))))},
   no=(c,r)=>{const k=r*w+c;return(memo[k]=memo[k]||(bad(c*C,r*C)?2:1))===2},
-  clear=(p,q)=>{const n=Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/4);for(let i=1;i<n;i++)if(bad(p[0]+(q[0]-p[0])*i/n,p[1]+(q[1]-p[1])*i/n))return false;return true};
- const cell=p=>Math.round(p[1]/C)*w+Math.round(p[0]/C),s=cell(a),e=cell(b),from=new Int32Array(w*h).fill(-1),Q=[s];from[s]=s;
- for(let i=0;i<Q.length&&from[e]<0;i++){const k=Q[i],c=k%w,r=(k-c)/w;for(const[dx,dy]of[[0,1],[1,0],[-1,0],[0,-1]]){const x=c+dx,y=r+dy,n=y*w+x;if(x<0||y<0||x>=w||y>=h||from[n]>=0||n!==e&&no(x,y))continue;from[n]=k;Q.push(n)}}
+  cost=(c,r)=>{const x=c*C,y=r*C,t=tile(Math.floor(x/T),Math.floor((y+2)/T));return!road(x,y)?12:'aA'.includes(t)?3:road(x-10,y)&&road(x+10,y)?1:2}/* 道の まん中を えらぶ */,
+  clear=(p,q)=>{const n=Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/4);for(let i=1;i<n;i++){const x=p[0]+(q[0]-p[0])*i/n,y=p[1]+(q[1]-p[1])*i/n;if(!road(x-6,y)||!road(x+6,y)||bad(x,y))return false}return true};
+ const cell=p=>Math.round(p[1]/C)*w+Math.round(p[0]/C),s=cell(a),e=cell(b),from=new Int32Array(w*h).fill(-1),dist=new Float64Array(w*h).fill(1/0),Q=[[s]];dist[s]=0;from[s]=s;
+ /* Q[d]＝ここまでの 長さが d の ます */
+ for(let d=0;d<Q.length;d++)for(const k of Q[d]||[]){if(dist[k]<d)continue;if(k===e){Q.length=0;break}const c=k%w,r=(k-c)/w;for(const[dx,dy]of[[0,1],[1,0],[-1,0],[0,-1]]){const x=c+dx,y=r+dy,n=y*w+x;if(x<0||y<0||x>=w||y>=h||n!==e&&no(x,y))continue;const v=d+cost(x,y);if(v<dist[n]){dist[n]=v;from[n]=k;(Q[v]=Q[v]||[]).push(n)}}}
  if(from[e]<0)return[b];
  const L=[b];for(let k=from[e];k!==s&&from[k]!==k;k=from[k])L.unshift([k%w*C,Math.floor(k/w)*C]);
  const R=[];let p=a,i=0;while(i<L.length){let j=i;while(j+1<L.length&&clear(p,L[j+1]))j++;R.push(p=L[j]);i=j+1}return R}
@@ -5889,10 +5907,12 @@ const UOPIC={},uoPic=f=>{if(UOPIC[f])return UOPIC[f];const c=document.createElem
 function uoHtml(){
  const L=uoList(),n=uoCount(),y=uoSum(),shut=UO.shut=uoAway()||!uoOpen(),poor=save.m<y,why=to=>poor?`あと ${yenS(y-save.m)}`:n>uoRoom(to)?(to==='biku'?`${bagWord()}が いっぱい`:'いけすが いっぱい'):'',
   go=(to,t,sub)=>`<button class="btn" data-uogo="${to}" ${!n||why(to)?'disabled':''}>${t}<small>${n&&why(to)||sub}</small></button>`;
- return`<h2>魚屋 <span>${yenS(save.m)}</span></h2><p>${uoAway()?'「いま 配達中！ すぐ もどるよ」':!uoOpen()?'「きょうは もう おしまい！」':L.some(q=>q.n)?'「らっしゃい！ どれに する？<br>めずらしい 魚は 自分で 釣っとくれ！」':'「ぜんぶ 売り切れ！ また あした！」'}</p>`+(shut?'':`<div class="items">${L.map((q,i)=>{const k=UO.cart[i]||0;return`<div class="uorow${k?' on':''}"><img src="${uoPic(q.f)}" alt=""><span>${FISH[q.f].n} ${yenS(uoYen(q))}<small>${q.n?`${dishOf(q).n}定食 ${yenS(dinerPrice(q))}`:'売り切れ'}</small></span><button class="btn" data-uo="${i},-1" aria-label="へらす" ${k?'':'disabled'}>−</button><b>${k}/${q.n}</b><button class="btn" data-uo="${i},1" aria-label="ふやす" ${k<q.n?'':'disabled'}>＋</button></div>`}).join('')}</div><p>${n}ひき　合計 ${yenS(y)}</p><div class="uogo">${go('shop','お店に 送る','いま すぐ 届けに 行く')}${go('biku',`${bagWord()}に 入れる`,`${save.biku.length}/${bikuCap()}`)}</div>`)+'<button class="btn" data-close>とじる</button>'}
+ return`<h2>魚屋 <span>${yenS(save.m)}</span></h2><p>${uoAway()?'「いま 配達中！ すぐ もどるよ」':!uoOpen()?'「きょうは もう おしまい！」':L.some(q=>q.n)?'「らっしゃい！ どれに する？<br>めずらしい 魚は 自分で 釣っとくれ！」':'「ぜんぶ 売り切れ！ また あした！」'}</p>`+(shut?'':`<div class="items">${L.map((q,i)=>{const k=UO.cart[i]||0;return`<div class="uorow${k?' on':''}"><img src="${uoPic(q.f)}" alt=""><span>${FISH[q.f].n}<em>${yenS(uoYen(q))}</em><small>${q.n?`定食 ${yenS(dinerPrice(q))}`:'売り切れ'}</small></span><button class="btn" data-uo="${i},-1" aria-label="へらす" ${k?'':'disabled'}>−</button><b>${k}/${q.n}</b><button class="btn" data-uo="${i},1" aria-label="ふやす" ${k<q.n?'':'disabled'}>＋</button><button class="btn all" data-uo="${i},99" aria-label="買える だけ" ${uoMax(i)>k?'':'disabled'}>全部</button></div>`}).join('')}</div><p>${n}ひき　合計 ${yenS(y)}</p><div class="uogo">${go('shop','お店に 送る','いま すぐ 届けに 行く')}${go('biku',`${bagWord()}に 入れる`,`${save.biku.length}/${bikuCap()}`)}</div>`)+'<button class="btn" data-close>とじる</button>'}
+/* 「全部」：のこりの 数・お金・いけすの あきの 中で いちばん 多く */
+function uoMax(i){const q=uoList()[i],k=UO.cart[i]||0,y=uoYen(q);return Math.max(0,Math.min(q.n,Math.floor((save.m-uoSum()+k*y)/y),uoRoom('shop')-uoCount()+k))}
 const uoDraw=()=>{$('mc').innerHTML=uoHtml()};
 $('mc').addEventListener('click',e=>{if(M.id!=='uo')return;const q=e.target.closest('[data-uo]'),to=e.target.closest('[data-uogo]')?.dataset.uogo;
- if(q){const[i,d]=q.dataset.uo.split(',').map(Number),o=uoList()[i];if(o)UO.cart[i]=Math.max(0,Math.min(o.n,(UO.cart[i]||0)+d));uoDraw()}
+ if(q){const[i,d]=q.dataset.uo.split(',').map(Number),o=uoList()[i];if(o&&d===99)UO.cart[i]=Math.max(UO.cart[i]||0,uoMax(i));else if(o)UO.cart[i]=Math.max(0,Math.min(o.n,(UO.cart[i]||0)+d));uoDraw()}
  else if(to&&uoBuy(to)){if(to==='shop'){$('modal').classList.remove('show');M.id='';ui()}else uoDraw()}});
 {const b=$('uoBtn');b.addEventListener('pointerdown',e=>e.stopPropagation());b.onclick=e=>{e.stopPropagation();UO.cart={};M.id='uo';showCard(uoHtml())}}
 /* 店と 箱の 絵（ゆずと チャッピー）。店は 82×65ドット、箱は 30×25ドット（ゲームの 中では 半分の 大きさ） */
@@ -7291,8 +7311,8 @@ function fixGame(self){
 /* セーブ：いつもの 自動の セーブの ほかに、おした ときにも セーブする */
 function saveNow(){if(!ROOM&&!HOUSE&&S.mode==='idle'&&Number.isFinite(S.x+S.y))save.p=[S.x,S.y];const ok=persist();return KIROKU.flush().then(c=>c||ok)}
 /* 右下の「セーブ」：3つの 記録から えらんで セーブ。べつの 記録に 上書きする ときは きく。セーブした 記録で そのまま つづく */
-function openSave(ask){M.id='save';const l=KIROKU.list();showCard(`<h2>どこに セーブする？</h2><p class="note">いまは 記録${KIROKU.slot}で 遊んでいるよ。自動の セーブも ここに のこる。</p><div class="recs">${l.map((o,i)=>{const n=i+1;return ask===n?`<div class="rec ask"><b>記録${n}に 上書きする？<br>前の 記録は 消えるよ</b><button type="button" data-svy="${n}">上書きする</button><button type="button" data-svn="1">やめる</button></div>`:`<div class="rec${n===KIROKU.slot?' on':''}"><button type="button" class="recgo" data-sv="${n}">${KIROKU.row(n,o)}</button></div>`}).join('')}</div><button class="btn" data-svx="1">とじる</button>`)}
-function saveSlot(n){if(!ROOM&&!HOUSE&&S.mode==='idle'&&Number.isFinite(S.x+S.y))save.p=[S.x,S.y];$('modal').classList.remove('show');return KIROKU.saveTo(n,save).then(ok=>{toast(ok==='phone'?`記録${n}に セーブしたよ。ページを とじると 消えるかも`:ok?`記録${n}に セーブしたよ`:'セーブ できなかった…');if(ok&&sfxOn()){bell(1047,0,.06,.4);bell(1568,.1,.06,.6)}})}
+function openSave(ask){M.id='save';const l=KIROKU.list();showCard(`<h2>どこに セーブする？</h2><p class="note">いまは 記録${KIROKU.slot}で 遊んでいるよ。自動の セーブも ここに のこる。</p>${KIROKU.where==='account'?'<p class="note">アカウントにも のこっているよ。とじても 消えない。</p>':window.claude?'<p class="note" style="color:#b3341c">いまは この 画面の 中だけ。とじると 消えるかも。<br>Claudeに ログインして 開くと のこるよ。</p>':''}<div class="recs">${l.map((o,i)=>{const n=i+1;return ask===n?`<div class="rec ask"><b>記録${n}に 上書きする？<br>前の 記録は 消えるよ</b><button type="button" data-svy="${n}">上書きする</button><button type="button" data-svn="1">やめる</button></div>`:`<div class="rec${n===KIROKU.slot?' on':''}"><button type="button" class="recgo" data-sv="${n}">${KIROKU.row(n,o)}</button></div>`}).join('')}</div><button class="btn" data-svx="1">とじる</button>`)}
+function saveSlot(n){if(!ROOM&&!HOUSE&&S.mode==='idle'&&Number.isFinite(S.x+S.y))save.p=[S.x,S.y];$('modal').classList.remove('show');return KIROKU.saveTo(n,save).then(ok=>{toast(ok==='phone'?`記録${n}に セーブしたよ。でも とじると 消えるかも。ログインして 開いてね`:ok?`記録${n}に セーブしたよ`:'セーブ できなかった…');if(ok&&sfxOn()){bell(1047,0,.06,.4);bell(1568,.1,.06,.6)}})}
 $('saveBtn').addEventListener('pointerdown',e=>e.stopPropagation());$('saveBtn').onclick=e=>{e.stopPropagation();persist();openSave()};
 $('modal').addEventListener('click',e=>{const b=e.target.closest('button'),d=b&&b.dataset;if(!d)return;if(d.sv){const n=+d.sv,o=KIROKU.list()[n-1];if(n!==KIROKU.slot&&o)openSave(n);else saveSlot(n)}else if(d.svy)saveSlot(+d.svy);else if(d.svn)openSave();else if(d.svx)$('modal').classList.remove('show')});
 addEventListener('visibilitychange',()=>{if(document.hidden&&S.started){persist();KIROKU.flush()}});
