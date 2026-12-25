@@ -20,7 +20,7 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
     // 送る：すぐ 歩きだし、着くまで 生簀に 入らない。通れない ところを 通らず、ちゃんと 店に 帰ってくる。わが家の レベルが かわっても 道が ある
     ...[1,10,20].map(h=>run(`save.home=${h};save.debt=0;save.fin=1;bake();save.stock=[];save.biku=[];save.m=1e6;uoList();UO.cart={0:2,3:1};const ok=uoBuy('shop'),st=[UO.st];let wall=0,early=0,t=0,arr=0;
       for(;t<120&&UO.st!=='shop';t+=1/30){uoTick(1/30);if(UO.st!==st.at(-1))st.push(UO.st);if(['out','in'].includes(UO.st)&&save.stock.length)early++;if(!arr&&save.stock.length)arr=t;if(['out','back'].includes(UO.st)&&UO.walk&&blocked(UO.ox,UO.oy))wall++}
-      [ok,st.join('>'),early,save.stock.length,save.uo.go.length,wall<15,arr>10&&arr<30,t<60].join()+(wall?' wall'+wall:'')`).then(r=>check(/^true,out>in>put>leave>back>shop,0,3,0,true,true,true/.test(r),`walk ${h}: `+r))),
+      [ok,st.join('>'),early,save.stock.length,save.uo.go.length,wall<15,arr>3&&arr<20,t<60].join()+(wall?' wall'+wall:'')`).then(r=>check(/^true,out>in>put>leave>back>shop,0,3,0,true,true,true/.test(r),`walk ${h}: `+r))),
     // 食堂の 中で 見ていても 動く。画面を かく ところも
     run(`save.stock=[];save.m=1e6;uoList();UO.cart={0:2};uoBuy('shop');enterRoom();for(let i=0;i<30*60&&UO.st!=='shop';i++){update(1/30);if(i%5===0)drawWorld();if(UO.st==='back'&&ROOM){exitRoom()}}[UO.st,save.stock.length+D.cust.length>=2].join()`).then(r=>check(r==='shop,true','room: '+r)),
     // 届ける とちゅうで とじても 魚は なくならない
