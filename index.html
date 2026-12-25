@@ -1095,7 +1095,10 @@ const KIROKU=(()=>{
  K.flush=()=>cap(send(),4000).catch(()=>false);
  /* おくれて 見つかった 記録：use＝そっちで つづける、でなければ いまの まま（前の 記録は 'mae' に のこす） */
  K.pick=async use=>{const o=K.late;K.late=null;if(!o)return;if(use){if(now)await cap(keep('mae',parse(now)),4000).catch(()=>{});K.put(o);open=true;await K.flush();location.reload();return}keep('mae',o);open=true;send()};
- const got=o=>{const a=K.first;K.first=newer(a,o);if(a&&o&&a.nid!==o.nid)keep('mae',K.first===o?a:o);open=true};
+ const got=o=>{const a=K.first;K.first=newer(a,o);if(a&&o&&a.nid!==o.nid)keep('mae',K.first===o?a:o);open=true;K.note('開いた：スマホ '+(a?a.at||1:'なし')+'、アカウント '+(o?o.at||1:'なし'))};
+ /* 止まった ときの しらべ用：さいごの 20この エラーと、開いた ときに スマホの 中に 記録が あったか。本人の 置き場に だけ 書く */
+ const L=[];let logT=0;K.note=t=>{t=String(t).slice(0,400);if(L.some(q=>q.t===t))return;L.push({t,at:Date.now()});if(L.length>20)L.shift();if(open&&!logT)logT=setTimeout(()=>{logT=0;ref('log').set({log:L}).catch(()=>{})},1500)};
+ addEventListener('error',e=>K.note((e.message||'')+' '+(e.error&&e.error.stack||'')));
  K.boot=run=>{K.first=phone;if(!(window.claude&&typeof window.claude.use==='function')){run();return}
   let ran=false;const go=()=>{if(!ran){ran=true;run()}},link=connect();
   cap(link,WAIT).then(o=>{got(o);go()},()=>{go();link.then(o=>{if(!o||o.nid&&phone&&o.nid===phone.nid&&(o.at||0)<=(phone.at||0)){open=true;send();return}K.late=o;if(K.onLate)K.onLate()},()=>{})})};
@@ -1717,7 +1720,7 @@ function spawnFish(c=Math.floor(S.x/T+(Math.random()-0.5)*(W/T+6)),r=Math.floor(
   const hasN=FISHES.some(f=>FISH[f.f].nushi),fi=riverFish(zoneOf(r),todMul,F=>!(F.nushi&&(t!=='d'||hasN))&&(!bite||F.b[S.bait]>0));/* bite＝いまの エサを 食べる 魚だけ */
   const F=FISH[fi],size=Math.round((F.min+(F.max-F.min)*Math.pow(Math.random(),1.8))*10)/10,len=fishLen(size);
   FISHES.push({x:(c+0.5)*T,y:(r+0.5)*T,a:Math.random()*6.3,s:len>30?4+Math.random()*4:6+Math.random()*9,f:fi,size,len,st:'swim',wary:0,fl:0,ph:Math.random()*6,v:0,bend:0,off:(Math.random()-0.5)*1.2,dart:0,gl:0})}
-function turn(f,ta,k){let d=ta-f.a;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;const st=d*Math.min(1,k);f.a+=st;f.bend+=(Math.max(-1,Math.min(1,st*12))-f.bend)*0.2}
+function turn(f,ta,k){let d=ta-f.a;d=Math.atan2(Math.sin(d),Math.cos(d))||0;const st=d*Math.min(1,k);f.a+=st;f.bend+=(Math.max(-1,Math.min(1,st*12))-f.bend)*0.2}
 function life(dt){
   if(FISHES.length<14)spawnFish();
   for(let i=FISHES.length-1;i>=0;i--){const f=FISHES[i];f.wary-=dt;f.gl-=dt;
@@ -1860,7 +1863,7 @@ function fightMove(dt){const pr=fightProf(),f=FISH[S.fish],big=S.size>=55||f.nus
   const dg=S.run?pr.dive:pr.dive*0.3;m.dep+=(dg-m.dep)*Math.min(1,dt*1.5);
   /* むき：にげる方向（遠ざかる向き）＋ 横の速さ → 急旋回で 体が弓なり */
   const hx=ax*(S.run?14:6)+m.vx*0.9,hy=ay*(S.run?14:6)+m.vy*0.9,nh=Math.atan2(hy,hx);if(m.h==null)m.h=nh;
-  let d=nh-m.h;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;const st=d*Math.min(1,dt*(S.run?9:5));m.h+=st;m.hv+=((st/dt||0)*0.25-m.hv)*Math.min(1,dt*8);
+  let d=nh-m.h;d=Math.atan2(Math.sin(d),Math.cos(d))||0;const st=d*Math.min(1,dt*(S.run?9:5));m.h+=st;m.hv+=((st/dt||0)*0.25-m.hv)*Math.min(1,dt*8);
   /* ジャンプ */
   m.jcd-=dt;if(m.jt<0&&S.run&&m.jcd<=0&&m.dep<0.3&&Math.random()<pr.jump*dt*2.2*(big?1.2:1)){m.jt=0;m.jcd=2.6+Math.random()*2;const q=fishPos();WFX.out(q[0],q[1]);SFX.splash()}
   if(m.jt>=0){m.jt+=dt;const D=0.95;m.jh=Math.sin(Math.min(1,m.jt/D)*Math.PI)*(10+fishLen(S.size)*0.35);if(m.jt>=D){m.jt=-1;m.jh=0;const q=fishPos();WFX.hit(q[0],q[1]);SFX.splash()}}}
@@ -7177,7 +7180,7 @@ function loop(now){
    drawWorld();hud();lensHud();tutHud();
   }
   loopBad=0
- }catch(e){console.error(e);if(++loopBad>=60){loopBad=0;fixGame(true)}}
+ }catch(e){console.error(e);KIROKU.note(S.mode+" "+(e.stack||e));if(++loopBad>=60){loopBad=0;fixGame(true)}}
 }
 let newArt=true;
 const kitchenSheet=new Image();

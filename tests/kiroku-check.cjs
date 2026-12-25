@@ -16,7 +16,7 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
     (async()=>{for(const o of[{wipe:1},{off:1}]){const db={};let p=await open(db,o);await play(p,45678);await p.click('#saveBtn');await p.waitForFunction(()=>EV("S.toasts.map(t=>t.s).join()").includes('セーブしたよ'));await p.end();
       for(let k=0;k<3;k++){p=await open(db,o);check(await p.ev('[save.m,save.day,save.biku.length].join()')==='45678,4,1','つづき '+JSON.stringify(o)+k);if(k===1){await p.reload();await p.waitForFunction(()=>window.EV);check(await p.ev('save.m')===45678,'reload')}check(!p.er.length,p.er[0]);await p.end()}}})(),
     // 自動の セーブだけでも アカウントに のこる・まとめて 書く
-    (async()=>{const db={},p=await open(db,{wipe:1});await play(p,100);for(let k=0;k<30;k++)await p.ev(`save.m=${200+k};persist()`);await p.waitForTimeout(6000);check(JSON.parse(db[K].save).m===229&&db.n<=3,'auto '+db.n);
+    (async()=>{const db={},p=await open(db,{wipe:1});await play(p,100);for(let k=0;k<30;k++)await p.ev(`save.m=${200+k};persist()`);await p.waitForTimeout(6000);check(JSON.parse(db[K].save).m===229&&db.n<=4,'auto '+db.n);await p.ev("KIROKU.note('ため し')");await p.waitForTimeout(1900);check(JSON.stringify(db['data/users/u_a/log']).includes('ため し'),'log');
       await p.ev('save.m=999;fixAt=performance.now();fixGame()');await p.waitForTimeout(1500);await p.waitForFunction(()=>window.EV);check(await p.ev('save.m')===999,'直す 2回');await p.end()})(),
     // 新しい ほうを つかう。まえからの スマホの 記録は そのまま アカウントへ
     (async()=>{const old={c:{},op:1,intro:1,m:777,day:9},db={};let p=await open(db,{ls:old});check(await p.ev('save.m')===777,'移す');await p.ev('persist()');await p.waitForTimeout(1500);check(JSON.parse(db[K].save).m===777,'移す db');await p.end();
