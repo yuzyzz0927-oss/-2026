@@ -46,9 +46,15 @@ final class Bridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         return """
         (() => {
           const send = m => webkit.messageHandlers.\(Self.name).postMessage(m);
-          // ブラウザ側のセーブが消えていたら、アプリのひかえから戻す
+          // ブラウザ側のセーブが消えていたり、ひかえより古かったら、アプリのひかえから戻す。
+          // （アプリを急に終わらせると、ブラウザ側は最後のセーブを書きそこねることがある）
+          const at = s => { try { return JSON.parse(s).at || 0 } catch { return 0 } };
           const backup = \(json);
-          for (const k in backup) if (localStorage.getItem(k) === null) localStorage.setItem(k, backup[k]);
+          for (const k in backup) {
+            const cur = localStorage.getItem(k);
+            if (cur === null || at(backup[k]) > at(cur)) localStorage.setItem(k, backup[k]);
+            else if (at(cur) > at(backup[k])) send({ type: 'save', key: k, value: cur });
+          }
           const setItem = Storage.prototype.setItem;
           Storage.prototype.setItem = function (k, v) {
             setItem.call(this, k, v);

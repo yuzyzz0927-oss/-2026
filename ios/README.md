@@ -18,7 +18,7 @@ Xcode でビルドするたびに `scripts/copy_game.sh` が今の `index.html` 
 | `STORE.md` | お店ページの文章と、App Store Connect での答え |
 | `site/index.html` | プライバシーとお問い合わせのページ（App Store に URL を書くのに必要） |
 
-- セーブは `localStorage` の `nushi-save`。アプリは同じものを `Application Support/save.json` にもひかえる。ブラウザ側が空のときだけ、ひかえから戻す。
+- セーブは `localStorage` の `nushi-save`。2つめと3つめの記録は `nushi-save-2`・`nushi-save-3`。アプリは同じものを `Application Support/save.json` にもひかえる。ブラウザ側が空か、ひかえより古いとき（記録の `at` で くらべる）は、ひかえから戻す。
 - **一度でも App Store に送ったら変えないもの**：バンドル ID（`io.github.yuzyzz0927-oss.tsurimonogatari`）と、セーブの名前 `nushi-save`。
 
 ## はじめての申請（Mac でやること）
