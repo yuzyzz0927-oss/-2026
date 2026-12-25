@@ -16,7 +16,7 @@ Xcode でビルドするたびに `scripts/copy_game.sh` が今の `index.html` 
 | `scripts/build_fonts.py` | フォントを作りなおす（ゲームのフォントを変えたときだけ） |
 | `scripts/store_shots.js` | お店ページ用のスクショを今のゲームから作りなおす |
 | `STORE.md` | お店ページの文章と、App Store Connect での答え |
-| `site/index.html` | プライバシーとお問い合わせのページ（App Store に URL を書くのに必要） |
+| `PRIVACY.md` | プライバシーとお問い合わせのページ（App Store に URL を書くのに必要） |
 
 - セーブは `localStorage` の `nushi-save`。2つめと3つめの記録は `nushi-save-2`・`nushi-save-3`。アプリは同じものを `Application Support/save.json` にもひかえる。ブラウザ側が空か、ひかえより古いとき（記録の `at` で くらべる）は、ひかえから戻す。
 - **一度でも App Store に送ったら変えないもの**：バンドル ID（`io.github.yuzyzz0927-oss.tsurimonogatari`）と、セーブの名前 `nushi-save`。
