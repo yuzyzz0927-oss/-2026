@@ -23,6 +23,8 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
     run(`enterRoom();S.x=NaN;fixGame();const a=ROOM&&Math.abs(S.x-RS.door.x)<1;exitRoom();enterHouse();S.x=NaN;fixAt=-1e9;fixGame();return[a,HOUSE&&!blocked(S.x,S.y)].join()`,'true,true','fix in'),
     // おやつ：食べたら 鳴らない・開きなおしても 1日 1回・つぎの 日は また 鳴る。晩ごはんは 鳴る
     run(`save.meal={id:'2s',k:1,p:1};const a=phCall('snack'),d=phCall('dinner');PH.ring=0;save.meal={id:'2b',k:2,p:1};const c=phCall('snack');PH.ring=0;const e=phCall('snack'),sv=JSON.parse(localStorage.getItem('nushi-save')).phl.snack;save.day=3;return[a,d,c,e,sv,phCall('snack')].join()`,'false,true,true,false,2,true','snack'),
+    // セーブ：おしたら のこる。引っぱり合いの 間は 出ない。店の中でも 出る
+    run(`S.x=9*16;S.y=60*16;save.m=777;update(.05);dinerHud();$('saveBtn').click();await new Promise(r=>setTimeout(r,60));const o=JSON.parse(localStorage.getItem('nushi-save')),v=()=>{const e=$('saveBtn');return e.offsetWidth>0&&getComputedStyle(e).visibility==='visible'};(hud(),drawWorld(),dinerHud());const a=v();setMode('fight');dinerHud();const b=v();setMode('idle');enterRoom();update(.05);drawWorld();dinerHud();return[o.m,o.p[0],S.toasts.some(t=>t.s==='セーブしたよ'),a,b,v()].join()`,'777,144,true,true,false,true','save'),
     // 体力：1日目は 釣りで よけいに へる。10日目からは へらない
     run(`const f=d=>{save.day=d;save.sta=100;save.clock=9;S.ckP=9;S.mode='wait';for(let i=0;i<100;i++){save.clock+=.01;lifeTick(.05)}S.mode='idle';return Math.round((100-save.sta)*10)/10};const a=f(1),b=f(10);save.sta=15;staHud();return[a>2&&a<5,b,$('sta').className,$('sta').getBoundingClientRect().left<12].join()`,'true,0,win low,true','stamina')
   ]);

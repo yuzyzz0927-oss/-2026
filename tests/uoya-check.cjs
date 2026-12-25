@@ -26,7 +26,7 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
     // 届ける とちゅうで とじても 魚は なくならない
     run(`[save.stock.length,save.uo.go.length].join()`,{c:{},day:2,stock:[],uo:{d:2,L:[],go:[{f:4,s:10,r:'yaki',b:1},{f:5,s:20,r:'yaki',b:1}]}}).then(r=>check(r==='2,0','resume: '+r)),
     // ボタンを おして 買う
-    run(`save.m=1e6;save.phoneHi=1;S.x=58;S.y=UOS.y+66;uoTick(.03);const b=$('uoBtn'),seen=!b.hidden;b.click();$('mc').querySelector('[data-uo="0,1"]').click();$('mc').querySelector('[data-uo="0,1"]').click();$('mc').querySelector('[data-uo="0,-1"]').click();const w=$('mc').querySelector('.uorow').getBoundingClientRect().height;const n=uoCount();$('mc').querySelector('[data-uogo=shop]').click();[seen,n,w<80,UO.st,$('modal').classList.contains('show')].join()`).then(r=>check(r==='true,1,true,out,false','buttons: '+r)),
+    run(`save.m=1e6;save.phoneHi=1;S.x=UOS.x+34;S.y=UOS.y+66;uoTick(.03);const b=$('uoBtn'),seen=!b.hidden;b.click();$('mc').querySelector('[data-uo="0,1"]').click();$('mc').querySelector('[data-uo="0,1"]').click();$('mc').querySelector('[data-uo="0,-1"]').click();const w=$('mc').querySelector('.uorow').getBoundingClientRect().height;const n=uoCount();$('mc').querySelector('[data-uogo=shop]').click();[seen,n,w<80,UO.st,$('modal').classList.contains('show')].join()`).then(r=>check(r==='true,1,true,out,false','buttons: '+r)),
     // 魚屋さんは お客さんとして 来ない
     run(`let n=0;for(let i=0;i<500;i++)if(drawGuestKey(CUSTC)===UO.col)n++;n+''`).then(r=>check(r==='0','guest: '+r))
   ]);
