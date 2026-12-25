@@ -2486,7 +2486,7 @@ function fishSprite(f,W){const key=`${f.n}|${f.c}|${f.bl}|${f.uq||''}|${W}`;if(S
   const OUT=[];for(let j=0;j<Hs;j++)for(let i=0;i<W;i++)if(!M[j*W+i]){let nb=null;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=i+a,y=j+b;if(x>=0&&y>=0&&x<W&&y<Hs&&M[y*W+x]&&M[y*W+x]!==3){nb=col[y*W+x];break}}if(nb)OUT.push([j*W+i,sh(nb,0.42)])}
   for(let k=0;k<W*Hs;k++){if(!M[k])continue;const c=col[k],o=k*4;D[o]=c[0];D[o+1]=c[1];D[o+2]=c[2];D[o+3]=M[k]===2?225:255}
   for(const[k,c]of OUT){const o=k*4;D[o]=c[0];D[o+1]=c[1];D[o+2]=c[2];D[o+3]=255}
-  if(isG||f.uq||f.nushi){const OS=new Set(OUT.map(o=>o[0])),AC2=f.nushi?[90,255,220]:f.uq?{hoshi:[150,170,255],shiro:[255,255,255],kuro:[255,210,80],momo:[255,150,200],heart:[255,90,150],niji:[200,140,255]}[f.uq]:[255,220,90];
+  if(isG||f.uq||f.nushi){const OS=new Set(OUT.map(o=>o[0])),AC2=f.nushi?[90,255,220]:f.uq?{hoshi:[150,170,255],shiro:[255,255,255],kuro:[255,210,80],momo:[255,150,200],heart:[255,90,150],niji:[200,140,255]}[f.uq]||[255,255,255]/* 実在の 変種（var_…）は 白い ふち */:[255,220,90];
     for(let j=0;j<Hs;j++)for(let i=0;i<W;i++){const k=j*W+i;if(M[k]||OS.has(k))continue;let near=0;for(let a=-2;a<=2;a++)for(let b2=-2;b2<=2;b2++){const x=i+a,y=j+b2;if(x>=0&&y>=0&&x<W&&y<Hs&&M[y*W+x])near=Math.max(near,3-Math.max(Math.abs(a),Math.abs(b2)))}if(near){const o=k*4;D[o]=AC2[0];D[o+1]=AC2[1];D[o+2]=AC2[2];D[o+3]=near===2?90:40}}}
   if(isG){for(let k=0;k<Math.round(W*0.6);k++){const i=Math.floor(ih(k,3,5)*W),j=Math.floor(ih(k,4,5)*Hs),q=j*W+i;if(M[q]===1){const o=q*4;D[o]=255;D[o+1]=250;D[o+2]=220}}}
   bodyC.putImageData(img,0,0);const r={cv:bodyC.canvas,W,H:Hs,cy};SPR.set(key,r);return r}
