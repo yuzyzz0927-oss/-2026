@@ -4260,7 +4260,7 @@ function momHomeTick(m,dt){
  if(MH.st==='shop'&&!MH.noren&&save.clock>=OPEN_H-.3&&save.clock<CLOSE_H&&!m.job&&!m.carry){MH.st='leave';MH.open=true;m.goal=null;m.slot=null}
  if(MH.st==='shop'){
   const done=momOff()&&!D.cust.length&&!m.job&&!m.carry;/* のこった 洗い物は あしたの 朝 */
-  MH.idle=done?MH.idle+dt:0;if(MH.idle>1.2){MH.st='leave';MH.open=false;toast(`店じまい。うりあげ ${yenS(save.today.y)}（${save.today.n}食）`);m.goal=null;m.slot=null;momSay('さあ、うちで のんびり しよ',2.4)}
+  MH.idle=done?MH.idle+dt:0;if(MH.idle>1.2){MH.st='leave';MH.open=false;toast(`店じまい。うりあげ ${yenS(save.today.y)}（${save.today.n}食）`);m.goal=null;m.slot=null;momSay('さあ、うちで のんびり しよ',2.4);return true/* 帰ると きめたら、もう 仕事を 取らない（取ると 食器を もどす 仕事が 消えて、店が 止まる） */}
   return false}
  if(MH.st==='leave'){
   if(!MH.open&&(!momOff()||D.cust.length)){MH.st='shop';MH.idle=0;m.goal=null;return false}
@@ -5220,6 +5220,8 @@ function rinseDone(){
  if(ROOM&&sfxOn())bell(1340,0,.025,.28)
 }
 function canPutAway(){
+ /* 食器を もどす 人が いないのに「もどし中」の ままなら、もとに もどす */
+ if(D.returning&&HLP.task?.kind!=='return'&&!D.staff.some(m=>m.job?.k==='restock'))putAwayDone(true);
  return !D.returning&&D.cleanDishes>=RETURN_MIN&&!D.dirty&&!D.staff.some(m=>m.job?.k==='wash')
 }
 function liftBatch(){
