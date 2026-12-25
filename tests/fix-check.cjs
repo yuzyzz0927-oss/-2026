@@ -1,7 +1,9 @@
 // 止まらない・「直す」・体力・おやつの 電話 の 確認： node tests/fix-check.cjs
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
+// 記録が あると えらぶ 画面が 出る（kiroku-check で みる）。ここでは 記録1で すぐ 動かす
+const PK='const start=()=>{if(running)return;',pick1=h=>{if(h.split(PK).length!==2)throw Error('record picker changed');return h.replace(PK,PK+'if(K.list()[0]){K.first=K.list()[0];run();return}')};
 (async()=>{
-  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),i=html.lastIndexOf('requestAnimationFrame(loop)'),page0=html.slice(0,i)+'window.EV=s=>eval(s);'+html.slice(i);
+  const html=pick1(fs.readFileSync(path.join(__dirname,'../index.html'),'utf8')),i=html.lastIndexOf('requestAnimationFrame(loop)'),page0=html.slice(0,i)+'window.EV=s=>eval(s);'+html.slice(i);
   const b=await chromium.launch();let bad=0;const check=(ok,t)=>{if(!ok){bad++;console.log('NG',t)}};
   const run=async(f,want,name,still=true)=>{const c=await b.newContext({viewport:{width:390,height:780}}),p=await c.newPage(),er=[];p.on('pageerror',e=>er.push(e.message));
     await p.route('http://game.test/**',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:page0}));await p.route(u=>u.hostname!=='game.test',r=>r.abort());
@@ -24,7 +26,7 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
     // おやつ：食べたら 鳴らない・開きなおしても 1日 1回・つぎの 日は また 鳴る。晩ごはんは 鳴る
     run(`save.meal={id:'2s',k:1,p:1};const a=phCall('snack'),d=phCall('dinner');PH.ring=0;save.meal={id:'2b',k:2,p:1};const c=phCall('snack');PH.ring=0;const e=phCall('snack'),sv=JSON.parse(localStorage.getItem('nushi-save')).phl.snack;save.day=3;return[a,d,c,e,sv,phCall('snack')].join()`,'false,true,true,false,2,true','snack'),
     // セーブ：おしたら のこる。引っぱり合いの 間は 出ない。店の中でも 出る
-    run(`S.x=9*16;S.y=60*16;save.m=777;update(.05);dinerHud();$('saveBtn').click();await new Promise(r=>setTimeout(r,60));const o=JSON.parse(localStorage.getItem('nushi-save')),v=()=>{const e=$('saveBtn');return e.offsetWidth>0&&getComputedStyle(e).visibility==='visible'};(hud(),drawWorld(),dinerHud());const a=v();setMode('fight');dinerHud();const b=v();setMode('idle');enterRoom();update(.05);drawWorld();dinerHud();return[o.m,o.p[0],S.toasts.some(t=>t.s==='セーブしたよ'),a,b,v()].join()`,'777,144,true,true,false,true','save'),
+    run(`S.x=9*16;S.y=60*16;save.m=777;update(.05);dinerHud();$('saveBtn').click();document.querySelector('[data-sv="1"]').click();await new Promise(r=>setTimeout(r,60));const o=JSON.parse(localStorage.getItem('nushi-save')),v=()=>{const e=$('saveBtn');return e.offsetWidth>0&&getComputedStyle(e).visibility==='visible'};(hud(),drawWorld(),dinerHud());const a=v();setMode('fight');dinerHud();const b=v();setMode('idle');enterRoom();update(.05);drawWorld();dinerHud();return[o.m,o.p[0],S.toasts.some(t=>t.s==='記録1に セーブしたよ'),a,b,v()].join()`,'777,144,true,true,false,true','save'),
     // 体力：1日目は 釣りで よけいに へる。10日目からは へらない
     run(`const f=d=>{save.day=d;save.sta=100;save.clock=9;S.ckP=9;S.mode='wait';for(let i=0;i<100;i++){save.clock+=.01;lifeTick(.05)}S.mode='idle';return Math.round((100-save.sta)*10)/10};const a=f(1),b=f(10);save.sta=15;staHud();return[a>2&&a<5,b,$('sta').className,$('sta').getBoundingClientRect().left<12].join()`,'true,0,win low,true','stamina')
   ]);

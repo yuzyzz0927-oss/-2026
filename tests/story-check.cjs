@@ -1,7 +1,9 @@
 // Run: node tests/story-check.cjs   (needs Playwright with Chromium)
 // The opening (new games only, tap / skip / replay), the 3,000,000 yen debt on the phone, the weekly call, the chapters and the ending.
 const fs=require('fs'),path=require('path'),{chromium}=require('playwright');
-const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),end="ui();setMode('idle');last=performance.now();requestAnimationFrame(loop)";
+// 記録が あると えらぶ 画面が 出る（kiroku-check で みる）。ここでは 記録1で すぐ 動かす
+const PK='const start=()=>{if(running)return;',pick1=h=>{if(h.split(PK).length!==2)throw Error('record picker changed');return h.replace(PK,PK+'if(K.list()[0]){K.first=K.list()[0];run();return}')};
+const html=pick1(fs.readFileSync(path.join(__dirname,'../index.html'),'utf8')),end="ui();setMode('idle');last=performance.now();requestAnimationFrame(loop)";
 if(html.split(end).length!==2)throw Error('startup line changed');
 const page=html.replace(end,'window.EV=s=>eval(s);'+end);
 (async()=>{const b=await chromium.launch(),errors=[];let bad=0;const check=(ok,m)=>{if(!ok){bad++;console.log('NG',m)}};

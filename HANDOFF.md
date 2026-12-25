@@ -423,3 +423,7 @@
 
 ## 記録の 置き場（2026-12-25）
 - `KIROKU`（ゲームの 前の 小さい スクリプト）が、スマホの 中（localStorage `nushi-save`）と claude.ai の アカウント（db `data/users/<id>/now`）の 記録を 読んでから ゲームを 動かす。ゲーム本体は `<script type="text/plain" id="game">`。
+- 記録は 3つ。1＝`nushi-save`・`now`、2・3＝`nushi-save-2/3`・`now2/3`。1つも なければ すぐ はじめから、あれば タイトルで えらんでから ゲームを 動かす（`K.boot` の `start`）。自動の セーブは `KIROKU.slot` へ。
+- 右下の「セーブ」＝`openSave()`。べつの 記録に セーブすると、そこから 先は その 記録で つづく。上書きと「消す」は きく。消えた 記録は db の `mae` に 1つだけ ひかえが ある。
+- 消した 記録は `{gone:1,at}`。電波が わるくて おくれて 見つかった 記録は、いまの 遊びを あいている ところへ うつして きく（`K.pick`）。
+- エラーは db の `log` に 20こまで。テストは `tests/kiroku-check.cjs`。
