@@ -23,7 +23,7 @@ const check=(ok,msg)=>{if(!ok){failed=true;console.log('NG',msg)}};
       if(!save.stock.length&&!D.cust.length&&D.staff.every(m=>!m.job)&&RS.seats.every(s=>!s.dirty))break}
     return {seats:RS.seats.length,sold:D.sold-sold,used:dishCounts().used,lost,bad,seatsUsed:seats.size,seconds:Math.round(i/30)}})()`.replace('level=',''));
     console.log(r);check(r.sold===40&&!r.lost&&!r.bad&&r.used===0,'serving at level '+level)};
-  const keep=async()=>{const p=await open();check(await p.isVisible('#title'),'title is shown');check(!await ev(p,'S.started'),'waits for a tap');
+  const keep=async()=>{const p=await open();await p.click('#stSkip');check(await p.isVisible('#title'),'title is shown');check(!await ev(p,'S.started'),'waits for a tap');
     await p.mouse.click(196,650);check(await ev(p,'S.started'),'starts on tap');
     check(await ev(p,'save.shop=20;layout();RS.seats.length')===3,'only 3 seats for now');check(!(await ev(p,'KV="";keiHtml()')).includes('席を ふやす'),'no seat button for now');
     await ev(p,'save.shop=1;layout();save.m=777;persist()');await p.reload();await p.waitForFunction(()=>window.EV);check(await ev(p,'save.m')===777,'money is saved')};
