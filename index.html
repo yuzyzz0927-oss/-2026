@@ -994,7 +994,7 @@ html:fullscreen #cv,html:-webkit-full-screen #cv{height:100%}
 body{background:#231a13}
 #title #fullPlay{font-size:26px;padding:12px 56px;margin-top:10px}
 #title #yomi{font-size:15px}
-#title.pick #yomi,#title.pick>.btn{display:none}
+#title.pick #yomi,#title.pick>.btn,#title.pick>.recst{display:none}
 #recs{width:min(360px,92vw);display:grid;gap:9px;margin-top:4px;font-family:DotGothic16,sans-serif}#recs p{margin:0 0 2px;font-size:17px}
 #recs button{font-family:inherit;cursor:pointer;touch-action:manipulation}.rec{display:flex;gap:6px}.rec .recgo{flex:1;min-width:0}
 .recgo{display:grid;grid-template-columns:auto 1fr auto;gap:1px 10px;align-items:baseline;text-align:left;background:#fff6e4;color:#2a1d12;border:3px solid #6a4428;border-radius:8px;box-shadow:0 4px 0 #0006;padding:8px 11px;min-height:60px;font-size:14px;width:100%}
@@ -1140,7 +1140,9 @@ const KIROKU=(()=>{
  K.untext=async t=>{let best=null;t=String(t||'').slice(0,400000).replace(/\s+/g,'').replace(/：/g,':');for(const[,z,b,m]of t.matchAll(/BM1:([zj]):([A-Za-z0-9+/]+):([0-9a-z]{7})/g)){if(mark(z+b)!==m)continue;
   try{let u=Uint8Array.from(atob(b),c=>c.charCodeAt(0));if(z==='z')u=await pipe(u,new DecompressionStream('deflate-raw'));const o=parse(new TextDecoder().decode(u));if(o&&!o.gone&&Number.isFinite(o.m)&&o.m>=0&&clean(o))best=newer(best,o)}catch(e){}}return best};
  /* どこに 入れるか：おなじ 遊びの 前の 記録 → あいている ところ → 0（きく） */
- const place=o=>{const l=K.list(),i=l.findIndex(q=>q&&q.nid&&q.nid===o.nid&&(q.at||0)<=(o.at||0));return i>=0?i+1:l.findIndex(q=>!q)+1};
+ const place=o=>{const l=K.list(),i=l.findIndex(q=>q&&q.nid&&q.nid===o.nid&&(q.at||0)<=(o.at||0));return i>=0?i+1:l.findIndex(q=>!q||blank(q))+1},
+  /* オープニングを 見た だけで、まだ 何も していない 記録 */
+  blank=q=>!(q.m>0)&&(q.day||1)<=1&&!q.sold&&![q.biku,q.stock,q.phl].some(a=>a&&a.length)&&!Object.keys(q.c||{}).length;
  K.boot=run0=>{const T=document.getElementById('title'),Y=document.getElementById('yomi');
   const run=()=>{running=true;T.classList.remove('pick');run0()};
   let box=null,pasting=false;const mkbox=()=>{if(!box){box=document.createElement('div');box.id='recs';T.append(box)}};
