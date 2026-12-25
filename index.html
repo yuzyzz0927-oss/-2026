@@ -2981,7 +2981,7 @@ function mealSubject(inside){
 // Sleeve colours sampled from the original guest designs. Face and hair use the atlas verbatim.
 const mealMouthY=[23,23,22,22,24,24,23,23,23,22,22,23,22,22,22,22,22,22,22,22,
  22,24,21,22,23,22,23,23,23,21,24,23,23,23,23,24,21,22,19,23,
- 22,22,23,22,23,22,22,21,22,21,23,22,22,20,20,20,18];
+ 22,22,23,22,23,22,22,21,22,21,23,22,21,20,20,20,20];
 const mealSleeves=[
  'cf3834','315bba','79a840','efac38','7e5994','5fc2af','ed7791','ec891e','244592','738334',
  '8d2544','f5e9d4','69ade5','9c5a93','d83d24','f2908b','213553','a93223','39aeba','f8cd28',
@@ -2990,6 +2990,55 @@ const mealSleeves=[
  'cb1d26','fff6e9','253355','4d9bd6','948738','fff4ed','e99f33','a2dfc2','a12d43','a44836',
  '303863','522940','eaa429','852440','a5ccc5','fbe1c4','262438'
 ];
+// Front-view lip bounds [left, top, width, height, optional surrounding colour].
+// Only cover the open smile. White whiskers, spectacles and darker complexions vary by guest.
+const mealLipBounds=[
+ [21,21,6,4],[21,21,6,5],[22,21,4,4],[21,21,6,4],[21,23,5,4],[22,24,5,2],
+ [20,21,7,5],[21,20,6,5],[22,22,4,1],[21,21,6,4,'#603426'],[22,21,4,4],null,
+ [21,21,6,4,'#f3c690'],[21,21,6,4],[22,20,5,4],[21,21,6,4],[21,20,7,5],[21,21,6,4],
+ [20,20,8,4],[21,21,6,4],[22,22,4,2,'#fcd8a2'],[21,23,5,3,'#edbb89'],[20,19,8,6,'#fcac66'],[21,21,6,4],
+ [21,21,6,4,'#fcd8a2'],[21,22,6,4,'#fcd8a2'],[21,22,6,4,'#eaa263'],null,[22,23,5,3],[20,19,8,6],
+ [21,23,6,4,'#fcd8a2'],[20,21,8,5,'#fcbd7e'],[21,23,6,2,'#8a7a76'],[22,22,5,4],[21,22,6,4],[21,23,6,3],
+ [21,22,6,4,'#fcd8a2'],[21,21,6,4],[18,16,11,6,'#fbc896'],[22,23,4,1],[22,20,5,4],null,
+ [20,22,8,4,'#b9b1a8'],[21,21,6,4],[21,21,6,4],[21,22,6,4],[21,21,6,4,'#fcd8a2'],[21,19,6,4],
+ [22,21,4,3],[21,20,6,3,'#f4ece4'],[21,22,6,2,'#fdc491'],[21,21,6,2,'#ffc797'],
+ [22,20,4,2,'#ffc797'],[22,19,4,2,'#ffd3bb'],[22,19,5,2,'#ffceb0'],[22,19,5,2,'#ffc9a3'],[22,19,4,2,'#fdd2b8']
+];
+// The smiling cels have different mouth positions from the standing poses.
+const mealHappyLips=[
+ [20,20,8,5,'#fdc491'],[21,20,6,4,'#ffc797'],[21,19,6,4,'#ffc797'],
+ [21,18,5,4,'#ffd3bb'],[21,18,6,4,'#ffceb0'],[21,18,6,4,'#ffc9a3'],[22,19,4,3,'#fdd2b8']
+];
+// Mask lips before scaling to avoid a one-pixel seam when cheeks expand.
+const mealClosedHeads=new Map();
+function mealClosedHead(id,eyes,sheet,sx,sy,lip){
+ const key=id+(eyes?guestCount:0);
+ if(!mealClosedHeads.has(key)){
+  const head=document.createElement('canvas');head.width=48;head.height=28;
+  const ctx=head.getContext('2d'),[x,y,w,h,tone='#ffce98']=lip;
+  ctx.drawImage(sheet,sx,sy,48,28,0,0,48,28);
+  ctx.fillStyle=tone;ctx.fillRect(x,y,w,h);
+  mealClosedHeads.set(key,head)
+ }
+ return [mealClosedHeads.get(key),0,0]
+}
+// A handful of pixels for the crust, flake, glaze or individual rice grains.
+function mealMorsel(part,kind,x,y,size){
+ const rice=part==='rice',side=part==='side',sauced=kind==='don'||kind==='ni';
+ const crust=rice?'#ceb587':side?'#50702f':sauced?'#8e3517':'#b4611c';
+ const mid=rice?'#fffdee':side?'#92c84c':sauced?'#de7529':kind==='yaki'?'#ffa34d':'#ffb82f';
+ g.save();g.translate(pxSnap(x),pxSnap(y));g.scale(size,size);
+ dMark(-3,-1,6,2.5,'#603019');dMark(-2,1,4,1,'#603019');
+ dMark(-3,-1.5,6,2,crust);dMark(-2,-2.5,4,3.5,mid);dMark(-2.5,-1.5,5,1.5,mid);
+ if(rice){
+  dMark(-1,-3,2,1,'#fff');dMark(-3,-1,1,1,'#fff');dMark(.5,-.5,1.5,1,'#f3e3c2');
+  dMark(-1.5,-1,1,1,'#fff');dMark(1,-2,1,1,'#fff')
+ }else{
+  dMark(-2,-2,2,1,side?'#d8ed74':'#ffe199');dMark(.5,-1,1,1,crust);
+  dMark(1,-2.5,1,1,'#fff2ae');dMark(-1,.5,2,.5,crust)
+ }
+ g.restore()
+}
 function mealWindow(c,ox,oy){
  if(!c||keiOpen()||TABLES.length)return;
  // Stay on the screen while the camera tracks the helper. Switch sides only to avoid people.
@@ -3000,11 +3049,22 @@ function mealWindow(c,ox,oy){
  const x0=blocked(left)?right:left;
  if(blocked(x0))return;
  const v=biteOf(c),act=bowlAction(v),finish=finishMeal(c),id=guestID(c),a=GUEST_MOTION.eat;
- const p=v.p,soup=v.part==='soup',rice=v.part==='rice',chew=v.part&&!soup&&p>a.lift&&p<a.chew;
+ const p=v.p,soup=v.part==='soup',rice=v.part==='rice',solid=v.part&&!soup;
  const pin=foodPinch(v),bow=arc01((finish-.5)/.34);
- const lean=v.part?(soup?(act?.up||0):momEase(p/.26)-momEase((p-.55)/.3)):0;
- const nod=momHalf(4*bow+1.5*lean+(chew?.45*Math.sin((p-a.lift)*Math.PI*4/(a.chew-a.lift)):0));
- const named=regularOf(c),[sheet,sx,sy]=guestCel(id,'d',finish>.06||chew?3:guestFace(c));
+ // Keep the tray clock unchanged. Bite, two cheek compressions, then a small swallow.
+ const t=solid?(p-a.lift)/(1-a.lift):-1;
+ const bite=solid&&p>a.lift-(rice?.105:.135)&&t<.045;
+ const pulse=(x,w)=>arc01((t-x)/w);
+ const full=momEase(t/.11)-momEase((t-.66)/.23);
+ const munch=pulse(.02,.34)+.84*pulse(.40,.32),gulp=pulse(.73,.26);
+ const lean=solid?momEase((p-.16)/.31)-momEase(t/.31):0;
+ const sip=act?.tilt||0;
+ const nod=momHalf(4*bow+2*lean+1.3*munch-.9*gulp+1.5*(soup?(act?.up||0):0)-1.9*sip);
+ const named=regularOf(c),happy=finish>.06,eyes=solid&&t>=.045&&t<.86||soup&&sip>.45;
+ const lip=named&&eyes?mealHappyLips[id-REG0]:mealLipBounds[id];
+ const closed=lip&&!happy&&!bite&&(eyes||full>.05||(!named&&lip[2]>=5));
+ const cel=guestCel(id,'d',happy||bite||eyes?3:0);
+ const [sheet,sx,sy]=closed?mealClosedHead(id,!!(named&&eyes),...cel,lip):cel;
  g.save();g.translate(ox+x0+38,oy+y0);g.imageSmoothingEnabled=false;
  const ink='#2b1514',r=dMark;
  r(-37,3,76,71,'#33140870');r(-36,0,72,74,ink);r(-38,2,76,70,ink);
@@ -3022,22 +3082,45 @@ function mealWindow(c,ox,oy){
  }
  r(-33,34,66,8,'#7d452c');r(-33,34,66,1,'#a9622c');
  // Shoulders and head are separate. The atlas's lowered hands stay hidden.
- g.drawImage(sheet,sx+16,sy+27,16,13,-8,30,16,13);
- g.drawImage(sheet,sx+10,sy+26,28,6,-14,29,28,6);
- const top=3+nod;
- g.drawImage(sheet,sx,sy,48,28,-24,top,48,28);
- const smile=!named&&(finish>.06||chew);
- if(smile){
-  for(const j of [-4,4]){
-   r(j-1.5,top+17,3,4,'#ffca91');
-   r(j-2,top+18,4,1,ink);r(j-2.5,top+19,1,1,ink);r(j+1.5,top+19,1,1,ink);
-   r(j*1.5-1,top+21,2,1,'#ed8463')
+ const [body,bx0,by0]=cel;
+ g.drawImage(body,bx0+16,by0+27,16,13,-8,30,16,13);
+ g.drawImage(body,bx0+10,by0+26,28,6,-14,29,28,6);
+ const top=3+nod,my=top+mealMouthY[id];
+ const puff=momHalf(.65*full+.9*munch),jaw=momHalf(1.15*(full-munch));
+ const cut=Math.min(22,(lip?.[1]??mealMouthY[id])-1);
+ // Keep the upper face at its original scale. Only the cheeks and jaw move.
+ if(puff||jaw){
+  g.drawImage(sheet,sx,sy,48,cut,-24,top,48,cut);
+  g.drawImage(sheet,sx,sy+cut,48,5,-24-puff,top+cut,48+2*puff,5+jaw);
+  g.drawImage(sheet,sx,sy+cut+5,48,23-cut,-24,top+cut+5+jaw,48,23-cut)
+ }else g.drawImage(sheet,sx,sy,48,28,-24,top,48,28);
+ if(closed){
+  const yy=my+jaw*.5;
+  if(full>.05||eyes){
+   const dx=momHalf((t<.37?-.5:.5)*full);
+   if(munch>.47){
+    r(dx-1.5,yy,3,1,'#802f26');
+    r(dx-2.5,yy-1,1,1,'#9c392c');r(dx+1.5,yy-1,1,1,'#9c392c')
+   }else{
+    r(dx-1,yy,2,1,'#84302a');r(dx-1,yy+1,2,.5,'#e47a56')
+   }
+  }else{
+   const y=Math.max(lip[1],mealMouthY[id]-1);
+   r(-1.5,top+y+1,3,1,'#923427');r(-2.5,top+y,1,1,'#923427');r(1.5,top+y,1,1,'#923427')
   }
+ }
+ if(full>.1&&lip&&![3,9,18,32,42,49].includes(id)){
+  for(const side of [-1,1]){
+   const j=side*(5.5+puff*.5);
+   r(j-1.5,my-1.5+jaw*.5,3,1,'#ff9878');r(j-1,my-.5+jaw*.5,2,.5,'#ffb28d')
+  }
+ }
+ if(bite&&!named&&(!lip||lip[3]<3)){
+  r(-2,my-1,4,2.5,'#8c2622');r(-1.5,my+.5,3,1,'#ed6350')
  }
  r(-33,39,66,30,'#874020');r(-33,40,66,27,'#e4a258');
  for(let j=43;j<68;j+=7){r(-33,j,66,1,'#c58043');r(-33,j+1,66,1,'#f9bb6c')}
  // Camera-facing diner: anatomical right hand is on the viewer's left.
- const my=top+(mealMouthY[id]??22);
  const sleeve=mealSleeves[id]?'#'+mealSleeves[id]:c.col;
  const hand=named?'#ffd2a5':'#ffca8a';
  // In front view the elbow stays beside the ribs. Project depth by shortening the
@@ -3093,7 +3176,7 @@ function mealWindow(c,ox,oy){
   if(!soup){
    // Reach, pinch, lift, bite, then lower the chopsticks.
    const foodX=rice?bx:startX,foodY=rice?by-4:startY;
-   const reach=pin.reach,down=momEase(p/reach),lift=momEase((p-reach)/(a.lift-reach)),back=momEase((p-.61)/.36);
+   const reach=pin.reach,down=momEase(p/reach),lift=momEase((p-reach)/(a.lift-reach)),back=momEase((t-.025)/.55);
    // Project the rigid sticks toward the plate. A short pause at the lips precedes the return.
    const arc=(rest,plate,mouth)=>lerpD(lerpD(lerpD(rest,plate,down),mouth,lift),rest,back);
    const tipX=arc(-3,foodX,0),tipY=arc(41,foodY,my)-arc01(lift)*1.2;
@@ -3106,7 +3189,11 @@ function mealWindow(c,ox,oy){
     const x=tipX-j*uy*spread,y=tipY+j*ux*spread,ex=hx-3*ux-1.1*uy*j,ey=hy-3*uy+1.1*ux*j;
     dLine(ex,ey,x,y,1.45,ink);dLine(ex,ey,x,y,.65,'#ffdc86');
    }
-   if(pin.hold){r(tipX-1.5,tipY-1,3,2.5,'#844222');r(tipX-1.5,tipY-2,3,2.5,pin.color)}
+   if(pin.hold){
+    const size=1-.84*momEase((t+.105)/.105);
+    if(v.part==='main'&&lift<.8)hotSteam(tipX,tipY-2,4,1,.56*(1-lift),1);
+    mealMorsel(v.part,c.dish.k,tipX,tipY,size)
+   }
    fist(hx,hy)
   }
  }
