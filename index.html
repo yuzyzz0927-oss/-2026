@@ -238,7 +238,9 @@ body.inroom .top #sta{visibility:visible}
 .btn{min-height:44px;min-width:44px;padding:5px 11px;font-size:15px;cursor:pointer;white-space:nowrap}
 #helpBtn{position:fixed;left:10px;bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:5;font-size:13px}
 #sleepBtn{position:fixed;left:max(10px,calc(50% - 230px));bottom:calc(65px + env(safe-area-inset-bottom,0px));z-index:5}
-#amaBtn,#uoBtn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom,0px));z-index:5}
+#mc .cdx{position:absolute;right:3px;bottom:3px;z-index:4;background:#b3341c;color:#fff;border:1px solid #fff6e0;border-radius:7px;padding:0 4px;font:700 10px/14px 'DotGothic16',sans-serif}
+.cdt{flex:none;width:36px;font-size:12px;text-align:center;border-radius:4px;background:#2a1d12;color:var(--c);line-height:20px}.uorow>span[data-cda]{cursor:pointer}.cdlist small{white-space:nowrap}.cdlist .uorow{gap:4px}.cdlist .uorow .btn{width:40px;min-width:40px}.card .cdgoal{font-size:12px;line-height:1.6;margin:12px 0 0;padding:6px 8px;background:#e8d7ac;border-radius:4px}.cdlist{max-height:36vh;overflow:auto;margin-top:8px}.cdlist .items{margin:0}
+#cdBtn,#amaBtn,#uoBtn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom,0px));z-index:5}
 .uorow{display:flex;align-items:center;gap:6px;padding:5px 6px;background:#fffaf0;color:#2a1d12;border:2px solid #d9c9a0;border-radius:6px;text-align:left}.uorow.on{border-color:#b3341c}.uorow img{width:40px;height:26px;flex:none;object-fit:contain}.uorow>span{flex:1;font-size:14px;line-height:1.35}.uorow em{display:block;font-style:normal;white-space:nowrap;color:#b3341c}.uorow small{white-space:nowrap;display:block;font-size:11px;opacity:.75}.uorow b{flex:none;width:34px;font-size:14px;text-align:center;font-weight:400}.items .uorow .btn{flex:none;margin:0;padding:0;width:40px;min-width:40px;justify-content:center;font-size:20px}.items .uorow .btn.all{font-size:14px}.uorow .btn:disabled,.uogo .btn:disabled{opacity:.35}.uogo{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.uogo .btn{margin:0;white-space:normal;line-height:1.3}.uogo small{display:block;font-size:11px}
 #homeBtn,#keiBtn{position:fixed;right:10px;bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:5}
 .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #0009}
@@ -277,6 +279,7 @@ body.inroom .top #sta{visibility:visible}
 <button class="btn win" id="keiBtn" hidden>経営</button>
 <button class="btn win" id="amaBtn" hidden>話す</button>
 <button class="btn win" id="uoBtn" hidden>魚屋で 買う</button>
+<button class="btn win" id="cdBtn" hidden>カードを 売る</button>
 <button class="btn win" id="homeBtn" hidden>リフォーム</button>
 <button class="btn win" id="sleepBtn" hidden>ねる</button>
 <button class="btn win" id="phoneBtn" aria-label="携帯" hidden><canvas id="phoneIc" width="60" height="78"></canvas></button>
@@ -1314,7 +1317,7 @@ const ZONES=[
  {n:'上流',f:[[0,4],[1,3],[2,3],[5,1],[21,3],[18,1.5],[19,0.5],[15,1],[24,1.2]],wp:['#c8f3ea','#94dcd2','#63c2b6','#42a39a','#2e827c','#1f625e','#144642','#0b2e2b'],gp:['#3f7a3a','#4e8c43','#62a04f']},
  {n:'中流',f:[[3,4],[4,4],[5,3],[6,1.5],[0,1],[15,3],[16,1.5],[18,1],[24,0.6]],wp:['#cdf0e0','#98d8c8','#6abdab','#4a9e8e','#337f72','#225f55','#16443c','#0c2c27'],gp:['#4f8f3f','#62a548','#7cbb58']},
  {n:'下流',f:[[7,3],[8,4],[9,2],[10,2],[5,2],[6,1.5],[13,3],[14,3],[17,1.5],[20,1],[16,1],[23,1.2],[25,1.5]],wp:['#d4eacf','#a2cdb3','#77b097','#57917b','#3f7462','#2c574a','#1d3d33','#11261f'],gp:['#6e9a45','#84b24f','#9cc761']},
- {n:'滝つぼ',f:[[1,3],[7,2],[9,2],[11,1.2],[12,0.4],[22,0.6],[19,1]],wp:['#b4e2d8','#78c0b4','#4c9c90','#317a70','#1f5a52','#143f39','#0b2925','#051714'],gp:['#2f5e36','#3d7240','#4f874a']}];
+ {n:'滝つぼ',f:[[1,3],[7,2],[9,2],[11,1.2],[12,0.15],[22,0.6],[19,1]],wp:['#b4e2d8','#78c0b4','#4c9c90','#317a70','#1f5a52','#143f39','#0b2925','#051714'],gp:['#2f5e36','#3d7240','#4f874a']}];
 function vivid(h,ks=1.45,kl=1.06){let[r,g2,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);const mx=Math.max(r,g2,b),mn=Math.min(r,g2,b);let H=0,S2=0,L=(mx+mn)/2;
   if(mx!==mn){const d=mx-mn;S2=L>0.5?d/(2-mx-mn):d/(mx+mn);H=mx===r?(g2-b)/d+(g2<b?6:0):mx===g2?(b-r)/d+2:(r-g2)/d+4;H/=6}S2=Math.min(1,S2*ks);L=Math.min(0.97,L*kl);
   const q=L<0.5?L*(1+S2):L+S2-L*S2,pp=2*L-q,f=t=>{t=(t+1)%1;return t<1/6?pp+(q-pp)*6*t:t<1/2?q:t<2/3?pp+(q-pp)*(2/3-t)*6:pp};return'#'+[H+1/3,H,H-1/3].map(t=>Math.round(f(t)*255).toString(16).padStart(2,'0')).join('')}
@@ -1371,6 +1374,7 @@ const TW={road:[110,112],walk:[109,113],house:{x:2*T,y:97*T,w:8*T,h:5*T},din:{x:
   for(let c=0;c<COLS;c++){for(let r=TW.walk[0];r<=TW.walk[1];r++){const rd=r>=TW.road[0]&&r<=TW.road[1],w=wet(MAP[r][c]);MAP[r][c]=rd?(w?'A':'a'):(w?'Q':'q')}}
   for(let r=88;r<=108;r++){setP(11,r);if(r>93)setP(12,r)}
   clearA(11,83,18,91);for(let r=86;r<=89;r++)for(let c=11;c<=(r<88?11:16);c++)setP(c,r);/* 魚屋の 前と よこ。道に つながる */
+  for(let c=13;c<=17;c++)setP(c,103);/* カード屋さんの 前 */
   land(2,102,10,103,'p');land(2,108,10,108,'q');land(13,104,18,108,'P');
   for(const[c,r]of[[1,100],[1,105],[14,97],[17,97],[19,99],[20,102],[20,106],[3,114],[9,114],[15,114],[19,114]])if(!wet(MAP[r][c]))MAP[r][c]='T'}
 
@@ -1509,7 +1513,7 @@ const TREEC=new Map();
 function treesOver(camX,camY){const x=S.x,y=S.y;g.save();g.translate(-camX,-camY);g.beginPath();g.rect(Math.floor(x-11),Math.floor(y-24),22,33);g.clip();
   for(let r=Math.floor((y+7.75-13)/T)+1;r<=Math.floor((y+8+30)/T);r++)for(let c=Math.floor((x-24)/T);c<=Math.floor((x+24)/T);c++)if(r<ROWS&&tile(c,r)==='T'&&c>=0&&c<COLS){const k=r*COLS+c;let q=TREEC.get(k);if(!q){q=document.createElement('canvas');q.width=48;q.height=48;const b=q.getContext('2d');b.translate(16-c*T,30-r*T);tree(b,c,r);TREEC.set(k,q)}g.drawImage(q,c*T-16,r*T-30)}g.restore()}
 /* あじさいの しげみ */
-const inLand=(c,r)=>c>=1&&c<=10&&r>=83&&r<=96,bushAt=(c,r)=>r>=0&&r<ROWS&&!inLand(c,r)&&!(c>=10&&c<=18&&r>=82&&r<=91)/* 魚屋 */&&MAP[r][c]==='.'&&SD[r][c]<-2&&SD[r][c]>-6&&ih(c,r,9)>0.9&&zoneOf(r)!==3;
+const inLand=(c,r)=>c>=1&&c<=10&&r>=83&&r<=96,bushAt=(c,r)=>!(c>=13&&c<=18&&r>=98&&r<=103)/* カード屋さん */&&r>=0&&r<ROWS&&!inLand(c,r)&&!(c>=10&&c<=18&&r>=82&&r<=91)/* 魚屋 */&&MAP[r][c]==='.'&&SD[r][c]<-2&&SD[r][c]>-6&&ih(c,r,9)>0.9&&zoneOf(r)!==3;
 /* 木と しげみ：絵の 上に 足が のらないよう、下じきより 上まで 通れなく する */
 function plantHit(x,y){const c0=Math.floor((x-13)/T),c1=Math.floor((x+13)/T);
   for(let r=Math.floor(y/T);r<=Math.floor((y+17)/T);r++)for(let c=c0;c<=c1;c++){if(tile(c,r)==='T'&&c>=0&&c<COLS&&Math.abs(x-c*T-8)<11&&y>r*T-15&&y<r*T+13)return true;
@@ -1812,7 +1816,7 @@ function update(dt){
    S.cx+=Math.sign(dx)*Math.max(0,Math.abs(dx)-marginX)*follow;
    S.cy+=Math.sign(dy)*Math.max(0,Math.abs(dy)-marginY)*follow}const m=S.mode;if(!ROOM&&!HOUSE)life(dt);
   if(!S.started){hint('');return}
-  dinerTick(dt);carTick(dt);amaTick(dt);uoTick(dt);
+  dinerTick(dt);carTick(dt);amaTick(dt);uoTick(dt);cdTick(dt);
   lifeTick(dt);
   if(m==='idle'&&S.lying){}
   else if(m==='idle'){
@@ -1915,6 +1919,7 @@ function caught(){M.id='';
   const RR=S.rar||rarOf(S.fish,S.size,false,false),rr=RR.r,tt=RR.t;S.rar=null;
   const td=new Date();save.c[f.n]={d:rec&&rec.d||`${td.getFullYear()}/${td.getMonth()+1}/${td.getDate()}`,max:best?S.size:rec.max,n:(rec?rec.n:0)+1,bt:rec?rec.bt:0,rk:rec&&rec.rk||[],uq:(rec&&rec.uq)||(RR.uq&&!S.uq2),uq2:(rec&&rec.uq2)||(RR.uq&&!!S.uq2)};persist();const variant=RR.uq?(S.uq2?2:1):0;
   zkAddCard(S.fish,variant,tt,S.size);
+  const cdN=cdHave(zkCards()[f.n+'|'+(f.nushi?0:variant)+'|'+TC_TIER[tt]]);
   const slot=zkSlots().find(o=>o.fi===S.fish&&o.v===variant&&o.k===TC_TIER[tt]);
   if(slot)S.zkPage=Math.floor(slot.i/9);
   setMode('idle');if(isNew||rr>=4)S.joyT=S.t;const inB=bikuAdd(S.fish,S.size),bkT=inB?`${bagWord()}に いれた（${save.biku.length}/${bikuCap()}）`:`${bagWord()}が いっぱい。かわに かえした`;
@@ -1922,9 +1927,9 @@ function caught(){M.id='';
   const rec2=save.c[f.n];rec2.bt=Math.max(rec2.bt||0,tt);const newRk=!rec2.rk.includes(tt);if(newRk)rec2.rk.push(tt);persist();
   const tags=[RR.uq?'ユニーク！':'',RR.gold?'きんいろ！':'',RR.sb===2?'おおもの！':RR.sb===1?'おおきい！':''].filter(Boolean).join(' ');
   const st=isNew?'ずかんに のった！':newRk?'あたらしい ランク！':best?'きろく こうしん！':'';
-  if(!isNew&&!RR.uq&&!unl&&!f.nushi){S.cnote={t:0,tt,name:(RR.gold?'きんいろ ':'')+f.n,size:S.size,tags:[best?'きろく こうしん！':'',newRk?'あたらしい ランク！':''].filter(Boolean).join(' '),box:bkT};ui();return}
+  if(!isNew&&!RR.uq&&!unl&&!f.nushi){S.cnote={t:0,tt,name:(RR.gold?'きんいろ ':'')+f.n,size:S.size,tags:[best?'きろく こうしん！':'',newRk?'あたらしい ランク！':''].filter(Boolean).join(' '),box:bkT+(cdN>1?`　カード ×${cdN}`:'')};ui();return}
   showCard(`${st?`<span class="stamp" style="margin-bottom:8px">${st}</span>`:''}${flipWrap(S.fish,bigCard(S.fish,false,{s:S.size,t:tt,gold:RR.gold?1:0,uq:RR.uq?(S.uq2?2:1):0,tags}),true)}
-    <p class="money">${bkT}</p>${unl?'<p class="note">7しゅるい つった！ 大岩が どいたよ。滝つぼへ いってみよう。</p>':''}${f.nushi?'<p class="note">ついに ふちのぬしを つりあげた！ おめでとう！</p>':''}<p class="spinhint">たて・よこに スワイプで くるっと まわせるよ</p><button class="btn zkput" id="zkPut">ずかんに しまう</button>`,'bare rc'+rr);$('modal').classList.add('cdim');bindFree($('fin'));
+    <p class="money">${bkT}${cdN>1?`　カード ×${cdN}`:''}</p>${unl?'<p class="note">7しゅるい つった！ 大岩が どいたよ。滝つぼへ いってみよう。</p>':''}${f.nushi?'<p class="note">ついに ふちのぬしを つりあげた！ おめでとう！</p>':''}<p class="spinhint">たて・よこに スワイプで くるっと まわせるよ</p><button class="btn zkput" id="zkPut">ずかんに しまう</button>`,'bare rc'+rr);$('modal').classList.add('cdim');bindFree($('fin'));
 }
 function bindFree(f){if(!f)return;f.parentNode.classList.add('free');let a=0,ax='Y',sx=null,sy=null,base=0,mode='',h=[],done=false,busy=false,want=false;cardLight(f);f.classList.add('yb');
   const set=v=>{f.style.transform=`rotate${ax}(${v}deg)`;const k=((v%360)+360)%360;f.classList.toggle('showback',k>90&&k<270);f.style.setProperty('--hx',`${50+Math.sin(v*Math.PI/180)*50}%`)};
@@ -2255,16 +2260,18 @@ function zkCards(){if(save.cd)return save.cd;const cd={};
     if(r.uq&&!f.nushi)put(1,ut);if(r.uq2&&UQ2[f.n])put(2,ut);
     if(!Object.keys(cd).some(k=>k.startsWith(f.n+'|')))put(0,f.r)});
   save.cd=cd;persist();return cd}
+/* 手もとの カードの 枚数。前の セーブの カードは 1まいから。1まいは いつも 図鑑に のこす */
+const cdHave=o=>o?Math.max(1,o.h||1):0;
 function zkAddCard(fi,v,t,size){const cd=zkCards(),f=FISH[fi];t=Math.max(1,Math.min(11,t));if(f.nushi)v=0;if(v===2&&!UQ2[f.n])v=1;
   const key=f.n+'|'+v+'|'+TC_TIER[t],o=cd[key],ds=zkDay();
-  if(o){o.n=(o.n||0)+1;o.t=Math.max(o.t||t,t);if(size>(o.max||0))o.max=size;o.l=ds}else cd[key]={t,n:1,max:size,d:ds,l:ds};persist();return!o}
+  if(o){o.n=(o.n||0)+1;o.h=cdHave(o)+1;o.t=Math.max(o.t||t,t);if(size>(o.max||0))o.max=size;o.l=ds}else cd[key]={t,n:1,max:size,d:ds,l:ds};persist();return!o}
 const zkCT=(s,c)=>({t:c.t,s:c.max,uq:s.v,n:c.n,d:c.d});
 const zkName=s=>{const f=FISH[s.fi];return s.v===2?UQ2[f.n].fn:s.v?uqName(s.fi):f.n};
 /* ポケット1つ：もっている カード／からの ポケット（ランクの しるし だけ。絵も 名前も ださない）／ページの あまり */
 function zkPocket(si,back){const s=zkSlots()[si];if(!s)return`<div class="pocket void${back?' bk':''}">${back?'':'<div class="pe ev"></div>'}<i class="vin"></i></div>`;const c=zkCards()[s.key],hi=ZK_TIERS.indexOf(s.k);
   if(back)return`<div class="pocket bk zt${hi}${c?' has':''}">${c?`<div class="face back sbk">${cardBack(s.fi,true)}</div>`:`<div class="pe ek"><i class="ekm"><b>${s.k}</b></i></div>`}<i class="vin"></i></div>`;
   if(!c)return`<div class="pocket emp zt${hi}"><div class="pe ek"><i class="ekm"><b>${s.k}</b></i></div><i class="vin"></i></div>`;
-  return`<div class="pocket has zt${hi}"><button class="pc tcx sm" data-zks="${si}">${tcCard(s.fi,s.v,zkCT(s,c),true)}</button><i class="vin"></i></div>`}
+  return`<div class="pocket has zt${hi}"><button class="pc tcx sm" data-zks="${si}">${tcCard(s.fi,s.v,zkCT(s,c),true)}${cdHave(c)>1?`<b class="cdx">×${cdHave(c)}</b>`:''}</button><i class="vin"></i></div>`}
 function zkLeaf(pg){
   const inner=`<div class="page">${[...Array(9).keys()].map(k=>zkPocket(pg*9+k)).join('')}</div>`;
   return`<div class="fleaf">${zkHoles()}<div class="fbody"><div class="binder">${inner}</div></div></div>`}
@@ -2409,7 +2416,7 @@ function zkView(si,dir){const L=zkSlots(),cd=zkCards(),s=L[si],c=s&&cd[s.key];if
   const own=L.filter(x=>cd[x.key]).map(x=>x.i),pos=own.indexOf(si),go=d=>zkView(own[(pos+d+own.length)%own.length],d);
   const ds=x=>x?x.replace(/^(\d+)\/(\d+)\/(\d+)$/,'$1年$2月$3日'):'';
   showCard(`<div class="slide ${dir>0?'sr':dir<0?'sl':''}" data-zksi="${si}">${flipWrap(s.fi,tcCard(s.fi,s.v,zkCT(s,c)))}</div>
-    <div class="zkinfo"><b>${zkName(s)}</b><p><span>さいだい <em>${c.max!=null?c.max:'--'}</em>cm</span><span>つった かず <em>${c.n||1}</em>ひき</span></p>${c.d?`<p class="zkday">はじめて つった日　${ds(c.d)}</p>`:''}</div>
+    <div class="zkinfo"><b>${zkName(s)}</b><p><span>さいだい <em>${c.max!=null?c.max:'--'}</em>cm</span><span>つった かず <em>${c.n||1}</em>ひき</span><span>カード <em>${cdHave(c)}</em>まい</span></p>${c.d?`<p class="zkday">はじめて つった日　${ds(c.d)}</p>`:''}</div>
     <button class="zkret" data-zkback>ずかんに もどす</button>`,'bare zpc');
   S.pcGo=own.length>1?go:null;bindFlip(S.pcGo)}
 /* もどす：カードが ちいさく なって、もとの ポケットへ */
@@ -3182,7 +3189,7 @@ const guestDrawBag=[];
 function drawGuestKey(available){
  const day=save.day||1,reg=REGULARS.filter(w=>available.includes(w.key)&&w.day!==day&&!(w.big&&save.clock>11));/* 2つ 食べる 人は 閉店に まにあう ように 早めに 来る */
  if(reg.length&&Math.random()<regularP+.25*(save.rep||0)/100){const w=reg[Math.floor(Math.random()*reg.length)];w.day=day;return w.key}
- const others=available.filter(k=>k!==UO.col&&!REGULARS.some(w=>w.key===k));/* 魚屋さんは 店が あるので お客さんに ならない */if(others.length)available=others;
+ const others=available.filter(k=>k!==UO.col&&k!==CD.col&&!REGULARS.some(w=>w.key===k));/* 魚屋さんは 店が あるので お客さんに ならない */if(others.length)available=others;
  if(!guestDrawBag.some(k=>available.includes(k))){
   guestDrawBag.length=0;
   for(const k of available)guestDrawBag.splice(Math.floor(Math.random()*(guestDrawBag.length+1)),0,k);
@@ -5937,6 +5944,63 @@ function drawUoShop(camX,camY){
   uoList().forEach((q,i)=>{if(q.n)drawFish(g,x+8+i*13,y+40,11,FISH[q.f],1,false);else R(4+i*13,45,8,4,'#b8b0a0');R(5+i*13,46.5,6,1,'#7a3a20')})
  }else fitText('本日おわり',x+w/2,y+33.8,6.5,30,'#3a1a0c');
  fitText('魚屋',x+w/2,y+2.8,11,w-32,'#3a1a0c')}
+/* ---- カード屋さん（道ぞい、駐車場の うしろ）：図鑑に 入れる 1まいは のこして、あまった カードを 売る。
+   値段は この 表だけ。ユニーク（色ちがい）は CD_UQ ばい ---- */
+const CD_YEN={N:100,R:500,SR:800,SSR:1000,UR:3000,LR:10000,GOD:10000000},CD_UQ=2,CD_FROM=8,CD_TO=20;
+const CDS={x:213,y:100*T,w:66,h:48};
+const CD={col:CUSTC[guestNames.indexOf('蝶ネクタイのマスター')],seat:null,say:'',sayT:0,near:false,cart:{},ask:false};
+SOLID.push([CDS.x-4,CDS.y-4,CDS.x+CDS.w+4,CDS.y+CDS.h+2]);
+if(hitR(S.x,S.y,SOLID.at(-1)))S.y=CDS.y+CDS.h+6;
+const cdOpen=()=>save.clock>=CD_FROM&&save.clock<CD_TO,cdYen=s=>CD_YEN[s.k]*(s.v?CD_UQ:1),cdSpare=s=>Math.max(0,cdHave(zkCards()[s.key])-1);
+/* 図鑑の ごほうび：カード屋さんで 1回ずつ もらえる。もらった しるしは save.zb。カードを 売っても 図鑑の 1まいは へらないので、そろったまま */
+const CD_BONUS=[{k:'fish',n:'魚 全種類',yen:3e6,has:()=>FISH.filter(f=>save.c[f.n]).length,all:()=>FISH.length,u:'種類'},{k:'card',n:'カード ぜんぶ',yen:3e7,has:()=>{const cd=zkCards();return zkSlots().filter(s=>cd[s.key]).length},all:()=>zkSlots().length,u:'まい'}];
+const cdPrize=()=>CD_BONUS.find(b=>!save.zb?.[b.k]&&b.has()>=b.all());
+function cdPrizeGet(){const b=cdPrize();if(!b||!cdOpen())return 0;save.zb={...save.zb,[b.k]:save.day};save.m+=b.yen;persist();if(sfxOn()){SFX.register(3);[0,1,2,3].forEach(i=>bell(1047*[1,1.26,1.5,2][i],i*.12,.07,.9))}toast(`ごほうび ${yenS(b.yen)}を もらった！`);ui();return b.yen}
+/* 売れる カード（2まいめから）を 高い 順に */
+const cdList=()=>zkSlots().filter(s=>cdSpare(s)>0).sort((a,b)=>cdYen(b)-cdYen(a)||a.i-b.i);
+const cdPick=s=>Math.min(cdSpare(s),CD.cart[s.key]||0),cdCount=()=>cdList().reduce((a,s)=>a+cdPick(s),0),cdSum=()=>cdList().reduce((a,s)=>a+cdPick(s)*cdYen(s),0);
+function cdSell(){const n=cdCount(),y=cdSum();if(!n||!cdOpen())return 0;for(const s of cdList()){const o=zkCards()[s.key];o.h=cdHave(o)-cdPick(s)}
+ CD.cart={};CD.ask=false;save.m+=y;persist();if(sfxOn())SFX.register(3);CD.say='まいど あり！';CD.sayT=2.2;toast(`カード ${n}まいで ${yenS(y)}に なった！`);ui();return y}
+function cdTick(dt){if(CD.sayT>0)CD.sayT-=dt;
+ const x=S.x-CDS.x-CDS.w/2,y=S.y-CDS.y-CDS.h,near=S.started&&!ROOM&&!HOUSE&&S.mode==='idle'&&!PH.open&&cdOpen()&&Math.abs(x)<42&&y>-4&&y<26&&!UO.near;
+ if(near&&!CD.near){CD.say='カード、買いとるよ！';CD.sayT=2.2}CD.near=near;
+ const b=$('cdBtn'),hide=!near||$('modal').classList.contains('show');if(b.hidden!==hide)b.hidden=hide}
+const CDPIC={},cdPic=s=>{if(CDPIC[s.fi+'|'+s.v])return CDPIC[s.fi+'|'+s.v];const c=document.createElement('canvas');c.width=138;c.height=84;const f=FISH[s.fi];drawFish(c.getContext('2d'),69,42,126,s.v===2?{...uqF(f,s.fi),uq:UQ2[f.n].k,c:'#f0a0b8',bl:'#ffe4ee'}:s.v?uqF(f,s.fi):f,1,false);return CDPIC[s.fi+'|'+s.v]=c.toDataURL()};
+const cdCol=k=>({N:'#ece6d8',R:'#6ae07a',SR:'#4ab8ff',SSR:'#d8a0ff',UR:'#ff8ab8',LR:'#ffc830',GOD:'#fff27a'})[k];
+function cdHtml(){const L=cdList(),n=cdCount(),y=cdSum(),all=L.reduce((a,s)=>a+cdSpare(s),0);
+ const head=`<h2>カード屋さん <span>${yenS(save.m)}</span></h2>`,close='<button class="btn" data-close>とじる</button>';
+ const pz=cdPrize();if(pz)return`${head}<p>「わあ！ ${pz.n} そろえたんだね！<br>おめでとう！ お祝いを うけとって！」</p><button class="btn" data-cdgo="prize">ごほうび ${yenS(pz.yen)}を もらう</button>${close}`;
+ const goal=`<p class="cdgoal">${CD_BONUS.map(b=>save.zb?.[b.k]?`${b.n}：もらった！`:`${b.n}：${b.has()}/${b.all()}${b.u}　ごほうび ${yenS(b.yen)}`).join('<br>')}</p>`;
+ if(!L.length)return`${head}<p>「あまった カードが ないね。<br>おなじ カードが 2まいに なったら もっておいで！」</p><p>図鑑の 1まいは 売らないよ。</p>${goal}${close}`;
+ if(CD.ask&&n)return`${head}<p>「${n}まいで ${yenS(y)}。売って くれる？」</p><p>図鑑の カードは のこるよ。</p><div class="uogo"><button class="btn" data-cdgo="yes">売る<small>${yenS(y)}</small></button><button class="btn" data-cdgo="no">やめる<small>えらびなおす</small></button></div>`;
+ return`${head}<p>「あまった カードを 買いとるよ！」<br>図鑑の 1まいは のこるよ。</p><div class="uogo"><button class="btn" data-cdgo="all" ${n<all?'':'disabled'}>ぜんぶ えらぶ<small>${all}まい</small></button><button class="btn" data-cdgo="none" ${n?'':'disabled'}>えらばない<small>0まいに もどす</small></button></div><div class="cdlist"><div class="items">${L.map(s=>{const k=cdPick(s),m=cdSpare(s);return`<div class="uorow${k?' on':''}"><i class="cdt" style="--c:${cdCol(s.k)};font-style:normal">${s.k}</i><img src="${cdPic(s)}" alt=""><span data-cda="${s.i}">${zkName(s)}<small>${yenS(cdYen(s))}</small></span><button class="btn" data-cd="${s.i},-1" aria-label="へらす" ${k?'':'disabled'}>−</button><b>${k}/${m}</b><button class="btn" data-cd="${s.i},1" aria-label="ふやす" ${k<m?'':'disabled'}>＋</button></div>`}).join('')}</div></div><button class="btn" data-cdgo="ask" ${n?'':'disabled'}>${n?`${n}まい 売る　${yenS(y)}`:'カードを えらんでね'}</button>${goal}${close}`}
+function cdDraw(){const t=$('mc').querySelector('.cdlist')?.scrollTop||0;$('mc').innerHTML=cdHtml();const l=$('mc').querySelector('.cdlist');if(l)l.scrollTop=t}
+$('mc').addEventListener('click',e=>{if(M.id!=='card')return;const q=e.target.closest('[data-cd]'),a=e.target.closest('[data-cda]'),go=e.target.closest('[data-cdgo]')?.dataset.cdgo;
+ if(q){const[i,d]=q.dataset.cd.split(',').map(Number),s=zkSlots()[i];CD.cart[s.key]=Math.max(0,Math.min(cdSpare(s),cdPick(s)+d));cdDraw()}
+ else if(a){const s=zkSlots()[+a.dataset.cda];CD.cart[s.key]=cdPick(s)<cdSpare(s)?cdSpare(s):0;cdDraw()}
+ else if(go){if(go==='all')for(const s of cdList())CD.cart[s.key]=cdSpare(s);else if(go==='none')CD.cart={};else if(go==='yes')cdSell();else if(go==='prize')cdPrizeGet();CD.ask=go==='ask';cdDraw()}});
+{const b=$('cdBtn');b.addEventListener('pointerdown',e=>e.stopPropagation());b.onclick=e=>{e.stopPropagation();CD.cart={};CD.ask=false;M.id='card';showCard(cdHtml())}}
+/* 店の 絵は 仮 */
+function drawCdShop(camX,camY){
+ const x=Math.round(CDS.x-camX),y=Math.round(CDS.y-camY),w=CDS.w,h=CDS.h;if(y>H+10||y+h<-20||x>W+10||x+w<-10)return;
+ const R=(a,b,c,d,k)=>{g.fillStyle=k;g.fillRect(x+a,y+b,c,d)},open=cdOpen(),K='#1a120a';
+ R(-2,h-1,w+5,4,'rgba(20,30,10,.28)');
+ /* 屋根と 看板 */
+ R(-3,-6,w+6,17,K);for(let i=0;i<4;i++)R(-2,-5+i*3.5,w+4,3.5,i%2?'#33508c':'#4468ae');R(-2,-5,w+4,1,'#7f9fdc');
+ R(8,-3,w-16,12,K);R(9,-2,w-18,10,'#ffe9a8');R(9,-2,w-18,1,'#fff8dc');fitText('カード屋',x+w/2,y+3.4,9,w-22,'#a02a4a');
+ /* かべ */
+ R(0,11,w,h-11,K);R(1,11,w-2,h-12,'#e6d2a4');R(1,11,w-2,2,'#b89a66');for(let i=8;i<w-2;i+=8)R(i,13,.5,h-15,'#cdb584');
+ if(open){
+  R(w/2-14,14,28,19,K);R(w/2-13,15,26,18,'#4a3524');R(w/2-13,15,26,3,'#33241a');
+  guestPerson(CD,x+w/2,y+29,'d',false,false);
+  /* 台と ならんだ カード */
+  R(2,31,w-4,14,K);R(3,32,w-6,12,'#8a5a30');R(3,32,w-6,2,'#c08a52');R(5,35,w-10,8,'#dff2f8');
+  ['#c8c0b0','#6ae07a','#4ab8ff','#d080ff','#ff6aa0','#ffc830','#c8c0b0'].forEach((c,i)=>{const a=7+i*7.8;R(a,35.5,5.5,7,K);R(a+.5,36,4.5,6,c);R(a+1,37,3.5,2.5,'#fffdf4')});
+  /* 左右の 窓：カードの はりがみ */
+  for(const a of[4,w-15]){R(a,15,11,13,K);R(a+.5,15.5,10,12,'#fff6e0');R(a+2.5,17.5,6,8,a<9?'#ffc830':'#d080ff');R(a+3.5,18.5,4,3.5,'#fffdf4')}
+ }else{R(3,15,w-6,h-18,K);for(let i=0;i<9;i++)R(4,16+i*3,w-8,2.5,i%2?'#9aa4b0':'#b4bec8');R(w/2-15,24,30,10,K);R(w/2-14,25,28,8,'#fff6e0');fitText(save.clock>=CD_TO?'本日おわり':'8時から',x+w/2,y+29.3,6.5,26,'#3a1a0c')}
+ R(0,h-3,w,3,'#8b8474');
+ if(CD.sayT>0){g.font='7px DotGothic16, sans-serif';const q=g.measureText(CD.say).width+8,X=Math.max(2,Math.min(W-q-2,x+w/2-q/2)),Y=y-19;g.fillStyle=K;g.fillRect(X-1,Y-1,q+2,12);g.fillStyle='#fffdf4';g.fillRect(X,Y,q,10);g.fillStyle='#2a1a10';g.textAlign='center';g.textBaseline='middle';g.fillText(CD.say,X+q/2,Y+5.4);g.textAlign='left'}}
 /* 絵は 48×48ドットの 8コマ：0 前・1 右・2 うしろ・3 あみを 上げる・4 とびこむ・5 泳ぐ・6 水面から 顔・7 おけ */
 function drawAma(a,camX,camY,front){if(Math.abs(a.y-camY-H/2)>H/2+60||(S.y>a.y)===front)return;
  const X=a.x-camX,Y=a.y-camY,p=a.ph,work=amaWork(a),D=(n,x,y,flip,cut=48)=>{if(!a.img.complete||!a.img.naturalWidth)return;g.save();g.translate(pxSnap(x),pxSnap(y));if(flip)g.scale(-1,1);g.drawImage(a.img,n*48,0,48,cut,-12,-16,24,cut/2);g.restore()},R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(pxSnap(x),pxSnap(y),w,h)};
@@ -6895,7 +6959,7 @@ function drawWorld(){
   }}
   if((m==='wait'||(m==='msg'&&S.after==='wait'))&&!(S.wt>=S.biteAt+0.3)){const X=S.cp.x-camX,Y=S.cp.y-camY+1,wv=Math.sin(S.t*5)*0.5;g.globalAlpha=0.22;g.fillStyle='#e8402a';g.fillRect(X-1+wv,Y+0.5,3,1.5);g.fillStyle='#ffffff';g.fillRect(X-1-wv,Y+2,3,0.5);g.globalAlpha=1}
   WFX.draw('rip',camX,camY);
-  drawUoShop(camX,camY);drawUo(camX,camY,false);AMA.forEach(a=>drawAma(a,camX,camY,false));const tip=drawPlayer(S.x-camX,S.y-camY,camX,camY);AMA.forEach(a=>drawAma(a,camX,camY,true));drawUo(camX,camY,true);S.tipXY=tip;treesOver(camX,camY);
+  drawCdShop(camX,camY);drawUoShop(camX,camY);drawUo(camX,camY,false);AMA.forEach(a=>drawAma(a,camX,camY,false));const tip=drawPlayer(S.x-camX,S.y-camY,camX,camY);AMA.forEach(a=>drawAma(a,camX,camY,true));drawUo(camX,camY,true);S.tipXY=tip;treesOver(camX,camY);
   const showLine=m==='fly'||m==='wait'||m==='fight'||(m==='msg'&&S.after==='wait');
   if(m==='wait')lensShot(camX,camY);
   if(showLine){
