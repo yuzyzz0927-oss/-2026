@@ -1,7 +1,9 @@
 // Run: node tests/home-check.cjs   (needs Playwright with Chromium)
 // The house behind the diner: its door opens the house (not the diner), all 20 levels are walkable, reforming costs money and is saved, and Mama's day keeps its hours, and Mama's phone calls ring, are answered or missed. Sleeping brings the morning, and the names are kept.
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),{chromium}=require('playwright');
-const src=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),boot="ui();setMode('idle');last=performance.now();requestAnimationFrame(loop)";
+// 記録が あると えらぶ 画面が 出る（kiroku-check で みる）。ここでは 記録1で すぐ 動かす
+const PK='const start=()=>{if(running)return;',pick1=h=>{if(h.split(PK).length!==2)throw Error('record picker changed');return h.replace(PK,PK+'if(K.list()[0]){K.first=K.list()[0];run();return}')};
+const src=pick1(fs.readFileSync(path.join(__dirname,'../index.html'),'utf8')),boot="ui();setMode('idle');last=performance.now();requestAnimationFrame(loop)";
 if(src.split(boot).length!==2)throw Error('boot line not found');
 const html=src.replace(boot,'window.EV=s=>eval(s);'+boot),errors=[];let failed=false;
 const check=(ok,msg)=>{if(!ok){failed=true;console.log('NG',msg)}};
