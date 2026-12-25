@@ -24,5 +24,10 @@ const page=html.replace(end,'window.EV=s=>eval(s);'+end);
       cast(1,.3,.4);let i=0;while(i++<9000&&!(S.tg&&S.wt>=S.biteAt))update(1/30);for(i=0;i<8;i++)update(1/30);const hit=strike();S.mode='idle';let c=save.clock;const span=()=>{c=save.clock;for(let i=0;i<30;i++){S.stop=0;update(1/30)}return save.clock-c};
       const idle=span();S.mode='msg';S.msgT=99;const fish=span();S.mode='idle';$('modal').classList.add('show');const card=span();[early,n,v>1,hit,fish>0&&fish<idle*.5,card].join()`);
     check(r==='0,1,true,true,true,0','a real bite is announced once and time is slow while fishing: '+r)};
-  await Promise.all([fresh(),stop(),bite()]);
+  // 丸い 窓：待っている 間だけ 出て、ウキ・主人公・ボタンに かからない
+  const lens=async()=>{const p=await open();const r=await ev(p,`requestAnimationFrame=()=>0;startGame();S.lying=false;const bad=[];let seen=0;for(const [dx,dy,f] of[[1,0,.3],[1,.5,.6],[.3,1,.7],[.4,-1,.7],[1,-.2,1]]){S.mode='idle';S.x=120;S.y=968;S.cx=S.x;S.cy=S.y;cast(dx,dy,f);for(let i=0;i<120;i++){update(1/30);S.tg=null}drawWorld();hud();LENS.x=null;lensHud();
+      if(S.mode!=='wait'||LENS.x==null){bad.push('none');continue}seen++;const R=lensR(),k=P/DPR,near=(x,y,w,h)=>Math.hypot(Math.max(x-LENS.x,0,LENS.x-x-w),Math.max(y-LENS.y,0,LENS.y-y-h))<R;const b=$('reelBtn').getBoundingClientRect();
+      if(near((S.cp.x-S.camX)*k-6,(S.cp.y-S.camY)*k-14,12,16))bad.push('float');if(near((S.x-S.camX)*k-14,(S.y-S.camY)*k-36,28,44))bad.push('hero');if(near(b.x,b.y,b.width,b.height))bad.push('button');if(LENS.x<R||LENS.x>VW-R||LENS.y<R||LENS.y>VH-R)bad.push('edge')}
+      S.mode='idle';lensHud();[seen,bad.join('+')||'clear',LENS.x].join()`);check(r==='5,clear,','the float window stays clear of everything: '+r)};
+  await Promise.all([fresh(),stop(),bite(),lens()]);
   await b.close();server.close();for(const e of errors)console.log('ERR',e);console.log(bad||errors.length?'FAILED':'OK');process.exit(bad||errors.length?1:0)})();

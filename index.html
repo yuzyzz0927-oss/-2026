@@ -2699,7 +2699,7 @@ const WAZA_SEC=4.5;/* 何びょう まくと 必殺技が たまるか */
 const hasRod=k=>k==='take'||(save.rodl||[]).includes(k),rodNow=()=>RODL.find(r=>r.k===save.rodk&&hasRod(r.k))||RODL[0];
 const rodS=()=>({max:999,lim:100,rc:'#b8b8c0',rrk:1,...rodNow()});
 function rodBuy(r){save.rodl=[...(save.rodl||[]),r.k];save.rodk=r.k;save.m-=r.book;persist();if(sfxOn()){SFX.register(3);bell(1047,.1,.07,.5);bell(1568,.24,.07,.8)}toast(`『${r.full}』が とどいた！ さっそく つかうよ`);return true}
-/* アメゾンの 竿の ページ */
+/* カワゾンの 竿の ページ */
 function rodPage(r,{box,R,tx,D1,LT}){box(18,32,22,27,1,D1);box(19,33,20,25,1,'#bdf58a');for(let i=0;i<17;i++)R(22+i*.8,54-i*1.15,i<5?2.4:1.4,1.6,D1);R(25,51,3.5,3.5,D1);R(35.4,35,.7,15,D1);R(34.6,50,2.2,2.2,D1);
  box(43,33,30,9,1,D1);tx(r.tag||r.el+'属性',58,38,6,LT,'center');r.b2?r.b2.forEach((t,i)=>tx(t,43,46.8+i*7.8,7.6,D1)):tx(r.b,43,50,11.5,D1);if(r.waza){tx('ひっさつ',18,65,5.6,D1);tx(r.waza.n,101,65,8.4,D1,'right');tx(r.waza.d.join('・'),101,72.3,5,D1,'right')}else if(r.d){tx(r.d[0],18,65,6,D1);tx(r.d[1],101,72.3,5,D1,'right')}}
 /* 背中の 竿：つか（にぎり）が 肩の 上、先が 反対の 腰の 下。属性の 色で 光り、小さな つぶが 出る */
@@ -2860,7 +2860,7 @@ function openMenu(id){S.keys={};S.joy=null;M.id=id;renderMenu()}
 const bName=b=>b.u?uqName(b.f):(b.g?'きんいろ ':'')+FISH[b.f].n;
 function renderMenu(){
   const own=RODL.filter(r=>hasRod(r.k));
-  showCard(`<h2>${own.length>1?'エサと 竿':'エサ'}</h2>${own.length>1?`<div class="items rods">${own.map(r=>`<button class="btn" data-rod="${r.k}" aria-pressed="${rodNow()===r}"><span>${r.full}<br><small>${r.waza?'ひっさつ「'+r.waza.n+'」':'ひっさつは ない'}</small></span><small>${rodNow()===r?'つかってる':''}</small></button>`).join('')}</div>`:''}<div class="items">${BAITS.map((n,i)=>!hasBait(BAITL[i].k)?`<button class="btn" disabled><span>${n}<br><small>アメゾンで 買えるよ</small></span></button>`:`<button class="btn" data-eqbait="${i}" aria-pressed="${S.bait===i}"><span>${n}<br><small>${BAITL[i].d.join(' ')}</small></span><small>${S.bait===i?'つかってる':''}</small></button>`).join('')}</div><button class="btn" data-close>とじる</button>`);
+  showCard(`<h2>${own.length>1?'エサと 竿':'エサ'}</h2>${own.length>1?`<div class="items rods">${own.map(r=>`<button class="btn" data-rod="${r.k}" aria-pressed="${rodNow()===r}"><span>${r.full}<br><small>${r.waza?'ひっさつ「'+r.waza.n+'」':'ひっさつは ない'}</small></span><small>${rodNow()===r?'つかってる':''}</small></button>`).join('')}</div>`:''}<div class="items">${BAITS.map((n,i)=>!hasBait(BAITL[i].k)?`<button class="btn" disabled><span>${n}<br><small>カワゾンで 買えるよ</small></span></button>`:`<button class="btn" data-eqbait="${i}" aria-pressed="${S.bait===i}"><span>${n}<br><small>${BAITL[i].d.join(' ')}</small></span><small>${S.bait===i?'つかってる':''}</small></button>`).join('')}</div><button class="btn" data-close>とじる</button>`);
 }
 $('mc').addEventListener('click',e=>{
   if(M.id!=='eq'||!$('modal').classList.contains('show'))return;
@@ -3465,7 +3465,7 @@ function bikuAdd(fi,size){if(save.biku.length>=bikuCap())return false;save.biku.
 function testBiku(){const L=FISH.map((f,i)=>i).filter(i=>!/ぬし/.test(FISH[i].n));/* 図鑑には 入れない */
   while(save.biku.length<BIKU_CAP){const f=L[Math.floor(Math.random()*L.length)],F=FISH[f];save.biku.push({f,s:Math.round((F.min+(F.max-F.min)*Math.pow(Math.random(),1.8))*10)/10})}persist()}
 /* 定食の 値段：いちばん 安くて 500円。めずらしい 魚・大きい 魚ほど 高い（50円きざみ） */
-/* レシピ：k＝なまえ、n＝料理、p＝1食の 値段（めずらしい 魚・大きい 魚は これより 高い）、book＝アメゾンの 本の 値段、t＝おいしさ 1〜15、
+/* レシピ：k＝なまえ、n＝料理、p＝1食の 値段（めずらしい 魚・大きい 魚は これより 高い）、book＝カワゾンの 本の 値段、t＝おいしさ 1〜15、
    at＝どこで 作る（g すみび・s コンロ・c 火を つかわない）、fk＝火に かけた ときの 絵、eel＝うなぎだけ、flat＝いつも おなじ 値段 */
 const RCP=[
  {k:'yaki',n:'塩焼き',p:800,book:0,t:1,at:'g',fk:'yaki'},
@@ -5332,7 +5332,7 @@ function keiHtml(){if(KV==='kit')return kitHtml();if(KA&&KA.t<Date.now())KA=null
     return`<button class="btn" data-kei="${k}" aria-pressed="${!!(a&&ok)}" style="opacity:${ok||a?1:.6}"><span>${q.n}<small>${q.now}${q.next?' → '+q.next:''}</small></span><small>${max?'さいだい':a?(ok?'もう1回 タップ':q.lock?'まだ おけない':`あと ${yenS(q.y-save.m)}`):yenS(q.y)}</small></button>`},
     link=(v,n,d)=>`<button class="btn" data-kv="${v}"><span>${n}<small>${d}</small></span><small>ひらく ▶</small></button>`;
   if(KV==='fac')return`<h2 style="font-size:22px;white-space:nowrap">厨房施設拡張 <span style="font-size:18px">${yenS(save.m)}</span></h2><div class="items">${item('fire')}${item('prep')}${link('kit','もようがえ','どうぐの ならびを かえる')}</div><button class="btn" data-kv="">経営に もどる</button>`;
-  return`<h2>経営 <span>${yenS(save.m)}</span></h2><p>${save.day}日目　${timeS()}　${isOpen()?'営業中':'準備中'}（${OPEN_H}時〜${CLOSE_H}時・うけつけは 12時半まで）<br><b style="color:${autoRun()?'#a8481c':'#235244'}">${autoRun()?'自動で 手伝い中。お店は すすんでいるよ':'見ている あいだ、時間は とまるよ'}</b><br>きょうの うりあげ　${yenS(save.today.y)}（${save.today.n}食）<br>レシピ　${1+(save.rcp||[]).length}／${RCP.length}（けいたいの アメゾンで ふえる）<br>おいしさの 評判　${starS(repStar())}</p><div class="items">${SEAT_STEPS>1?item('shop'):''}${item('hire')}${link('fac','厨房施設拡張','焼き場・まな板・もようがえ')}<button class="btn" data-names><span>名前を かえる<small>${escH(shopName())}${heroName()?'・'+escH(heroName()):''}</small></span><small>ひらく ▶</small></button></div><button class="btn" data-close>とじる</button>`}
+  return`<h2>経営 <span>${yenS(save.m)}</span></h2><p>${save.day}日目　${timeS()}　${isOpen()?'営業中':'準備中'}（${OPEN_H}時〜${CLOSE_H}時・うけつけは 12時半まで）<br><b style="color:${autoRun()?'#a8481c':'#235244'}">${autoRun()?'自動で 手伝い中。お店は すすんでいるよ':'見ている あいだ、時間は とまるよ'}</b><br>きょうの うりあげ　${yenS(save.today.y)}（${save.today.n}食）<br>レシピ　${1+(save.rcp||[]).length}／${RCP.length}（けいたいの カワゾンで ふえる）<br>おいしさの 評判　${starS(repStar())}</p><div class="items">${SEAT_STEPS>1?item('shop'):''}${item('hire')}${link('fac','厨房施設拡張','焼き場・まな板・もようがえ')}<button class="btn" data-names><span>名前を かえる<small>${escH(shopName())}${heroName()?'・'+escH(heroName()):''}</small></span><small>ひらく ▶</small></button></div><button class="btn" data-close>とじる</button>`}
 function keiDraw(){const h=keiHtml();if(h===KH)return;KH=h;$('mc').innerHTML=h}
 function openKei(){M.id='keiei';KA=null;KV='';KSEL=null;showCard(KH=keiHtml())}
 $('mc').addEventListener('click',e=>{if(!keiOpen())return;const t=s=>e.target.closest(s);
@@ -5385,12 +5385,12 @@ function phoneTick(dt){
  if(PH.scr==='dial'){PH.dt-=dt;if(PH.dt<=0){PH.lines=momAnswer();PH.li=0;PH.ch=0;PH.scr='talk'}}
  if(PH.scr==='talk'){const L=PH.lines[PH.li],o=Math.floor(PH.ch);if(PH.ch<L.length){PH.ch+=dt*16;if(Math.floor(PH.ch)!==o&&o%2===0)phSnd(520+Math.sin(o*7)*70,.035,.025)}}
  phoneDraw()}
-/* アメゾンの エサの ページ */
+/* カワゾンの エサの ページ */
 function baitPage(r,{box,R,tx,D1,LT}){box(18,32,22,27,1,D1);box(19,33,20,25,1,'#bdf58a');
  if(r.k==='mimi')for(const[x,y]of[[22,47],[24,45],[26,44],[28,45],[29,47],[30,49],[32,50],[34,49],[35,47],[35,45]]){R(x-.5,y-.5,3.4,3.4,D1)}
  else{/* 小魚の かたちの ルアーと はり */box(22,41,12,7,2,D1);R(21,43,1,3,D1);R(24,42.2,8,2,'#8fd862');R(23.3,43,1.4,1.4,LT);for(let i=0;i<4;i++)R(34+i,44-i,1.2,1+i*2,D1);for(const x of[25,30]){R(x+1,48,1,5,D1);R(x-1,52,3,1,D1);R(x-1,50.5,1,1.5,D1)}}
  tx(r.b,43,38,11,D1);r.d.forEach((t,i)=>tx(t,43,48+i*7.5,6.2,D1))}
-/* アメゾンの 入れものの ページ */
+/* カワゾンの 入れものの ページ */
 function bagPage(r,{box,R,tx,D1,LT}){box(18,32,22,27,1,D1);box(19,33,20,25,1,'#bdf58a');
  if(r.k[0]==='b'){R(24,36,1.3,9,D1);R(33.6,36,1.3,9,D1);R(24,35,11,1.3,D1);box(21.5,42,16,3,1,D1);box(22.5,45,14,11,2,D1);for(let i=0;i<4;i++)for(let j=0;j<3;j++)R(24.3+i*3,46.4+j*3,1.7,1.7,'#8fd862')}
  else{R(25,37,1.3,5,D1);R(32.8,37,1.3,5,D1);R(25,36,9,1.3,D1);box(20.5,41,17.5,5,1,D1);R(22,42.3,14.5,1.6,LT);box(21.5,46.5,15.5,10,1,D1);R(23,48,12.5,7,'#8fd862');R(28,45,2.5,4,D1)}
@@ -5453,7 +5453,7 @@ function phoneDraw(){
   for(let i=0;i<3;i++)R(18+i*3,26-(i+1)*2,2,(i+1)*2,D1);tx(timeS(),60,23.5,8,D1,'center');R(90,20,11,6,D1);R(91,21,9,4,'#a6ee6a');R(92,22,7,2,D1);R(101,22,1,2,D1);R(15,28.5,90,1,D1);
   const row=(i,s,sub)=>{const y=PH_ROW(i);box(18,y-1,84,16,1,D1);box(19,y,82,14,1,'#bdf58a');box(20,y+1.5,11,11,1,D1);tx(String(i+1),25.5,y+7.4,9,LT,'center');tx(s,35,y+7.4,9,D1);if(sub)tx(sub,99,y+7.6,6,D1,'right')};
   const s=PH.scr;
-  if(s==='menu'){tx('メニュー',60,38,9,D1,'center');row(0,'でんわ',PH.miss?'着信あり':'');row(1,'アメゾン');tx('けいたいの 外を タップで とじる',60,101,5.4,D1,'center')}
+  if(s==='menu'){tx('メニュー',60,38,9,D1,'center');row(0,'でんわ',PH.miss?'着信あり':'');row(1,'カワゾン');tx('けいたいの 外を タップで とじる',60,101,5.4,D1,'center')}
   if(s==='tel'){tx('でんわちょう',60,38,9,D1,'center');row(0,'ママ',PH.miss?'着信あり':'かける');row(1,'もどる')}
   if(s==='ring'||s==='dial'||s==='talk'){
    const sh=s==='ring'?Math.round(Math.sin(PH.t*40)):0;
@@ -5462,7 +5462,7 @@ function phoneDraw(){
   if(s==='amz'){/* オリジナルの マーク：はこを はこぶ おさかな */
    const logo=(x,y)=>{box(x-6,y-3,11,6,2,D1);R(x-4,y-1,7,2,'#6cc84a');R(x+3,y-1,1,1,LT);R(x-8,y-3,2,2,D1);R(x-8,y+1,2,2,D1);box(x-3,y-8,6,5,1,D1);R(x-2,y-7,4,3,LT)};
    const but=(y,t,on)=>{box(20,y,80,13,1,D1);if(!on)box(21,y+1,78,11,1,'#bdf58a');tx(t,60,y+7,7.5,on?LT:D1,'center')};
-   if(!PH.shop){logo(25,37);tx('アメゾン',34,35.5,9,D1);but(41.5,'1　レシピの 本');but(54.9,'2　釣り竿');but(68.3,'3　ビク・クーラー');but(81.7,'4　エサ');tx(manS(save.m-save.m%(save.m<1e6?1:1e4)),60,101.5,6.5,D1,'center')}
+   if(!PH.shop){logo(25,37);tx('カワゾン',34,35.5,9,D1);but(41.5,'1　レシピの 本');but(54.9,'2　釣り竿');but(68.3,'3　ビク・クーラー');but(81.7,'4　エサ');tx(manS(save.m-save.m%(save.m<1e6?1:1e4)),60,101.5,6.5,D1,'center')}
    else if(!PH.book){logo(25,37);tx(PH.shop==='rod'?'釣り竿':PH.shop==='bag'?'入れもの':PH.shop==='bait'?'エサ':'レシピ本',34,35.5,9,D1);tx(`${1+PH.pg}/${amzPages()}`,101,35.5,6.5,D1,'right');
     amzBooks().slice(PH.pg*AMZ,PH.pg*AMZ+AMZ).forEach((r,i)=>{const y=amzRow(i),own=amzOwn(r),ok=save.m>=r.book;box(17,y,86,13,1,D1);box(18,y+1,84,11,1,own?'#8fd862':'#bdf58a');box(19,y+2,8,9,1,D1);tx(String(i+1),23,y+7,7,LT,'center');r.b2?r.b2.forEach((t,j)=>tx(t,29,y+4.3+j*5.4,5.2,D1)):tx(r.b,29,y+7,r.b.length>8?5.6:r.book>=1e7?5.8:6.5,D1);tx(own?'もってる':manS(r.book),100.5,y+7,own?5.4:6,D1,'right');if(!own&&!ok)R(29,y+10.5,0,0,D1)});
     tx('◀ ＊',20,104,6.5,D1);tx('＃ ▶',100,104,6.5,D1,'right');tx(manS(save.m-save.m%(save.m<1e6?1:1e4)),60,104,6,D1,'center')}
@@ -6518,10 +6518,11 @@ function drawWorld(){
       for(let i=0;i<n;i++){const a=a0+i*Math.PI*2/n;g.globalAlpha=0.22+0.05*r;g.fillStyle=rcol(tt,i);g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a-0.11)*R,Math.sin(a-0.11)*R);g.lineTo(Math.cos(a+0.11)*R,Math.sin(a+0.11)*R);g.fill()}
       g.globalAlpha=0.35;g.fillStyle=rcol(tt);g.beginPath();g.arc(0,0,L*0.55+Math.sin(S.t*8)*2,0,7);g.fill();g.restore();g.globalAlpha=1;g.beginPath()}
   }}
-  if((m==='wait'||(m==='msg'&&S.after==='wait'))&&!(S.wt>=S.biteAt+0.3)){const X=S.cp.x-camX,Y=S.cp.y-camY+1,wv=Math.sin(S.t*5)*0.5;g.globalAlpha=0.22;g.fillStyle='#e8402a';g.fillRect(X-3+wv,Y+0.5,6,3);g.fillStyle='#ffffff';g.fillRect(X-3-wv,Y+3.5,6,1);g.globalAlpha=1}
+  if((m==='wait'||(m==='msg'&&S.after==='wait'))&&!(S.wt>=S.biteAt+0.3)){const X=S.cp.x-camX,Y=S.cp.y-camY+1,wv=Math.sin(S.t*5)*0.5;g.globalAlpha=0.22;g.fillStyle='#e8402a';g.fillRect(X-1+wv,Y+0.5,3,1.5);g.fillStyle='#ffffff';g.fillRect(X-1-wv,Y+2,3,0.5);g.globalAlpha=1}
   WFX.draw('rip',camX,camY);
   AMA.forEach(a=>drawAma(a,camX,camY,false));const tip=drawPlayer(S.x-camX,S.y-camY,camX,camY);AMA.forEach(a=>drawAma(a,camX,camY,true));S.tipXY=tip;treesOver(camX,camY);
   const showLine=m==='fly'||m==='wait'||m==='fight'||(m==='msg'&&S.after==='wait');
+  if(m==='wait')lensShot(camX,camY);
   if(showLine){
     const[tx,ty]=tip;let fx=S.cp.x-camX,fy=S.cp.y-camY;
     if(m==='fly'){const k=Math.min(1,Math.max(0,(S.ft-0.12)/0.48));fx=tx+(fx-tx)*k;fy=ty+(fy-ty)*k-Math.sin(k*Math.PI)*34}
@@ -6538,17 +6539,16 @@ function drawWorld(){
       const inW=m!=='fly',tt=S.wt;let dip=0;
       if(m==='wait'){for(const n of S.nib)if(tt>=n&&tt<n+0.3)dip=Math.sin((tt-n)/0.3*Math.PI)*1.6;if(tt>=S.biteAt)dip=Math.min(1,(tt-S.biteAt)/0.22)*7}
       const X=fx,Y=Math.round(fy)+(m==='wait'?Math.sin(S.t*Math.PI)*0.45:0),r0=Math.floor(S.cp.y/T),fl=(rcx(r0+1)-rcx(r0))/T;
-      if(dip<6.5){g.save();g.translate(X,Y+1);if(inW){g.rotate(Math.max(-0.3,Math.min(0.3,fl*0.4))+0.06+Math.sin(S.t*1.3)*0.09+Math.sin(S.t*0.53+1)*0.05);g.beginPath();g.rect(-9,-18,18,18);g.clip()}
-        g.scale(2,2);g.translate(0,dip);g.fillStyle='#1a120a';g.fillRect(0,-6,0.8,2.2);g.fillStyle='#e8402a';g.fillRect(-1.5,-4,3,2.2);g.fillStyle='#ffffff';g.fillRect(-1.5,-1.8,3,1);g.fillStyle='rgba(20,60,60,.55)';g.fillRect(-1.5,-0.8,3,0.8);g.restore();
-        if(inW){g.fillStyle=`rgba(235,252,255,${0.55*(1-dip/7)})`;g.fillRect(X-4,Y+0.5,8,1)}}
+      if(dip<6.5){g.save();g.translate(X,Y+1);if(inW){g.rotate(Math.max(-0.3,Math.min(0.3,fl*0.4))+0.06+Math.sin(S.t*1.3)*0.09+Math.sin(S.t*0.53+1)*0.05);g.beginPath();g.rect(-6,-12,12,12);g.clip()}
+        g.translate(0,dip);g.fillStyle='#1a120a';g.fillRect(0,-6,0.8,2.2);g.fillStyle='#e8402a';g.fillRect(-1.5,-4,3,2.2);g.fillStyle='#ffffff';g.fillRect(-1.5,-1.8,3,1);g.fillStyle='rgba(20,60,60,.55)';g.fillRect(-1.5,-0.8,3,0.8);g.restore();
+        if(inW){g.fillStyle=`rgba(235,252,255,${0.55*(1-dip/7)})`;g.fillRect(X-2,Y+0.5,4,0.6)}}
       if(m==='wait'){const nk=S.nib.findIndex(n=>tt>=n&&tt<n+0.3);if(nk>=0&&S._nibFx!==S.nib[nk]){S._nibFx=S.nib[nk];WFX.nib(S.cp.x,S.cp.y+1)}
         if(tt>=S.biteAt&&S._sinkFx!==S.biteAt){S._sinkFx=S.biteAt;WFX.sink(S.cp.x,S.cp.y+1)}if(tt<S.biteAt)WFX.idle(S.cp.x,S.cp.y+1,1/60,S.arrT!=null)}
     }
   }
   WFX.draw('spl',camX,camY);
-  if(m==='wait'&&S.tg&&S.wt>=S.biteAt){/* アタリの「！」 */
-    const t=S.wt-S.biteAt,k=t<.1?.4+t*9:t<.18?1.3-(t-.1)*3.75:1,X=S.cp.x-camX,Y=S.cp.y-camY-9-Math.abs(Math.sin(t*14))*2;
-    g.save();g.translate(X,Y);g.scale(k,k);g.fillStyle='#1a120a';g.fillRect(-3.5,-19,7,14);g.fillRect(-3.5,-5,7,7);g.fillStyle='#ff4a2e';g.fillRect(-2.5,-18,5,12);g.fillRect(-2.5,-4,5,5);g.fillStyle='#ffd45a';g.fillRect(-2.5,-18,2,11);g.fillRect(-2.5,-4,2,2);g.restore();
+  if(m==='wait'&&S.tg&&S.wt>=S.biteAt){/* アタリの 波の わ。「！」は 丸い 窓の 中（lensHud） */
+    const t=S.wt-S.biteAt,X=S.cp.x-camX;
     g.strokeStyle=`rgba(255,244,200,${Math.max(0,1-t*1.6)})`;g.lineWidth=1.2;g.beginPath();g.ellipse(X,S.cp.y-camY+1,6+t*34,3+t*17,0,0,7);g.stroke()}
   S.drops.forEach(d=>{if(d.room)return;g.fillStyle='#e8fbff';g.fillRect(d.x-camX,d.y-d.z-camY,1,1);g.fillStyle='rgba(255,255,255,.3)';g.fillRect(d.x-camX,d.y-camY,0.5,0.5)});
   if(m==='land'){const[lx,ly,k]=landPos(),r=S.rar.r,tt=S.rar.t,f=looksF(S.fish,S.rar.gold,S.rar.uq),L=holdLen();
@@ -6687,6 +6687,59 @@ function tutTick(){
  if(ROOM&&TUT.f)tutOk('g');
  if(ROOM&&save.biku.length)S.tutB=1;if(ROOM&&S.tutB&&!save.biku.length){tutOk('g');tutOk('h');toast('ママが 料理して 売ってくれるよ！')}
 }
+/* 窓の うしろに 映す 川。ウキと 糸を かく 前に 切りとる */
+const LENS={cv:document.createElement('canvas'),x:null,y:0,z:3.2},lensR=()=>Math.round(Math.max(48,Math.min(62,Math.min(VW,VH)*.15)));
+LENS.cv.width=LENS.cv.height=96;
+function lensShot(camX,camY){const h=lensR()*DPR/LENS.z,c=LENS.cv.getContext('2d');c.imageSmoothingEnabled=false;c.fillStyle='#2f8f94';c.fillRect(0,0,96,96);c.drawImage(cv,(S.cp.x-camX)*P-h,(S.cp.y-camY)*P-h,h*2,h*2,0,0,96,96)}
+/* 窓を おく ところ：ウキ・主人公・糸・ボタン・文字に かからない、ウキに いちばん 近い ところ */
+function lensSpot(R,bx,by,hx,hy){
+ const box=[[bx-20,by-46,40,60],[hx-24,hy-52,48,66],[VW-116,VH-104-SAFE_B,116,104+SAFE_B],[0,VH-72-SAFE_B,VW,72+SAFE_B]];
+ if(!TUT.s)box.push([20,VH-134-SAFE_B,VW-40,46],[VW/2-30,VH*.6-16,60,64]);
+ if(S.bT>0)box.push([VW/2-120,VH*.68-4,240,48]);
+ const cost=(x,y)=>{let v=Math.hypot(x-bx,y-by);for(const[a,b,w,h]of box){const d=Math.hypot(Math.max(a-x,0,x-a-w),Math.max(b-y,0,y-b-h));if(d<R+7)v+=1200+(R+7-d)*20}
+  for(let k=.1;k<1;k+=.1)if(Math.hypot(hx+(bx-hx)*k-x,hy-8+(by-hy+8)*k-y)<R+4)v+=60;return v};
+ let best=null,bv=1e9;const top=fightPanelY+R+2,low=VH-SAFE_B-84-R;
+ for(let i=0;i<=6;i++)for(let j=0;j<=12;j++){const x=R+12+(VW-2*R-24)*i/6,y=top+(low-top)*j/12,v=cost(x,y);if(v<bv){bv=v;best=[x,y]}}
+ return LENS.x!=null&&cost(LENS.x,LENS.y)<bv+90?[LENS.x,LENS.y]:best
+}
+/* 大きい ウキ（1ます＝1ドット） */
+const UKI=['....a....','....b....','....a....','....b....','....k....','...krk...','..krrrk..','.krhrrrk.','.krhrrrk.','.krrrrdk.','.kwwwwek.','.kwwwwek.','..kwwek..','...kek...','....k....','....k....'],UKIC={a:'#ff5a2e',b:'#ffe14a',k:'#2a1510',r:'#ee3f2a',h:'#ffa58c',d:'#b62a1e',w:'#fffaf0',e:'#cfd8d8'},UKI_W=10;/* この 段から 下は 水の 中 */
+const UKIP=document.createElement('canvas');UKIP.width=9;UKIP.height=UKI.length;{const c=UKIP.getContext('2d');UKI.forEach((l,j)=>[...l].forEach((k,i)=>{if(k!=='.'){c.fillStyle=UKIC[k];c.fillRect(i,j,1,1)}}))}
+function lensHud(){
+ if(!S.started||S.mode!=='wait'||!S.cp||$('modal').classList.contains('show')){LENS.x=null;return}
+ const tt=S.wt,R0=lensR(),f=DPR/P,bx=(S.cp.x-S.camX)/f,by=(S.cp.y-S.camY)/f,hx=(S.x-S.camX)/f,hy=(S.y-S.camY)/f,hit=!!S.tg&&tt>=S.biteAt,ht=hit?tt-S.biteAt:0;
+ const sp=lensSpot(R0,bx,by,hx,hy);if(LENS.x==null){LENS.x=sp[0];LENS.y=sp[1]}else{LENS.x+=(sp[0]-LENS.x)*.12;LENS.y+=(sp[1]-LENS.y)*.12}
+ /* ウキの ところから 大きく なって 出てくる */
+ const o=Math.min(1,Math.max(0,(tt-.12)/.34)),e=o<1?1-(1-o)**3:1;if(e<=0)return;
+ const pop=hit?1+.1*Math.max(0,1-ht/.25):1,R=R0*e*pop,sh=hit&&ht<.5?Math.sin(ht*70)*3*(1-ht*2):0,X=bx+(LENS.x-bx)*e+sh,Y=by+(LENS.y-by)*e,rim=hit?'#ff4a2e':'#ffe28a';
+ g.save();g.imageSmoothingEnabled=false;
+ /* ウキから 窓へ ひらく 光 */
+ {const a=Math.atan2(Y-by,X-bx),d=Math.hypot(X-bx,Y-by);if(d>R+8){const b=Math.acos(Math.min(1,R/d)),p=s=>[X-Math.cos(a+s*b)*R,Y-Math.sin(a+s*b)*R],[p1,p2]=[p(1),p(-1)];g.fillStyle=hit?'rgba(255,96,60,.26)':'rgba(255,240,190,.17)';g.beginPath();g.moveTo(bx,by-3);g.lineTo(...p1);g.lineTo(...p2);g.closePath();g.fill()}
+  g.strokeStyle=hit?'rgba(255,96,60,.95)':'rgba(255,240,190,.8)';g.lineWidth=2;g.beginPath();g.ellipse(bx,by-2,13,10,0,0,7);g.stroke()}
+ g.fillStyle='rgba(20,12,6,.35)';g.beginPath();g.arc(X+2,Y+4,R+5,0,7);g.fill();
+ g.save();g.beginPath();g.arc(X,Y,R,0,7);g.clip();
+ g.drawImage(LENS.cv,X-R,Y-R,R*2,R*2);
+ const u=R/R0*R0/56,q=3.8*u,nb=S.nib.findIndex(n=>tt>=n&&tt<n+.3),nk=nb>=0?(tt-S.nib[nb])/.3:-1,wy=Y+19*u;/* wy＝水面 */
+ const dip=hit?Math.min(1,ht/.2)*16:nk>=0?Math.sin(nk*Math.PI)*2.6:0,bob=Math.sin(S.t*Math.PI)*.35,tilt=hit?0:Math.sin(S.t*1.3)*.07+(nk>=0?Math.sin(nk*9)*.13:0);
+ /* 糸 */
+ {const a=Math.atan2(hy-14-by,hx-bx);g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=1.4*u;g.beginPath();g.moveTo(X,wy-(hit?0:12*u));g.quadraticCurveTo(X+Math.cos(a)*R*.5,wy+Math.sin(a)*R*.3+8*u,X+Math.cos(a)*R*1.1,wy-6*u+Math.sin(a)*R*.9);g.stroke()}
+ /* 波の わ */
+ const ring=(r,al,w=2)=>{g.strokeStyle=`rgba(240,255,255,${al})`;g.lineWidth=w*u;g.beginPath();g.ellipse(X,wy,r*u,r*.38*u,0,0,7);g.stroke()};
+ for(let i=0;i<2;i++){const k=(S.t*.4+i/2)%1;ring(13+k*24,.38*(1-k),1.5)}
+ if(nk>=0)ring(14+nk*22,.85*(1-nk),2.5);
+ if(hit)for(let i=0;i<3;i++){const k=ht*2.1-i*.22;if(k>0&&k<1)ring(12+k*52,.95*(1-k),3)}
+ /* ウキ：水面より 下は うすく すける */
+ const part=(from,al)=>{g.save();g.beginPath();if(from)g.rect(X-R,wy,R*2,R*2);else g.rect(X-R,wy-R*2,R*2,R*2);g.clip();g.globalAlpha=al;g.translate(X,wy+(dip+bob)*q);g.rotate(tilt);g.drawImage(UKIP,-4.5*q,-UKI_W*q,9*q,UKI.length*q);g.restore()};
+ part(1,hit?.2:.38);part(0,1);
+ if(!hit||ht<.2){g.fillStyle='rgba(240,255,255,.75)';g.fillRect(X-4.5*q,wy-.5*u,9*q,1.6*u)}
+ if(hit){/* しぶき */for(let i=0;i<12;i++){const a=i*.55+.2,v=26+(i*13%22),x=Math.cos(a+Math.PI)*v*ht*2.2,y=-Math.abs(Math.sin(a*1.3))*(70+i*4)*ht+150*ht*ht;if(ht<.62&&y<4){g.fillStyle=i&1?'#ffffff':'#c8f4ff';g.fillRect(X+x*u-1.5*u,wy+y*u-8*u,3*u,3*u)}}
+  g.fillStyle=`rgba(255,240,190,${.5*Math.max(0,1-ht/.15)})`;g.fillRect(X-R,Y-R,R*2,R*2)}
+ g.restore();
+ g.lineWidth=7;g.strokeStyle='#2a1d12';g.beginPath();g.arc(X,Y,R+1,0,7);g.stroke();g.lineWidth=3;g.strokeStyle=rim;g.beginPath();g.arc(X,Y,R+1,0,7);g.stroke();
+ g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=2.5;g.beginPath();g.arc(X,Y,R-6,-2.5,-1.8);g.stroke();
+ if(hit){/* 「！」 */const k=ht<.1?.4+ht*9:ht<.18?1.3-(ht-.1)*3.75:1+.05*Math.sin(ht*22);g.translate(X,Y-24*u);g.scale(.72*k*u,.72*k*u);const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};r(-9,-34,18,40,'#2a1d12');r(-9,8,18,18,'#2a1d12');r(-6,-31,12,34,'#ff4a2e');r(-6,11,12,12,'#ff4a2e');r(-6,-31,5,32,'#ffd45a');r(-6,11,5,5,'#ffd45a')}
+ g.restore()
+}
 function tutHud(){
  if(!S.started||S.lying||TUT.h||S.help||S.sleep||PH.open||$('modal').classList.contains('show')||$('chores').open)return;
  const m=S.mode,X=(S.x-S.camX)*P/DPR,Y=(S.y-S.camY)*P/DPR,k=(S.t*.62)%1;let t='',hand=null;
@@ -6711,7 +6764,7 @@ function loop(now){
  const dt=Math.max(0,Math.min(0.05,(now-last)/1000));last=now;
  if(!$('chores').open){
   if(menuStop())phoneTick(dt);else{update(dt);tutTick()}
-  drawWorld();hud();tutHud();
+  drawWorld();hud();lensHud();tutHud();
  }
  requestAnimationFrame(loop)
 }
