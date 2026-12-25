@@ -1,7 +1,9 @@
 // Run: node tests/diner-motion-check.cjs   (needs Playwright with Chromium)
 // Plays the real index.html in a headless browser: serves 40 meals at 3, 12 and 22 seats, then checks save and title.
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),{chromium}=require('playwright');
-const src=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),boot="ui();setMode('idle');last=performance.now();requestAnimationFrame(loop)";
+// 記録が あると えらぶ 画面が 出る（kiroku-check で みる）。ここでは 記録1で すぐ 動かす
+const PK='const start=()=>{if(running)return;',pick1=h=>{if(h.split(PK).length!==2)throw Error('record picker changed');return h.replace(PK,PK+'if(K.list()[0]){K.first=K.list()[0];run();return}')};
+const src=pick1(fs.readFileSync(path.join(__dirname,'../index.html'),'utf8')),boot="ui();setMode('idle');last=performance.now();requestAnimationFrame(loop)";
 if(src.split(boot).length!==2)throw Error('boot line not found');
 const html=src.replace(boot,'window.EV=s=>eval(s);'+boot);
 const errors=[];let failed=false;

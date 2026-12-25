@@ -1,7 +1,9 @@
 // 川辺の 魚屋（買う・お店に 送る・ビクに 入れる）の 確認： node tests/uoya-check.cjs
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
+// 記録が あると えらぶ 画面が 出る（kiroku-check で みる）。ここでは 記録1で すぐ 動かす
+const PK='const start=()=>{if(running)return;',pick1=h=>{if(h.split(PK).length!==2)throw Error('record picker changed');return h.replace(PK,PK+'if(K.list()[0]){K.first=K.list()[0];run();return}')};
 (async()=>{
-  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),i=html.lastIndexOf('requestAnimationFrame(loop)'),page0=html.slice(0,i)+'window.EV=s=>eval(s);'+html.slice(i);
+  const html=pick1(fs.readFileSync(path.join(__dirname,'../index.html'),'utf8')),i=html.lastIndexOf('requestAnimationFrame(loop)'),page0=html.slice(0,i)+'window.EV=s=>eval(s);'+html.slice(i);
   const b=await chromium.launch();let bad=0;const check=(ok,t)=>{if(!ok){bad++;console.log('NG',t)}};
   const run=async(f,old)=>{const c=await b.newContext({viewport:{width:390,height:780}}),p=await c.newPage(),er=[];p.on('pageerror',e=>er.push(e.message));
     await p.route('http://game.test/**',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:page0}));await p.route(u=>u.hostname!=='game.test',r=>r.abort());
@@ -20,13 +22,13 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
     // 送る：すぐ 歩きだし、着くまで 生簀に 入らない。通れない ところを 通らず、ちゃんと 店に 帰ってくる。わが家の レベルが かわっても 道が ある
     ...[1,10,20].map(h=>run(`save.home=${h};save.debt=0;save.fin=1;bake();save.stock=[];save.biku=[];save.m=1e6;uoList();UO.cart={0:2,3:1};const ok=uoBuy('shop'),st=[UO.st];let wall=0,early=0,t=0,arr=0;
       for(;t<120&&UO.st!=='shop';t+=1/30){uoTick(1/30);if(UO.st!==st.at(-1))st.push(UO.st);if(['out','in'].includes(UO.st)&&save.stock.length)early++;if(!arr&&save.stock.length)arr=t;if(['out','back'].includes(UO.st)&&UO.walk&&blocked(UO.ox,UO.oy))wall++}
-      [ok,st.join('>'),early,save.stock.length,save.uo.go.length,wall<15,arr>10&&arr<30,t<60].join()+(wall?' wall'+wall:'')`).then(r=>check(/^true,out>in>put>leave>back>shop,0,3,0,true,true,true/.test(r),`walk ${h}: `+r))),
+      [ok,st.join('>'),early,save.stock.length,save.uo.go.length,wall<15,arr>3&&arr<20,t<60].join()+(wall?' wall'+wall:'')`).then(r=>check(/^true,out>in>put>leave>back>shop,0,3,0,true,true,true/.test(r),`walk ${h}: `+r))),
     // 食堂の 中で 見ていても 動く。画面を かく ところも
     run(`save.stock=[];save.m=1e6;uoList();UO.cart={0:2};uoBuy('shop');enterRoom();for(let i=0;i<30*60&&UO.st!=='shop';i++){update(1/30);if(i%5===0)drawWorld();if(UO.st==='back'&&ROOM){exitRoom()}}[UO.st,save.stock.length+D.cust.length>=2].join()`).then(r=>check(r==='shop,true','room: '+r)),
     // 届ける とちゅうで とじても 魚は なくならない
     run(`[save.stock.length,save.uo.go.length].join()`,{c:{},day:2,stock:[],uo:{d:2,L:[],go:[{f:4,s:10,r:'yaki',b:1},{f:5,s:20,r:'yaki',b:1}]}}).then(r=>check(r==='2,0','resume: '+r)),
     // ボタンを おして 買う
-    run(`save.m=1e6;save.phoneHi=1;S.x=58;S.y=UOS.y+66;uoTick(.03);const b=$('uoBtn'),seen=!b.hidden;b.click();$('mc').querySelector('[data-uo="0,1"]').click();$('mc').querySelector('[data-uo="0,1"]').click();$('mc').querySelector('[data-uo="0,-1"]').click();const w=$('mc').querySelector('.uorow').getBoundingClientRect().height;const n=uoCount();$('mc').querySelector('[data-uogo=shop]').click();[seen,n,w<80,UO.st,$('modal').classList.contains('show')].join()`).then(r=>check(r==='true,1,true,out,false','buttons: '+r)),
+    run(`save.m=1e6;save.phoneHi=1;S.x=UOS.x+34;S.y=UOS.y+66;uoTick(.03);const b=$('uoBtn'),seen=!b.hidden;b.click();$('mc').querySelector('[data-uo="0,1"]').click();$('mc').querySelector('[data-uo="0,1"]').click();$('mc').querySelector('[data-uo="0,-1"]').click();const w=$('mc').querySelector('.uorow').getBoundingClientRect().height;const n=uoCount();$('mc').querySelector('[data-uogo=shop]').click();[seen,n,w<80,UO.st,$('modal').classList.contains('show')].join()`).then(r=>check(r==='true,1,true,out,false','buttons: '+r)),
     // 魚屋さんは お客さんとして 来ない
     run(`let n=0;for(let i=0;i<500;i++)if(drawGuestKey(CUSTC)===UO.col)n++;n+''`).then(r=>check(r==='0','guest: '+r))
   ]);
