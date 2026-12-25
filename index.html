@@ -3768,7 +3768,7 @@ const WORK={
   cookU:(m,by,set)=>set('cook',by(c=>c.st==='wait'&&(!assigned('prep')||c.prep)&&c.pat>PATM*.5&&!c.fire&&!c.tr&&freeFire(c.dish.at)),jobCook),/* 長く まっている 人が いたら 先に つくる */
   clearW:(m,by,set)=>{if(D.cust.some(c=>c.st==='bench'))WORK.clear(m,by,set)},/* まっている人が いたら 先に かたづける */
   clear:(m,by,set)=>{if(assigned('clear'))return;const i=RS.seats.findIndex((s,i)=>s.dirty&&!s.cl&&(S.help&&!HLP.auto?lateFor(S.t-(s.freedAt??-1),12):S.t-(s.freedAt??-1)>.42)&&kitOnly(m,{seat:i}));if(i>=0)set('clear',null,m=>jobClear(m,i))},
-  wash:(m,by,set)=>{if(!assigned('wash')&&!(S.help&&!HLP.auto&&(D.dirty<6&&D.shelf>3||rack()&&Math.hypot(S.x-rack().x,S.y-rack().y)<44/* いま 流しの 前に いる */))&&/* 自分で 動く ときは 6組 たまるか、つかえる 食器が 少なく なるまで のこして おく */HLP.task?.kind!=='wash'&&D.dirty>0&&!D.staff.some(o=>o.job&&o.job.k==='wash'))set('wash',null,jobWash)}};
+  wash:(m,by,set)=>{if(!assigned('wash')&&!(S.help&&!HLP.auto&&(D.dirty<6&&D.shelf>3||HLP.scrubOn||S.t-(HLP.sinkT??-99)<5/* いま 流しの 前で 動いている */))&&/* 自分で 動く ときは 6組 たまるか、つかえる 食器が 少なく なるまで のこして おく */HLP.task?.kind!=='wash'&&D.dirty>0&&!D.staff.some(o=>o.job&&o.job.k==='wash'))set('wash',null,jobWash)}};
 const ROLE={solo:'pay serve refill bowls fish tray cookU order water clearW cook clear wash',/* ママ ひとり */
   cook:'fish tray cook bowls serve refill pay order water clearW clear wash',/* ママ（バイトが いるとき）：料理と 配膳台 */
   hall:'pay serve refill order water clearW clear wash bowls tray fish cook',/* バイト1：配膳・注文・お会計 */
@@ -4991,7 +4991,7 @@ function helpTick(dt){
     お皿を 置いた 時の「上」では 洗わない。いちど はなして もう一回 上（free） */
  if(w.auto)w.scrubOn=false;
  else{const e=rack(),q=washDir();
-  if(!q)w.free=true;
+  if(!q)w.free=true;else if(e&&Math.hypot(S.x-e.x,S.y-e.y)<44)w.sinkT=S.t;
   if(!e||q==='away'||!D.dirty||handCarry()||Math.hypot(S.x-e.x,S.y-e.y)>24){w.scrubOn=false;if(q==='away'&&w.task?.phase==='scrub'){w.task=null;w.goal=null;w.walk=false}}
   else if(q==='up'&&w.free)w.scrubOn=true}
  if(!w.task){
@@ -7311,8 +7311,8 @@ function fixGame(self){
 /* セーブ：いつもの 自動の セーブの ほかに、おした ときにも セーブする */
 function saveNow(){if(!ROOM&&!HOUSE&&S.mode==='idle'&&Number.isFinite(S.x+S.y))save.p=[S.x,S.y];const ok=persist();return KIROKU.flush().then(c=>c||ok)}
 /* 右下の「セーブ」：3つの 記録から えらんで セーブ。べつの 記録に 上書きする ときは きく。セーブした 記録で そのまま つづく */
-function openSave(ask){M.id='save';const l=KIROKU.list();showCard(`<h2>どこに セーブする？</h2><p class="note">いまは 記録${KIROKU.slot}で 遊んでいるよ。自動の セーブも ここに のこる。</p><div class="recs">${l.map((o,i)=>{const n=i+1;return ask===n?`<div class="rec ask"><b>記録${n}に 上書きする？<br>前の 記録は 消えるよ</b><button type="button" data-svy="${n}">上書きする</button><button type="button" data-svn="1">やめる</button></div>`:`<div class="rec${n===KIROKU.slot?' on':''}"><button type="button" class="recgo" data-sv="${n}">${KIROKU.row(n,o)}</button></div>`}).join('')}</div><button class="btn" data-svx="1">とじる</button>`)}
-function saveSlot(n){if(!ROOM&&!HOUSE&&S.mode==='idle'&&Number.isFinite(S.x+S.y))save.p=[S.x,S.y];$('modal').classList.remove('show');return KIROKU.saveTo(n,save).then(ok=>{toast(ok==='phone'?`記録${n}に セーブしたよ。ページを とじると 消えるかも`:ok?`記録${n}に セーブしたよ`:'セーブ できなかった…');if(ok&&sfxOn()){bell(1047,0,.06,.4);bell(1568,.1,.06,.6)}})}
+function openSave(ask){M.id='save';const l=KIROKU.list();showCard(`<h2>どこに セーブする？</h2><p class="note">いまは 記録${KIROKU.slot}で 遊んでいるよ。自動の セーブも ここに のこる。</p>${KIROKU.where==='account'?'<p class="note">アカウントにも のこっているよ。とじても 消えない。</p>':window.claude?'<p class="note" style="color:#b3341c">いまは この 画面の 中だけ。とじると 消えるかも。<br>Claudeに ログインして 開くと のこるよ。</p>':''}<div class="recs">${l.map((o,i)=>{const n=i+1;return ask===n?`<div class="rec ask"><b>記録${n}に 上書きする？<br>前の 記録は 消えるよ</b><button type="button" data-svy="${n}">上書きする</button><button type="button" data-svn="1">やめる</button></div>`:`<div class="rec${n===KIROKU.slot?' on':''}"><button type="button" class="recgo" data-sv="${n}">${KIROKU.row(n,o)}</button></div>`}).join('')}</div><button class="btn" data-svx="1">とじる</button>`)}
+function saveSlot(n){if(!ROOM&&!HOUSE&&S.mode==='idle'&&Number.isFinite(S.x+S.y))save.p=[S.x,S.y];$('modal').classList.remove('show');return KIROKU.saveTo(n,save).then(ok=>{toast(ok==='phone'?`記録${n}に セーブしたよ。でも とじると 消えるかも。ログインして 開いてね`:ok?`記録${n}に セーブしたよ`:'セーブ できなかった…');if(ok&&sfxOn()){bell(1047,0,.06,.4);bell(1568,.1,.06,.6)}})}
 $('saveBtn').addEventListener('pointerdown',e=>e.stopPropagation());$('saveBtn').onclick=e=>{e.stopPropagation();persist();openSave()};
 $('modal').addEventListener('click',e=>{const b=e.target.closest('button'),d=b&&b.dataset;if(!d)return;if(d.sv){const n=+d.sv,o=KIROKU.list()[n-1];if(n!==KIROKU.slot&&o)openSave(n);else saveSlot(n)}else if(d.svy)saveSlot(+d.svy);else if(d.svn)openSave();else if(d.svx)$('modal').classList.remove('show')});
 addEventListener('visibilitychange',()=>{if(document.hidden&&S.started){persist();KIROKU.flush()}});
