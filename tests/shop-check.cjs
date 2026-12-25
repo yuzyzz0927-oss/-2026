@@ -32,6 +32,11 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
     // 入れもの：買うと もてる 数が ふえる。生簀は そばなら どこからでも、いっぱいなら のこりは もったまま
     run(`save.m=1e8;const c0=bikuCap();amzBuy(BAGL[2]);const c1=bikuCap(),low=amzBuy(BAGL[1]);amzBuy(BAGL[5]);const c2=bikuCap();enterRoom();const put=(x,y,st,n)=>{S.x=x;S.y=y;S.handed=false;save.stock=Array.from({length:st},()=>({f:0,s:20}));save.biku=Array.from({length:n},()=>({f:0,s:20}));roomTick();return save.biku.length};
       [c0,c1,low,c2,put(TANK.x-8,RS.counterY+40,0,5),put(TANK.x-8,RH-30,0,5),put(40,RS.counterY+90,0,5),put(TANK.x-8,RS.counterY+80,98,5)].join()`).then(r=>check(r==='6,15,false,50,0,0,5,3','bag and tank: '+r)),
+    // エサ：はじめは パンだけ。ミミズ・ミノーは アメゾンで。川の 場所で 小物・大物の わりあいが かわり、エサに 合わない 魚は かからない
+    run(`const own=()=>BAITL.filter(r=>hasBait(r.k)).map(r=>r.k).join('+'),a=own();save.m=4999;const no=amzBuy(BAITL[1]);save.m=205000;amzBuy(BAITL[1]);amzBuy(BAITL[2]);const b=own(),m=save.m;save.clock=10;
+      const share=zi=>{const n=[0,0,0];for(let i=0;i<4000;i++)n[fishRank(FISH[riverFish(zi,todMul,F=>!F.nushi)])]++;return n.map(v=>v/4000)},up=share(0),mid=share(1),low=share(2);
+      const bite=[0,1,2].map(bt=>{S.bait=bt;const k=new Set();for(let i=0;i<600;i++)k.add(fishRank(FISH[riverFish(1,todMul,F=>!F.nushi&&F.b[bt]>0)]));return[...k].sort().join('')});
+      [a,no,b,m,Math.abs(up[2]-.7)<.04,low[0]>.75&&low[2]>.02&&low[2]<.12,mid.every(v=>v>.25),...bite].join()`).then(r=>check(r==='pan,false,pan+mimi+mino,0,true,true,true,0,01,012','bait and river: '+r)),
     // とじた 経営が、つぎの カードを 上書きしない
     run(`openKei();$('mc').querySelector('[data-close]').click();S.fish=3;S.size=20;M.id='keiei';caught();M.id`).then(r=>check(r===''||r==null,'card id: '+r)),
     run(`[save.ama.mi||0,AMA.map(a=>{const V=new Set(),K=(x,y)=>x+','+y,q=[[Math.round(DIN.door.x/8),Math.round((DIN.door.y+14)/8)]];V.add(K(...q[0]));while(q.length){const[x,y]=q.shift();if(Math.hypot(x*8-a.x,y*8-a.y)<30)return 1;for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]]){const u=x+i,v=y+j;if(V.has(K(u,v))||blocked(u*8,v*8))continue;V.add(K(u,v));q.push([u,v])}}return 0}).join('')].join()`).then(r=>check(r==='0,11','walk to the divers: '+r))]);
