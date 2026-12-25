@@ -5711,29 +5711,28 @@ $('mc').addEventListener('click',e=>{if(M.id!=='uo')return;const q=e.target.clos
  if(q){const[i,d]=q.dataset.uo.split(',').map(Number),o=uoList()[i];if(o)UO.cart[i]=Math.max(0,Math.min(o.n,(UO.cart[i]||0)+d));uoDraw()}
  else if(to&&uoBuy(to)){if(to==='shop'){$('modal').classList.remove('show');M.id='';ui()}else uoDraw()}});
 {const b=$('uoBtn');b.addEventListener('pointerdown',e=>e.stopPropagation());b.onclick=e=>{e.stopPropagation();UO.cart={};M.id='uo';showCard(uoHtml())}}
+/* 店と 箱の 絵（ゆずと チャッピー）。店は 82×65ドット、箱は 30×25ドット（ゲームの 中では 半分の 大きさ） */
+const UOART={};for(const[k,v]of Object.entries({open:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFIAAABBCAYAAABCbvOuAAAE90lEQVR4nO2cX2hTVxzHvxvbkxpKFS2GtbalpfVt6epDGm3GtpdCO+peLBujIDqKBYm1FtxGEUYhzrYwImFmypA6BVkLDUS6VdbUmzAsdvHFdmax/0hNdSsj0zHcg3tYb7w3uTn3nnvPrTft+bykOX++53e/9/zLyU0BDofD4XBM5hWWYnt22J6z1DOL+d/TTK8bAF5jLXhvcpC1JFP2HvCYosvcyD+WfmMtWRC8aoboxPBNM2QNYXZMphjpPviOGbKGMDsmU4zcjHAjGcGNZAQ3khF5tz+FsrnWA+21adnAE/eRR12lNO3hgrBIVf5lQXNdWq+JD21G8A05I2Rjn8W8eOvKMaMSprL/w/OGNZTmzJw5subEj0SRYFd13rwqe5kle2M28eRC3rzm/vvEurMD7ymm5xiZSj5UCSO/kfHkAupPhIm1pwYaiflm148nyfXVr18ZvtgwghvJCG4kI7iRjOBGMoIbyQjFDfnr+z9TLPzvrS8AANGZuGK+s7YKm6G+0oac+SebzYCqkVL27LA9P+oqzTn9KCm2IbWazimfnV5SbDMUbDaitthOtn52mvheKabstGxtaV7L3iJcEBZVj9JUv44VxYdOHlDMrzh8EQ8uHlbMO3kppiavGalJSjcpO018L8bf0HIInV2nVNvx9Z9FZPQadXyqRop3aG7uEcrLd8pePzj+CabXTBTTRSZ/nqcOxkxsixFcHwmi7A07du22Y2U5mVPmdngcCSGUd9SR0NwjP/9+FsDsWtoyer19CP8KnLkUkzQ6K6tnFUqKbbgRWwJivbK0SlcTEkJINrT1QrX9KSm2yRp7t6k5Z07JLmMFlHpXajWNXRW1mffS+ZO2NwIURkq7+3DkDgBgPBTMbCWsZp4UpZvb0HIIKw9mUOlqAvDCQL0dQfOzP2Ijw5E7uCuMYSgoIDJ6Df6AD1fD02hrdGSCtipibM6Pu+Dtbsdtdz32TUyhp6IW0cv9hrSphnZqNY2FR3+h40gn6mq242p4Gh1HOlG2c5slh7QSla4meLvbZWne7vZMz9SLqpHS+SI6E8fl4+/DH/Ah/sMoPK1u+AM+HGyow+DIhK65xUoYiV/VSGkvuyuM4UZsCUXVTqRLGwAARdVOAMCf96MF0SNJrNuqDQD+gA+eVjfqarZjcGQCbY0O9Hr7dAewXoiLSUIIob2jB4/Tz1A+GsHj9DP0fPktEkLIkD7Vg6ZF1U54Wt3o9fZhKCjgq7MO+AM+nOk5nRnaVuyV0rjEufDc199l8sXV24iZVEa2NToyK7Sn/xt0dp2SpVnRRODFkG37dAD73nIolGgGAFxfW731zJWaDy3yfdYmwfKzth5IZwRqfHRukurQgmqxKTTWM3bNhxZXxufgrNyC8z8tq4oee3s3llb+Nh6dQVKraaq4gf9jjyaeUrdFHNrUahsYQ+eRpEc7NhNV9jLVMkQjE/9sYRbMRkfThnwq+QRTySe6G9FS34g+qxiMoGkfWW/fqpguBpYvX60+qYxWba2QroFFG4a+1663b1U12QxtFvrSdpS0afWZ/xZRxGgvVqonraPlBurtaXrqURtpdCiYfXGspgJaqIf2ywrU6hB7ZGBsfp3CKHyIRt4M38v8/ctp5edlRN7sq8pJ22h1SPCn0RjBjWQEcWg/XZb+VIL8czx52Y1aJz/89EcjZvxnFg6Hw+FwqPgPBPAmhkU/mtsAAAAASUVORK5CYII=',shut:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFIAAABBCAYAAABCbvOuAAACIklEQVR4nO3cL0wCURwH8KfTSqKxAQWnZsXNgbo5g8Fic0Y3ikWxGCxuBouYLGxEZ6MYDM5NhbmJZHWec4JjGrBYDVgRjnv35/uOO+77id69H+/9Jl9+CFMIIiIixYaQxeLhUAtZT5X35g/03EIIMYIu+Hh7jC4JNTm3raQuvJHfH6/okr4wrKLodfFKRVlHVO9JSSMXVhdVlHVE9Z6UNDKI2EgQNhKEjQTpOf74Zbi2w+rZzAzwhnNkJhW18ngiX65bur9frJzL7Jn41AbhQA7y77mPyMXS6abTEkql108c19DLzK6MHM9eGhY53xnreS0RiXnyt7GT1qj1vLZy9GK49jm3pPvzrkZ+NT4l2+jdSK1RE9PZG8PVD7l5w+uq12sN4/Xy8+vjiw0IGwnCRoKwkSBsJAgbCaI7kI+m93Rv/i0dCCGEuHvSdK/PTiREENbrDeTwdzZBIG1ku3g41MqkoqI5taF2Vx4XrhZEvlyX/ilN+nFsciaJ25UPvVULpu7jiw0IGwkifWpX7itu7MOzwibvY0ZKMCNdxkaCMCMlPJGRu2vLttciHZ5d2F5rNiPh34/sZPT5iBsSkZgrj8OMBAlERjo5gycysmh7JZaTM3COdBkbCcKMlGBGtmFG+ojygdytgbjflGbk6ta+7bVIvs/IQcCMdBkbCRKIOdIJZiQIM9JlbCQIM1KCGQliNiMNv40G280AUPGfWYiIiCz5AzSdrl1C1rodAAAAAElFTkSuQmCC',box:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAZCAYAAAAmNZ4aAAABg0lEQVR4nO1VP0vDQBx9kXaqdJBSKi7WItShWxYL0k/gJEiH6qSDwc2P4CbYQfwzuDq4ZPQL6FiHQguRFmkcQku9KZjFFuJQLybXu0uqdJG86e698N7dO/gFiBFjTlBk4mom7dK1SWyF5fzg6ZTjIRF2stNHE802ga6pLgDsXD8DAHRNBQDc3F4CAI4Oj11mL/UNDW62CfyBItBAADC6RpgtFmSiSWyF3swPXVNhElsxia2wNzO6Bi7OrqQ1A4I35r0jWzELWcW8Qwir7g2Jt94srgW0rvUW2G+VSl69uaU0nlqtiXkyhXw2w/WXvvHdywcAoLx/Arfz4PH3r8FCdg/2AnuqVwuO0FtYdW9IvODfolZcRD6bma3q8chBtTD5PpFMTWmewbfGcuORE+AiB7MG2+edgDaw+sitLE9xjXpFGhgpmBokkikMrP6UzuOiInSA0AM06hWvAaFZiB4p+N3+5LA8bhb9B9LJNU8Ig8sb6382l3kI56no9zcrwmZ2jP+LL8D1pEsrnq+7AAAAAElFTkSuQmCC'})){UOART[k]=new Image();UOART[k].src=v}
+const uoArt=k=>UOART[k].complete&&UOART[k].naturalWidth?UOART[k]:null;
 /* 魚屋さんと、魚の 入った 白い 箱 */
-function uoBox(x,y){const R=(a,b,c,d,k)=>{g.fillStyle=k;g.fillRect(pxSnap(x+a),pxSnap(y+b),c,d)};R(-6,-1,12,8,INK);R(-5.5,-.5,11,7,'#f4f8fa');R(-5.5,4.5,11,2,'#c8d6de');R(-5,0,10,2,'#a8dcec');R(-3.5,-2.5,2.5,3.5,'#6f94ad');R(1,-2,2.5,3,'#8a8a78');R(-3,3,6,1,'#4a8ac0')}
+function uoBox(x,y){const im=uoArt('box');if(im)g.drawImage(im,pxSnap(x-7.5),pxSnap(y-5),15,12.5)}
 function uoPerson(x,y){const box=save.uo.go.length>0,at={d:[0,1],u:[0,0],l:[-7,1],r:[7,1]}[UO.dir];
  if(box&&UO.dir==='u')uoBox(x+at[0],y+at[1]);guestPerson(UO,x,y,UO.dir,!!UO.walk,false);if(box&&UO.dir!=='u')uoBox(x+at[0],y+at[1])}
 function uoBubble(x,y){if(!(UO.sayT>0))return;g.font='7px DotGothic16, sans-serif';const w=g.measureText(UO.say).width+8,X=Math.max(2,Math.min(W-w-2,x-w/2)),Y=y-13;g.fillStyle=INK;g.fillRect(X-1,Y-1,w+2,12);g.fillStyle='#fffdf4';g.fillRect(X,Y,w,10);g.fillStyle='#2a1a10';g.textAlign='center';g.textBaseline='middle';g.fillText(UO.say,X+w/2,Y+5.4);g.textAlign='left'}
 function drawUo(camX,camY,front){
  if(uoAway()){if(uoInRoom()||UO.oy>S.y!==front||UO.st==='out'&&UO.t<.25)return;uoPerson(UO.ox-camX,UO.oy-camY);uoBubble(UO.ox-camX,UO.oy-camY-14)}
  else if(front&&UOS.y-camY<H&&UOS.y+UOS.h>camY)uoBubble(UOS.x+UOS.w/2-camX,UOS.y-camY-4)}
-/* 店の 絵（仮） */
+/* 店：絵 → 魚屋さん → 絵の 氷の 台から 下を もういちど → 魚・ふだ・文字 */
 function drawUoShop(camX,camY){
  const x=Math.round(UOS.x-camX),y=Math.round(UOS.y-camY),w=UOS.w,h=UOS.h;if(y>H+10||y+h<-20)return;
- const R=(a,b,c,d,k)=>{g.fillStyle=k;g.fillRect(x+a,y+b,c,d)},K=INK,open=uoOpen();
- R(-2,h-1,w+5,4,'rgba(20,30,10,.28)');R(0,4,w,h-4,K);R(1,5,w-2,h-6,'#6b4426');
+ const R=(a,b,c,d,k)=>{g.fillStyle=k;g.fillRect(x+a,y+b,c,d)},open=uoOpen(),im=uoArt(open?'open':'shut');
+ R(-2,h-1,w+5,4,'rgba(20,30,10,.28)');if(im)g.drawImage(im,x-6,y-10);
  if(open){
-  R(3,18,w-6,20,'#33231a');for(let i=0;i<3;i++)R(5+i*22,20,14,1,'#5a3c26');R(6,21,5,6,'#d8ecf4');R(6,21,5,1,'#fff');R(w-14,21,8,9,'#f6ecd0');for(let i=0;i<3;i++)R(w-12+i*2,23,1,5,'#b3341c');
-  if(!uoAway())guestPerson(UO,x+w/2,y+33,'d',false,false);else{R(w/2-15,24,30,10,K);R(w/2-14,25,28,8,'#fff6e0');fitText('配達中',x+w/2,y+29.3,7,26,'#b3341c')}
-  /* 氷の 台に きょうの 魚 */
-  R(0,35,w,h-35,K);R(1,36,w-2,8,'#dff2fa');R(1,36,w-2,1,'#ffffff');for(let i=0;i<11;i++)R(3+i*6,38+i*5%4,2,1,'#a9d3e6');R(1,44,w-2,h-46,'#3a76b8');R(1,44,w-2,1,'#7ab0e0');for(let i=0;i<5;i++)R(6+i*13,44,1,h-46,'#2a5a94');
-  uoList().forEach((q,i)=>{const X=x+8+i*13;if(q.n)drawFish(g,X,y+40,11,FISH[q.f],1,false);R(4+i*13,45,8,4,q.n?'#ffe28a':'#b8b0a0');R(5+i*13,46.5,6,1,'#7a3a20')})
- }else{R(2,18,w-4,h-20,'#9aa8ae');for(let i=0;i<8;i++)R(2,19+i*4,w-4,1,'#76868e');R(w/2-17,28,34,11,K);R(w/2-16,29,32,9,'#fff6e0');fitText('本日おわり',x+w/2,y+33.8,6.5,30,'#3a1a0c')}
- /* 青と 白の ひさし・かんばん */
- R(-3,8,w+6,11,K);for(let i=0;i<9;i++){const a=-2+i*8,q=i%2?'#f6f6ee':'#2f6ab0';R(a,9,8,8,q);R(a+1,17,6,1,q);R(a,9,8,1,i%2?'#ffffff':'#6a9ad8')}
- R(13,-5,w-26,15,K);R(14,-4,w-28,13,'#e2b878');R(14,-4,w-28,1,'#f6dca8');R(14,8,w-28,1,'#a87440');fitText('魚屋',x+w/2,y+2.8,11,w-32,'#3a1a0c')}
+  if(!uoAway())guestPerson(UO,x+w/2,y+33,'d',false,false);else{R(w/2-15,24,30,10,INK);R(w/2-14,25,28,8,'#fff6e0');fitText('配達中',x+w/2,y+29.3,7,26,'#b3341c')}
+  if(im)g.drawImage(im,0,45,82,20,x-6,y+35,82,20);
+  uoList().forEach((q,i)=>{if(q.n)drawFish(g,x+8+i*13,y+40,11,FISH[q.f],1,false);else R(4+i*13,45,8,4,'#b8b0a0');R(5+i*13,46.5,6,1,'#7a3a20')})
+ }else fitText('本日おわり',x+w/2,y+33.8,6.5,30,'#3a1a0c');
+ fitText('魚屋',x+w/2,y+2.8,11,w-32,'#3a1a0c')}
 /* 絵は 48×48ドットの 8コマ：0 前・1 右・2 うしろ・3 あみを 上げる・4 とびこむ・5 泳ぐ・6 水面から 顔・7 おけ */
 function drawAma(a,camX,camY,front){if(Math.abs(a.y-camY-H/2)>H/2+60||(S.y>a.y)===front)return;
  const X=a.x-camX,Y=a.y-camY,p=a.ph,work=amaWork(a),D=(n,x,y,flip,cut=48)=>{if(!a.img.complete||!a.img.naturalWidth)return;g.save();g.translate(pxSnap(x),pxSnap(y));if(flip)g.scale(-1,1);g.drawImage(a.img,n*48,0,48,cut,-12,-16,24,cut/2);g.restore()},R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(pxSnap(x),pxSnap(y),w,h)};
