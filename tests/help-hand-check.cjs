@@ -15,7 +15,7 @@ const page=html.replace(end,'window.EV=s=>eval(s);'+end);
         if(${hand}&&!${idle}&&handCarry()){/* もった ものは 自分で はこぶ */const q=handGoal();if(q)go(q[0],q[1])}
         if(${hand}&&!${idle}&&!HLP.task){/* stand where the next job is, as a player would */
           const q=D.cust.find(wantsWater),c=payCust(),t=D.cust.find(v=>v.tr?.bowls&&!v.serving),d=RS.seats.find(s=>s.dirty&&s.dirty!=='wipe'&&!s.cl),k=rack();
-          if(c&&!c.serving)go(REG.mx,REG.my);else if(q)go(cupsAt().x,cupsAt().y);else if(t)go(PASS.tr[t.tr.i].x,K2);else if(d)go(d.k==='t'?d.sx:d.x,d.sy);else if(D.dirty&&k)go(k.x,k.y)}
+          if(c&&!c.serving)go(REG.mx,REG.my);else if(q)go(cupsAt().x,cupsAt().y);else if(t)go(PASS.tr[t.tr.i].x,K2);else if(d)go(d.k==='t'?d.sx:d.x,d.sy);else if(HLP.placed)go(k.x,k.y+40);else if(D.dirty&&k)go(k.x,k.y)}
         update(1/30);if(D.cust.some(c=>/まてない/.test(c.say)&&c.t<.04))lost++}
       const tally={...HLP.tally},sold=D.sold;helpOff();for(let i=0;i<30*120;i++){save.clock=10;update(1/30)}/* 1人 食べおわるのに 1分ちかく かかる */
       return {hand:${hand},lock,tally,sold,after:D.sold-sold,lost}})()`),[hand,!!idle])};
@@ -28,8 +28,8 @@ const page=html.replace(end,'window.EV=s=>eval(s);'+end);
   const one=async js=>{const p=await b.newPage();p.on('pageerror',e=>errors.push(e.message));await p.route(u=>u.hostname!=='127.0.0.1',r=>r.abort());await p.goto('http://127.0.0.1:'+server.address().port);await p.waitForFunction(()=>window.EV);
     return p.evaluate(js=>EV(`(()=>{requestAnimationFrame=()=>0;save.named=1;startGame();save.vol=0;save.intro=1;S.lying=false;S.mode='idle';save.hp=0;S.x=DIN.door.x;S.y=DIN.door.y+12;save.clock=10;enterRoom();const step=()=>{save.clock=10;while(save.stock.length<9)save.stock.push({f:save.stock.length%8,s:20});update(1/30)};${js}})()`),js)};
   const [carry,auto]=await Promise.all([
-    one(`helpOn(false);let i=0;const s=RS.seats[0];s.dirty={k:'yaki'};s.freedAt=S.t-1;D.shelf--;while(!handCarry()&&i++<900){S.x=s.x;S.y=s.sy;step()}const got=handCarry()&&HLP.task.phase==='drop';for(i=0;i<150;i++)step();const still=handCarry(),d=D.dirty,q=handGoal();S.x=q[0];S.y=q[1];for(i=0;i<40;i++)step();const put=!handCarry()&&HLP.tally.clear===1;
-      s.dirty={k:'yaki'};s.freedAt=S.t-1;D.shelf--;S.x=s.x;S.y=s.sy;i=0;while(!handCarry()&&i++<900){S.x=s.x;S.y=s.sy;step()}for(i=0;i<30*27;i++)step();return[got,still,put,!handCarry(),drawWorld()===undefined].join()`),
+    one(`helpOn(false);let i=0;const s=RS.seats[0];s.dirty={k:'yaki'};s.freedAt=S.t-1;D.shelf--;while(!handCarry()&&i++<900){S.x=s.x;S.y=s.sy;step()}const got=handCarry()&&HLP.task.phase==='drop';for(i=0;i<150;i++)step();const still=handCarry(),d=D.dirty,q=handGoal();S.x=q[0];S.y=q[1];for(i=0;i<40;i++)step();const put=!handCarry()&&HLP.tally.clear===1;/* 置いた あと 立っていても 洗わない。はなれて もどると 洗う */for(i=0;i<150;i++)step();const pile=D.dirty===1&&!HLP.task&&!HLP.tally.wash;S.y=q[1]+40;step();S.x=q[0];S.y=q[1];for(i=0;i<300;i++)step();const wash=HLP.tally.wash===1;
+      s.dirty={k:'yaki'};s.freedAt=S.t-1;D.shelf--;S.x=s.x;S.y=s.sy;i=0;while(!handCarry()&&i++<900){S.x=s.x;S.y=s.sy;step()}for(i=0;i<30*27;i++)step();return[got,still,put,pile,wash,!handCarry(),drawWorld()===undefined].join()`),
     one(`save.hp=HELP_PT[99];helpMenu();$('goHelp').click();const bad=new Set();for(let i=0;i<30*200;i++){step();for(const m of D.staff)if(m.job&&['pay','serve','water','clear','wash','order','fish'].includes(m.job.k))bad.add(m.job.k)}return[[...bad].join('+')||'none',D.sold>3].join()`)]);
-  check(carry==='true,true,true,true,true','carrying by hand: '+carry);check(auto==='none,true','Mama leaves the automatic jobs alone: '+auto);
+  check(carry==='true,true,true,true,true,true,true','carrying by hand: '+carry);check(auto==='none,true','Mama leaves the automatic jobs alone: '+auto);
   await b.close();server.close();for(const e of errors)console.log('ERR',e);console.log(bad||errors.length?'FAILED':'OK');process.exit(bad||errors.length?1:0)})();
