@@ -29,5 +29,8 @@ const page=html.replace(end,'window.EV=s=>eval(s);'+end);
       if(S.mode!=='wait'||LENS.x==null){bad.push('none');continue}seen++;const R=lensR(),k=P/DPR,near=(x,y,w,h)=>Math.hypot(Math.max(x-LENS.x,0,LENS.x-x-w),Math.max(y-LENS.y,0,LENS.y-y-h))<R;const b=$('reelBtn').getBoundingClientRect();
       if(near((S.cp.x-S.camX)*k-6,(S.cp.y-S.camY)*k-14,12,16))bad.push('float');if(near((S.x-S.camX)*k-14,(S.y-S.camY)*k-36,28,44))bad.push('hero');if(near(b.x,b.y,b.width,b.height))bad.push('button');if(LENS.x<R||LENS.x>VW-R||LENS.y<R||LENS.y>VH-R)bad.push('edge')}
       S.mode='idle';lensHud();[seen,bad.join('+')||'clear',LENS.x].join()`);check(r==='5,clear,','the float window stays clear of everything: '+r)};
-  await Promise.all([fresh(),stop(),bite(),lens()]);
+  // 竿の 力が たりない 引き合いは、いつまでも つづかないで 逃げる
+  const tie=async()=>{const p=await open();const r=await ev(p,`requestAnimationFrame=()=>0;startGame();S.lying=false;let long=0;for(let n=0;n<12;n++){const i=FISH.findIndex(f=>f.n==='コイ'),f=FISH[i];S.cp={x:S.x+100,y:S.y};S.fish=i;S.size=f.min+(f.max-f.min)*.2;S.power=.6;S.stam=100;S.ten=25;S.maxD=S.dist=60;S.run=false;S.runT=1.5;S.slack=0;setMode('fight');hitFx();let t=0;while(S.mode==='fight'&&t<200){const k=S.ten/rodS().lim;S.hold=S.hold?k<.66:k<.4;update(1/20);t+=1/20}if(S.mode==='fight')long++;S.mode='idle'}long`);
+    check(r===0,'a hopeless fight ends by itself: '+r)};
+  await Promise.all([fresh(),stop(),bite(),lens(),tie()]);
   await b.close();server.close();for(const e of errors)console.log('ERR',e);console.log(bad||errors.length?'FAILED':'OK');process.exit(bad||errors.length?1:0)})();
