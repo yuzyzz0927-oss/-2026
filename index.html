@@ -979,8 +979,8 @@ body.inroom #helpBtn[data-active="1"]{background:#834127}
 <header><h2 id="workTitle">お手伝い</h2><button id="backHelp">とじる</button></header>
 <section>
 <div id="skill"><b id="skillLv"></b><span id="skillPt"></span><i><u id="skillBar"></u></i><small id="skillNext"></small></div>
-<div class="how"><b>自分で 手伝う</b><p>会計・洗い物・配膳・下膳・お水の そばに 行ってね。おそいと ママが やってくれるよ。</p><button id="byHand">自分で 手伝う</button></div>
-<div class="how"><b>自動で 手伝う</b><p>やる しごとを えらんでね。レベルで ふえるよ。</p>
+<div class="how"><b>自分で 手伝う</b><p>会計・洗い物・配膳・下膳・お水の マークへ 行って、もった ものは 自分で はこんでね。手が 回らない ときは ママが やってくれるよ。</p><button id="byHand">自分で 手伝う</button></div>
+<div class="how"><b>自動で 手伝う</b><p>やる しごとを えらんでね。えらんだ しごとに ママは 手を 出さないよ。レベルで ふえるよ。</p>
 <div class="jobs">
 <label><input type="checkbox" id="hPay" checked><b>会計</b><span>レジでお金を受け取る</span></label>
 <label><input type="checkbox" id="hWash" checked><b>洗い物</b><span>流しで洗って、水を切る</span></label>
@@ -1477,7 +1477,7 @@ cv.addEventListener('pointerdown',e=>{au();
   if(S.joy&&!e.isPrimary&&S.mode==='idle')return;
   if(S.lying&&S.started){S.lying=false;save.intro=1;persist();return}
   if(ROOM&&!S.help&&Math.abs(e.clientX*DPR/P+S.camX-(CTR1+CTR2)/2)<13&&Math.abs(e.clientY*DPR/P+S.camY-RS.counterY)<12){helpMenu();return}
-  if(ROOM&&activeHelp())return;
+  if(ROOM&&helpLock())return;
   cv.setPointerCapture?.(e.pointerId);
   S.joy={id:e.pointerId,ox:e.clientX,oy:e.clientY,x:e.clientX,y:e.clientY,t0:e.timeStamp,used:false};
   S.trail=[{x:e.clientX,y:e.clientY,t:e.timeStamp}];
@@ -1650,7 +1650,7 @@ function update(dt){
     let vx=0,vy=0;
     if(S.joy){const dx=(S.joy.x-S.joy.ox),dy=(S.joy.y-S.joy.oy),l=Math.hypot(dx,dy);if(l>8){const mg=Math.min(1,l/55);vx=dx/l*mg;vy=dy/l*mg}}
     else{vx=(S.keys.r?1:0)-(S.keys.l?1:0);vy=(S.keys.d?1:0)-(S.keys.u?1:0);const l=Math.hypot(vx,vy);if(l){vx/=l;vy/=l}}
-    if(ROOM&&activeHelp()){vx=0;vy=0}if(vx||vy){const sp=80*staSpeed()*dt;let b;const l=Math.hypot(vx,vy);S.fx=vx/l;S.fy=vy/l;
+    if(ROOM&&helpLock()){vx=0;vy=0}if(vx||vy){const sp=80*staSpeed()*dt;let b;const l=Math.hypot(vx,vy);S.fx=vx/l;S.fy=vy/l;
       if(!(b=blocked(S.x+vx*sp,S.y)))S.x+=vx*sp;else if(b==='g')banner(`おおいわで とおれない（あと${UNLOCK-known()}しゅるい）`);
       if(!(b=blocked(S.x,S.y+vy*sp)))S.y+=vy*sp;else if(b==='g')banner(`おおいわで とおれない（あと${UNLOCK-known()}しゅるい）`);
       S.step+=dt*9*l;const si=Math.floor(S.step);if(si!==S.lastSi&&si%2===0)SFX.step();if(si!==S.lastSi&&si%2===0){S.dust=S.dust||[];S.dust.push({x:S.x-vx*4+(Math.random()-0.5)*3,y:S.y+6,t:0})}S.lastSi=si;}
@@ -3555,20 +3555,20 @@ function jobWash(m){return washJobs(m)}
 /* バイトが いるとき、ママは ちょうり場を はなれない（カウンターの 席だけ やる）。20秒 まった お客さんの ところへは 行く */
 const kitOnly=(m,c)=>m.i||D.staff.length<2||RS.seats[c.seat].k==='c'||c.pat>20;
 const WORK={
-  pay:(m,by,set,main)=>{const L=D.cust.filter(c=>c.st==='topay'||c.st==='pay').sort((a,b)=>a.q-b.q),c=L[0];if(c&&!c.serving&&(assigned('pay')?false:S.help&&!HLP.auto?c.rw>12||L.length>2:main||c.rw>5))set('pay',c,jobPay)},
-  serve:(m,by,set)=>{if(!assigned('serve'))set('serve',by(c=>c.tr&&c.tr.bowls&&(!S.help||HLP.auto||S.t-c.tr.at>10)&&kitOnly(m,c)),jobServe)},
+  pay:(m,by,set,main)=>{const L=D.cust.filter(c=>c.st==='topay'||c.st==='pay').sort((a,b)=>a.q-b.q),c=L[0];if(c&&!c.serving&&(assigned('pay')?false:S.help&&!HLP.auto?lateFor(c.rw,12)||L.length>2:main||c.rw>5))set('pay',c,jobPay)},
+  serve:(m,by,set)=>{if(!assigned('serve'))set('serve',by(c=>c.tr&&c.tr.bowls&&(!S.help||HLP.auto||lateFor(S.t-c.tr.at,10))&&kitOnly(m,c)),jobServe)},
   refill:(m,by,set)=>set('refill',by(c=>c.st==='eat'&&c.rf===1&&kitOnly(m,c)),jobRefill),/* ごはんの おかわり */
   bowls:(m,by,set)=>set('bowls',by(c=>c.tr&&c.tr.fish&&!c.tr.bowls),jobBowls),
   fish:(m,by,set)=>assigned('plate')||set('fish',by(c=>c.tr&&c.tr.set&&!c.tr.fish),jobFish),
   tray:(m,by,set)=>set('tray',freeTray()>=0&&by(c=>fireDone(c)&&!c.tr),jobTray),
   /* 注文は 手が あいた 人から 取りに いく（お客さんは よばない）。きかれたら、すわって すぐでも 答える */
   order:(m,by,set)=>assigned('order')||set('order',by(c=>['seat','menu','call'].includes(c.st)&&kitOnly(m,c)),jobOrder),
-  water:(m,by,set)=>assigned('water')||set('water',by(c=>!c.water&&!c.wtr&&(c.st==='seat'||c.st==='wait')&&(!S.help||HLP.auto||S.t-(c.sitAt??-99)>8)&&kitOnly(m,c)),jobWater),
-  cook:(m,by,set)=>set('cook',by(c=>c.st==='wait'&&(!assigned('prep')||c.prep||c.t>8)&&!c.fire&&!c.tr&&freeFire(c.dish.at)),jobCook),
-  cookU:(m,by,set)=>set('cook',by(c=>c.st==='wait'&&(!assigned('prep')||c.prep||c.t>8)&&c.pat>PATM*.5&&!c.fire&&!c.tr&&freeFire(c.dish.at)),jobCook),/* 長く まっている 人が いたら 先に つくる */
+  water:(m,by,set)=>assigned('water')||set('water',by(c=>!c.water&&!c.wtr&&(c.st==='seat'||c.st==='wait')&&(!S.help||HLP.auto||lateFor(S.t-(c.sitAt??-99),8))&&kitOnly(m,c)),jobWater),
+  cook:(m,by,set)=>set('cook',by(c=>c.st==='wait'&&(!assigned('prep')||c.prep)&&!c.fire&&!c.tr&&freeFire(c.dish.at)),jobCook),
+  cookU:(m,by,set)=>set('cook',by(c=>c.st==='wait'&&(!assigned('prep')||c.prep)&&c.pat>PATM*.5&&!c.fire&&!c.tr&&freeFire(c.dish.at)),jobCook),/* 長く まっている 人が いたら 先に つくる */
   clearW:(m,by,set)=>{if(D.cust.some(c=>c.st==='bench'))WORK.clear(m,by,set)},/* まっている人が いたら 先に かたづける */
-  clear:(m,by,set)=>{if(assigned('clear'))return;const i=RS.seats.findIndex((s,i)=>s.dirty&&!s.cl&&S.t-(s.freedAt??-1)>(S.help&&!HLP.auto?12:.42)&&kitOnly(m,{seat:i}));if(i>=0)set('clear',null,m=>jobClear(m,i))},
-  wash:(m,by,set)=>{if(!assigned('wash')&&!(S.help&&!HLP.auto&&D.dirty<6&&D.shelf>3)&&/* 自分で 動く ときは 6組 たまるか、つかえる 食器が 少なく なるまで のこして おく */HLP.task?.kind!=='wash'&&D.dirty>0&&!D.staff.some(o=>o.job&&o.job.k==='wash'))set('wash',null,jobWash)}};
+  clear:(m,by,set)=>{if(assigned('clear'))return;const i=RS.seats.findIndex((s,i)=>s.dirty&&!s.cl&&(S.help&&!HLP.auto?lateFor(S.t-(s.freedAt??-1),12):S.t-(s.freedAt??-1)>.42)&&kitOnly(m,{seat:i}));if(i>=0)set('clear',null,m=>jobClear(m,i))},
+  wash:(m,by,set)=>{if(!assigned('wash')&&!(S.help&&!HLP.auto&&D.dirty<(handJobs().length>3?3:6)&&D.shelf>3)&&/* 自分で 動く ときは 6組 たまるか、つかえる 食器が 少なく なるまで のこして おく */HLP.task?.kind!=='wash'&&D.dirty>0&&!D.staff.some(o=>o.job&&o.job.k==='wash'))set('wash',null,jobWash)}};
 const ROLE={solo:'pay serve refill bowls fish tray cookU order water clearW cook clear wash',/* ママ ひとり */
   cook:'fish tray cook bowls serve refill pay order water clearW clear wash',/* ママ（バイトが いるとき）：料理と 配膳台 */
   hall:'pay serve refill order water clearW clear wash bowls tray fish cook',/* バイト1：配膳・注文・お会計 */
@@ -4443,7 +4443,7 @@ function hireShift(m,dt){const off=(save.clock>=CLOSE_H||save.clock<6.75)&&!D.cu
  if(goTo(m,RS.door.x,RS.door.y-4,62,dt)){m.home=true;m.bye=false;m.walk=false;m.sayT=0}return true}
 function workerTick(m,dt0){if(m.i&&hireShift(m,dt0)){if(m.sayT>0)m.sayT-=dt0;return}const dt=dt0*(1+0.04*(shopLv()-1));if(m.sayT>0)m.sayT-=dt0;
   if(!m.job){const by=f=>D.cust.filter(c=>!c.serving&&f(c)).sort((a,b)=>(b.pat||0)-(a.pat||0))[0],set=(k,c,f)=>{if(c===undefined||c===false)return;if(c)c.serving=true;m.job={k,c,steps:f(m,c),i:0};m.t=0;m.on=false},ro=roleOf(m);
-    for(const k of ROLE[ro]){WORK[k](m,by,set,ro==='solo'||ro==='hall');if(m.job)break}
+    for(const k of ROLE[ro]){WORK[k](m,by,set,ro==='solo'||ro==='hall');if(m.job){if(m===D.mom)momCover(k);break}}
     if(!m.job&&!assigned('wash')&&canPutAway())set('restock',null,restockJobs);
     if(!m.job&&m===D.mom){MH.wait=(MH.wait||0)+dt;if(MH.wait<.8){m.walk=false;return}if(goTo(m,CHAIR.x,CHAIR.y,62,dt)){m.dir='d';MH.sit=true}else MH.sit=false;return}if(m===D.mom){MH.wait=0;MH.sit=false}if(!m.job){if(goTo(m,Math.max(T+10,Math.min(XR-12,PASS.x+IDLE[m.i])),K2,62,dt))m.dir='d';return}}
   const j=m.job;while(!m.on&&!m.walk&&j.steps[j.i].skip&&j.steps[j.i].skip())j.i++;const q=j.steps[j.i];let X=null,Y=K2;
@@ -4497,6 +4497,35 @@ function helpSkill(){
 }
 const assigned=k=>!!(ROOM&&S.help&&HLP.auto&&HLP[k]);
 const activeHelp=()=>!!(S.help&&(HLP.auto||HLP.task));
+const HAND_TO=['drop','bring','carryCup'],handCarry=()=>!!(S.help&&!HLP.auto&&HAND_TO.includes(HLP.task?.phase)),helpLock=()=>activeHelp()&&!handCarry();/* handCarry＝もって 自分で あるいている、helpLock＝かってに 動く ので 操作できない */
+const HOLD_MAX=25;/* もったまま この びょう数 たつと ママが うけとる */
+/* 自分で 手伝う ときに できる しごと：[しごと, 立つ ところ x, y, みじかい ことば]。いそぐ ものが 先 */
+function handJobs(){
+ const L=[],p=payCust(),sink=rack();
+ if(p&&!p.serving)L.push(['pay',REG.mx,REG.my,'お会計']);
+ for(const c of D.cust.filter(c=>c.tr?.bowls&&!c.serving).sort((a,b)=>(a.tr.at||0)-(b.tr.at||0)))L.push(['serve',PASS.tr[c.tr.i].x,K2,'はこぶ']);
+ const thirsty=D.cust.filter(wantsWater).length;if(thirsty)L.push(['water',cupsAt().x,cupsAt().y,'お水',thirsty]);
+ RS.seats.forEach(s=>{if(s.dirty?.k&&!s.cl)L.push(['clear',s.k==='t'?s.sx:s.x,s.k==='c'&&S.y>RS.counterY?RS.counterY+33.6:s.sy,'さげる'])});
+ if(D.dirty>0&&sink&&!D.staff.some(m=>m.job?.k==='wash'))L.push(['wash',sink.x,sink.y,'あらう',D.dirty]);
+ return L
+}
+/* もっている ものを とどける ところ */
+function handGoal(){
+ const a=HLP.task;if(!handCarry())return null;
+ if(a.phase==='drop'){const e=rack();return[e.x,e.y,'ながしへ']}
+ if(a.c.seat==null)return null;
+ return[...seatAt(a.c)(),'ここへ']
+}
+/* ママの カバー：しごとが たまっている ほど 早く 手を 出す。自動の ときは 手を 出さない */
+const lateFor=(t,base)=>{const n=handJobs().length+(HLP.task?1:0);return t>base*(n>=4?.35:n===3?.55:1)};
+let coverAt=-99;
+function momCover(k){if(S.help&&!HLP.auto&&['pay','serve','water','clear','wash'].includes(k)&&S.t-coverAt>9){coverAt=S.t;momSay('ここは まかせて！',1.5)}}
+function handOver(a){
+ if(a.phase==='drop'){for(const _ of a.stack||[]){D.dirty++;HLP.tally.clear++;helpPt()}D.dirty++;HLP.tally.clear++;helpPt();trayTap()}
+ else if(a.phase==='carryCup')a.c.wtr=false;
+ else{const free=i=>!D.cust.some(c=>c.tr&&c.tr.i===i),i=free(a.meal.i)?a.meal.i:PASS.tr.findIndex((q,i)=>free(i));if(i<0)return false;a.c.tr={...a.meal,i,at:-99};a.c.serving=false}
+ HLP.task=null;HLP.walk=false;HLP.goal=null;coverAt=S.t;momSay('それ、もらうね！',1.6);return true
+}
 const sinkTaken=()=>HLP.task?.station;
 const rack=()=>ST.sink[0];
 const totals=()=>HELP_JOB.filter(h=>canDo(h.k)||HLP.tally[h.k]).map(h=>duties[h.k]+' '+HLP.tally[h.k]).join('　');
@@ -4570,8 +4599,10 @@ function showHelpUI(){
 function helperLabel(){
  const a=HLP.task;
  if(a?.kind==='return')return '食器を戻す';
+ if(handCarry())return a.phase==='drop'?'お皿を 流しへ':a.phase==='bring'?'料理を お客さんへ':'お水を お客さんへ';
  if(a)return ({wipe:'台拭き',drop:'流しへ',scrub:'洗い物',settle:'会計',collect:'下膳'})[a.phase]||duties[a.kind];
- return HLP.auto?'自動・待機中':'自分で操作'
+ if(HLP.auto)return '自動・待機中';
+ const j=handJobs()[0];return j?'つぎ：'+duties[j[0]]:'自分で 手伝い中'
 }
 function nextDirty(auto,far){
   const list=[];
@@ -4677,7 +4708,14 @@ function helpTick(dt){
   }
   w.task=next;w.goal=null;w.parking=false;next.t=0
  }
- const a=w.task,phase=a.phase;
+ const a=w.task,phase=a.phase,hand=handCarry();
+ if(hand){
+  w.walk=!!(S.keys.u||S.keys.d||S.keys.l||S.keys.r||S.joy&&Math.hypot(S.joy.x-S.joy.ox,S.joy.y-S.joy.oy)>8);
+  if((a.held=(a.held||0)+dt)>HOLD_MAX&&handOver(a))return;
+  /* 重ねて もてる レベルなら、もったまま つぎの 席へ 行くと いっしょに さげる */
+  if(phase==='drop'&&(a.stack?.length||0)+1<helpHold()){const more=nextDirty(false);if(more){(a.stack=a.stack||[]).push(a.carry);a.carry=null;w.goal=null;a.held=0;Object.assign(a,more);return}}
+ }
+ const reach=(x,y,r,load)=>hand?Math.hypot(S.x-x,S.y-y)<r:helperMove(x,y,dt,load);
  const begin=(p,d,fx=0,fy=1)=>{a.phase=p;a.dur=d*helpAll();a.t=0;S.fx=fx;S.fy=fy;w.walk=false;w.goal=null};
  const complete=()=>{w.tally[a.kind]++;helpPt();w.task=null;w.goal=null;w.walk=false};
  if(a.kind==='return'){
@@ -4767,12 +4805,12 @@ function helpTick(dt){
  if(phase==='carryCup'){
   /* ちゅうもんを きいている ママと かさならない ように、コップを おく がわに 立つ */
   const [x0,y]=seatAt(a.c)(),x=roomBlocked(x0-13,y)?x0+13:x0-13;
-  if(helperMove(x,y,dt))begin('giveCup',helpSec('water')*.45,0,1);
+  if(hand?reach(x0,y,17):helperMove(x,y,dt))begin('giveCup',helpSec('water')*.45,0,1);
   return
  }
  if(phase==='bring'){
   const [x,y]=seatAt(a.c)();
-  if(helperMove(x,y,dt,true))begin('give',helpSec('serve')*.6,0,1);
+  if(reach(x,y,15,true))begin('give',helpSec('serve')*.6,0,1);
   return
  }
  if(phase==='table'){
@@ -4782,8 +4820,9 @@ function helpTick(dt){
  if(phase==='sink'||phase==='drop'){
   const e=rack();
   if(D.staff.some(m=>m.slot===e.id))return;
+  if(!hand)a.station=e.id;
+  if(!reach(e.x,e.y,19,!!a.carry))return;
   a.station=e.id;
-  if(!helperMove(e.x,e.y,dt,!!a.carry))return;
   if(phase==='drop')begin('unload',.58,0,-1);else begin('scrub',helpSec('wash'),0,-1);
   return
  }
@@ -4825,7 +4864,7 @@ function helpTick(dt){
   if(a.t>=a.dur)begin('wipe',helpSec('clear')*.44,0,a.hall?-1:1)
  }else if(phase==='wipe'&&a.t>=a.dur){
   const s=RS.seats[a.index];s.dirty=null;s.cl=false;a.reserved=false;a.phase='drop';a.t=0;
-  const more=(a.stack?.length||0)+1<helpHold()&&nextDirty(w.auto,true);
+  const more=w.auto&&(a.stack?.length||0)+1<helpHold()&&nextDirty(true,true);
   if(more){(a.stack=a.stack||[]).push(a.carry);a.carry=null;w.goal=null;Object.assign(a,more)}
  }else if(phase==='unload'&&a.t>=a.dur){
   for(const _ of a.stack||[]){D.dirty++;w.tally.clear++;helpPt()}
@@ -6371,6 +6410,7 @@ function drawRoom(){
   for(const c of IN){const bx=ox+c.x,by=oy+c.y-24;
     if(c.st==='wait'&&!c.tr?.bowls&&!D.staff.some(m=>m.job?.k==='serve'&&m.job.c===c)&&!(HLP.task?.kind==='serve'&&HLP.task.c===c)){g.fillStyle=INK;g.fillRect(bx-10,by-6.5,20,13);g.fillRect(bx-1,by+6.5,2.5,2.5);g.fillStyle='#fffaf0';g.fillRect(bx-9.5,by-6,19,12);g.fillRect(bx-.5,by+5.5,1.5,2);g.save();g.translate(bx,by-1);if(newArt){kitchenFish(FISH[c.want.f],14)}else drawFish(g,0,0,14,FISH[c.want.f],1,false);g.restore();if(c.want.om){g.fillStyle=INK;g.fillRect(bx+5.5,by-10,8,8);g.fillStyle='#d8402c';g.fillRect(bx+6,by-9.5,7,7);tx('大',c.x+9.5,c.y-24-5.8,6,'#fffaf0')}
       const k=Math.min(1,c.pat/PATM);g.fillStyle='#d8ceb8';g.fillRect(bx-8,by+3.5,16,1.5);g.fillStyle=k>0.7?'#e8402a':'#4ac06a';g.fillRect(bx-8,by+3.5,16*(1-k),1.5)}
+    if(S.help&&wantsWater(c))waterMark(bx+(c.st==='wait'?17:12),by+(c.st==='wait'?0:4));
     if((c.st==='seat'||c.st==='wait')&&c.pat>PATM*.6&&!c.serving&&!c.fire&&!c.tr&&Math.sin(S.t*9)>0)tx('；',c.x+8,c.y-10,7,'#8ad0ff');
     if(c.st==='out'&&c.mood===2)tx('♥',c.x,c.y-17,7,'#ff5a90');
     if(c.st==='out'&&c.mood===0)tx('…',c.x,c.y-17,7,'#3a6ac0')}
@@ -6380,7 +6420,8 @@ function drawRoom(){
   /* お手伝い：入口の ふだ・レジの めじるし・お会計の ゲージ */
   if(!S.help){const x=(CTR1+CTR2)/2,y=RS.counterY+2+Math.sin(S.t*3);R(x-9.5,y-4.5,19,9,INK);R(x-9,y-4,18,8,'#3e8a6a');tx('手伝う',x,y+.3,5.6,'#fffaf0')}
   else if(S.pay){}
-  else if(!S.pay&&payCust()){const y=REG.my+Math.sin(S.t*6)*2;tx('▼',REG.mx,y-4,10,'#ffd45a');tx('お会計',REG.mx,y-13,7,'#7a2a10')}
+  else if(!HLP.auto)handGuide(ox,oy,tx);
+  else if(!S.pay&&payCust()&&!HLP.pay){const y=REG.my+Math.sin(S.t*6)*2;tx('▼',REG.mx,y-4,10,'#ffd45a');tx('お会計',REG.mx,y-13,7,'#7a2a10')}
   if(S.sayT>0&&S.say)bub(S.say,S.x,S.y-18);
   /* ふきだし */
   for(const c of IN)if(c.st==='eat'&&c.rf===1&&!(c.sayT>0)){const x=ox+c.x,y=oy+c.y-31+Math.sin(S.t*4)*.8;g.fillStyle=INK;g.fillRect(x-7.5,y-6.5,15,12);g.fillRect(x-1,y+5.5,2.5,2.5);g.fillStyle='#fffaf0';g.fillRect(x-7,y-6,14,11);g.imageSmoothingEnabled=false;g.drawImage(diningBowl('rice',0),x-5.4,y-4.6,10.8,9)}
@@ -6390,6 +6431,21 @@ function drawRoom(){
   if(newArt)mealWindow(mealSubject(IN),ox,oy);
   if(S.grow>0){S.grow-=1/50;g.fillStyle=`rgba(255,246,220,${Math.max(0,S.grow)})`;g.fillRect(0,0,W,H)}
 }
+/* 水が まだの お客さん：しずくの マーク */
+function waterMark(x,y){y+=Math.sin(S.t*4+x)*.7;const R=(a,b,w,h,c)=>{g.fillStyle=c;g.fillRect(pxSnap(x+a),pxSnap(y+b),w,h)};
+ R(-5.5,-6,11,12,INK);R(-5,-5.5,10,11,'#fffaf0');R(-.5,-4.5,1,1,'#2a7ad0');R(-1,-3.5,2,1.5,'#2a7ad0');R(-2,-2,4,1.5,'#3a96ea');R(-2.5,-.5,5,3,'#3a96ea');R(-2,2.5,4,1,'#2a7ad0');R(-1.5,0,1,1.5,'#d8f2ff')}
+/* 小さい ガイド：ゆかの わっか＝立つ ところ、ふだ＝する こと。いちばん いそぐ ものだけ 明るく */
+function handGuide(ox,oy,tx){
+ const goal=handGoal(),a=HLP.task;if(a&&!goal)return;
+ const one=(x,y,t,main,n)=>{const h=Math.sin(S.t*5+x)*1.1,X=ox+x,Y=oy+y;g.globalAlpha=main?1:.72;
+  g.strokeStyle=INK;g.lineWidth=2;g.beginPath();g.ellipse(X,Y+6.5,8+h*.5,3.6+h*.2,0,0,7);g.stroke();g.strokeStyle=main?'#ffd45a':'#fffaf0';g.lineWidth=1;g.stroke();
+  const s=t+(n>1?' '+n:''),w=s.length*5+(n>1?-2:0)+5,q=y-13+h;g.fillStyle=INK;g.fillRect(X-w/2-.5,oy+q-4.5,w+1,9);g.fillRect(X-2,oy+q+4,4,2.5);g.fillStyle=main?'#ffd45a':'#fffaf0';g.fillRect(X-w/2,oy+q-4,w,8);g.fillRect(X-1,oy+q+4,2,1.5);tx(s,x,q+.3,5,'#2a1d12');g.globalAlpha=1};
+ const L=goal?[[0,...goal]]:handJobs(),seen=new Set();
+ const near=L.filter(j=>{const k=Math.round(j[1]/12)+','+Math.round(j[2]/12);return seen.has(k)?false:seen.add(k)});
+ for(let i=near.length-1;i>=0;i--)one(near[i][1],near[i][2],near[i][3],i===0,near[i][4]);
+ /* 主人公の そばの 小さい やじるし：いちばん いそぐ ところへ */
+ const j=near[0];if(!j)return;const dx=j[1]-S.x,dy=j[2]-S.y,d=Math.hypot(dx,dy);if(d<26)return;const k=15+Math.sin(S.t*6)*1.2;
+ g.save();g.translate(ox+S.x+dx/d*k,oy+S.y+dy/d*k);g.rotate(Math.atan2(dy,dx));for(const[z,c]of[[4.6,INK],[3,'#ffd45a']]){g.fillStyle=c;g.beginPath();g.moveTo(z,0);g.lineTo(-z*.7,-z*.85);g.lineTo(-z*.7,z*.85);g.fill()}g.restore()}
 function dinerHud(){keiUI();g.save();if(ROOM||HOUSE)g.translate(Math.max(0,(VW-480)/2),0);if(!S.started)return;const items=[`${bagWord()==='ビク'?'ビク':'箱'} ${save.biku.length}/${bikuCap()}`,`${save.m.toLocaleString()}円`];
   g.font='15px DotGothic16, sans-serif';g.textBaseline='middle';let x=10;const y=VH-54-SAFE_B;
   items.forEach((t,i)=>{const w=g.measureText(t).width+20;const full=i===0&&save.biku.length>=bikuCap()&&Math.sin(S.t*8)>0;win(x,y,w,26);if(full){g.fillStyle='#c0392b';g.fillRect(x,y,w,26)}g.fillStyle='#f6ecd0';g.fillText(t,x+10,y+13);x+=w+14});
