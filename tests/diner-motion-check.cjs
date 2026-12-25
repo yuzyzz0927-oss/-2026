@@ -17,7 +17,7 @@ const check=(ok,msg)=>{if(!ok){failed=true;console.log('NG',msg)}};
   const serve=async([level,hire])=>{const p=await open();const r=await ev(p,`(()=>{
     requestAnimationFrame=()=>0;save.named=1;startGame();save.vol=0;SEAT_STEPS=SHOP.length;save.shop=level=${level};save.hire=${hire};save.fire=2;save.prep=1;save.stock=Array.from({length:40},(_,i)=>({f:i%8,s:20}));
     layout();staffSet();D.spawnT=0;let lost=0,bad=0,i=0;const sold=D.sold,seats=new Set();
-    for(;i<72000;i++){S.t+=1/30;save.clock=10;dinerTick(1/30);carTick(1/30);
+    for(;i<84000;i++){/* 3席 40食は ふつう 2350〜2430びょう。おかわりで ゆれるので 2800びょうまで */ S.t+=1/30;save.clock=10;dinerTick(1/30);carTick(1/30);
       const d=dishCounts();if(d.used<0||Object.values(d).some(v=>v<0||v>TABLEWARE))lost++;
       for(const c of D.cust){if(!Number.isFinite(c.x+c.y))bad++;if(c.st==='eat')seats.add(c.seat)}
       if(!save.stock.length&&!D.cust.length&&D.staff.every(m=>!m.job))break}

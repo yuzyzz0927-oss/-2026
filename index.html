@@ -1635,7 +1635,10 @@ function update(dt){
   if(S.stop>0){S.stop-=dt;return}
   S.t+=dt;S.bT-=dt;S.zbT-=dt;if(S.flee)S.flee.t+=dt;
   {const foc=S.cp&&(S.mode==='wait'||S.mode==='fight'||S.mode==='fly'||(S.mode==='msg'&&S.after==='wait'));
-   const tx=foc?S.x*0.45+S.cp.x*0.55:S.x,ty=foc?S.y*0.45+S.cp.y*0.55:S.y;
+   const[bx,by]=S.mode==='fight'&&foc?fishBase():foc?[S.cp.x,S.cp.y]:[0,0];/* ファイト中は 魚の いまの 場所。まくと 主人公も 入ってくる */
+   let tx=foc?S.x*0.45+bx*0.55:S.x,ty=foc?S.y*0.45+by*0.55:S.y;
+   if(foc){const u=DPR/P,top=(fightPanelY+Math.min(420,VW-12)*.296+(rodNow().waza?26:0))*u,low=70*u,fit=(c,p,size,a,b)=>Math.max(p-size/2+b,Math.min(p+size/2-a,c));
+    tx=fit(fit(tx,S.x,W,22,22),bx,W,10,10);ty=fit(fit(ty,S.y,H,top+24,low+12),by,H,top+8,low+6)}
    if(S.cx==null){S.cx=tx;S.cy=ty}
    const marginX=foc?0:W*0.13,marginY=foc?0:H*0.12;
    const follow=Math.min(1,dt*(foc?3:8));
