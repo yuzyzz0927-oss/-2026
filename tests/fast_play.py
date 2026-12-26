@@ -2,9 +2,10 @@
 Requires pip install playwright and playwright install chromium, or set
 CHROMIUM to an installed executable. Only a private browser copy is modified.
 Simulation skips rendering, story, walking to the tank and card dialogs.
-Each round uses a seeded random stream starting after the game has loaded.
+Set FIRST_SEED to replay a specific round. Each round uses a seeded random stream starting after the game has loaded.
 """
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import os, json, sys
 from playwright.sync_api import sync_playwright
 
@@ -51,7 +52,7 @@ window.trial=(seed)=>{
   attempts++;cast(1,0,.47);
   check(S.mode==='fly','cast '+S.mode);
   let hooked=false,landed=false;
-  for(let i=0;i<30*150;i++){
+  for(let i=0;i<30*600;i++){
    tick();seconds+=1/30;
    if(S.mode==='wait'&&S.tg&&S.wt>=S.biteAt+.24){
     waits.push(S.wt);hooked=strike();if(hooked)hits++;
@@ -63,8 +64,7 @@ window.trial=(seed)=>{
   }
   S.hold=false;
   if(S.mode==='msg')for(let i=0;i<150&&S.mode==='msg';i++)tick();
-  if(S.mode==='wait'){fail.push('timeout');release();setMode('idle')}
-  check(S.mode==='idle','stuck '+S.mode);
+  check(S.mode==='idle','600s test limit, cast '+attempts+', mode '+S.mode+', wait '+S.wt);
   if(landed){catches++;if(catches>bikuCap())full++}
   check(count()===start+catches&&save.biku.length===Math.min(catches,bikuCap()),'catch accounting');
   $('modal').classList.remove('show');M.id='';
@@ -85,15 +85,20 @@ marker='ui();setMode(\'idle\');last=performance.now();requestAnimationFrame(loop
 html=Path('index.html').read_text()
 assert html.count(marker)==1
 body=html.replace(marker,marker.split('requestAnimationFrame')[0]+hook).encode()
-with sync_playwright() as pw:
+with TemporaryDirectory() as directory, sync_playwright() as pw:
+    # Avoid sending the full embedded artwork over Playwright for each round.
+    copy=Path(directory)/'trial.html'
+    copy.write_bytes(body)
     exe=os.getenv('CHROMIUM')
     browser=pw.chromium.launch(**({'executable_path':exe} if exe else {}))
     errors=[]
-    for seed in range(0,int(sys.argv[1] if len(sys.argv)>1 else 10)+1):
+    first=int(os.getenv('FIRST_SEED','1'))
+    rounds=int(sys.argv[1]) if len(sys.argv)>1 else 10
+    for seed in [0,*range(first,first+rounds)]:
         page=browser.new_page(viewport={'width':375,'height':812},has_touch=True,is_mobile=True)
         page.on('pageerror',lambda error:errors.append(str(error)))
-        page.route('**/*',lambda r:r.fulfill(body=body,content_type='text/html') if r.request.url=='http://localhost/' else r.abort())
-        page.goto('http://localhost/')
+        page.route('**/*',lambda r:r.continue_() if r.request.url==copy.as_uri() else r.abort())
+        page.goto(copy.as_uri())
         page.wait_for_function('typeof window.trial==="function"',timeout=10000)
         if seed == 0:
             result=page.evaluate('edges()')
