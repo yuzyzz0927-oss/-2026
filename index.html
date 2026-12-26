@@ -219,7 +219,7 @@ body:has(#modal.show) #chapCard{visibility:hidden}
 <style>
 #cv{position:fixed;inset:0;width:100%;height:100vh;height:100svh;display:block;touch-action:none;image-rendering:pixelated}
 .vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 48%,transparent 62%,rgba(8,24,14,.22))}
-body.inroom .top{visibility:hidden}
+body.inroom .top,body:not(.play) .top{visibility:hidden}/* タイトルでは 上の ボタンを 出さない（startGame で play） */
 .top{position:fixed;left:0;right:0;top:0;display:flex;gap:6px;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 8px) 0 calc(env(safe-area-inset-left) + 8px);pointer-events:none}
 .top>*{pointer-events:auto}.top .btn{flex:none}
 #sta{flex:0 1 200px;min-width:80px;height:44px;box-sizing:border-box;display:flex;align-items:center;gap:7px;padding:0 8px;pointer-events:none}
@@ -1771,7 +1771,7 @@ addEventListener('blur',()=>{S.keys={};S.joy=null;S.hold=false});
 /* 糸が出ている時に すぐ しまう（待ちを やめて 歩ける状態へ。ファイト中は出さない） */
 $('reelBtn').addEventListener('pointerdown',e=>e.stopPropagation());
 $('reelBtn').onclick=e=>{e.stopPropagation();if(S.mode==='wait'||S.mode==='fly'||(S.mode==='msg'&&S.after==='wait')){release();S.nib=[];S.biteAt=Infinity;S.after='idle';setMode('idle');SFX.reel&&SFX.reel()}};
-function startGame(){if(S.started)return;au();stEnd(true);chapLater=1.2;S.started=true;$('fixBtn').hidden=false;$('pad').hidden=true;$('title').style.display='none';S.zone=-1;if(TEST_BIKU)testBiku()}
+function startGame(){if(S.started)return;au();stEnd(true);chapLater=1.2;S.started=true;document.body.classList.add('play');$('fixBtn').hidden=false;$('pad').hidden=true;$('title').style.display='none';S.zone=-1;if(TEST_BIKU)testBiku()}
 const fullPlay=$('fullPlay');
 const isStandalone=()=>navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
 fullPlay.addEventListener('click',async()=>{
