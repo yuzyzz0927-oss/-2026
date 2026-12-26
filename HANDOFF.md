@@ -459,3 +459,8 @@
 - 泡は `soapBubbles()`（流しから 飛んで はじける）と、`washSink()` の 白い もりあがり。前の 水しぶきは やめた。
 - 洗う とき、主人公は 流しの すぐ 前まで よる（`familyPlayer` の `shift` 16）。
 - `tests/wash-check.cjs` は 直す前から ときどき NG に なる（らんすう）。
+
+## トップ画面の 絵と 2つの ボタン（2026-12-26 ゆず）
+- 絵は ゆずが 作った もの。元は `assets/title/title_original.png`。絵の「はじめる」を 消して 下に のばした `title_bg.webp` と、その ボタンから 作った 板 `plate_yellow.png`・`plate_cream.png` を、`python3 assets/title/build_title.py` で index.html（`#titleArt`）に 入れる。
+- 「セーブから遊ぶ」＝記録を えらぶ（なければ セーブの 文字を はる 画面）。「初めから遊ぶ」＝あいている 記録で はじめる。3つとも いっぱいなら 何も 消さずに 知らせる。作りは `K.boot` の `draw`・`fresh`。
+- いちばん下の 64px＋セーフエリアは、アプリ版の「このアプリについて」の 場所なので あけて おく。
