@@ -464,3 +464,4 @@
 - 絵は ゆずが 作った もの。元は `assets/title/title_original.png`。絵の「はじめる」を 消して 下に のばした `title_bg.webp` と、その ボタンから 作った 板 `plate_yellow.png`・`plate_cream.png` を、`python3 assets/title/build_title.py` で index.html（`#titleArt`）に 入れる。
 - 「セーブから遊ぶ」＝記録を えらぶ（なければ セーブの 文字を はる 画面）。「初めから遊ぶ」＝あいている 記録で はじめる。3つとも いっぱいなら 何も 消さずに 知らせる。作りは `K.boot` の `draw`・`fresh`。
 - いちばん下の 64px＋セーフエリアは、アプリ版の「このアプリについて」の 場所なので あけて おく。
+- 「セーブの 文字」は、ゆずが 2026-12-26 に「消しちゃっていい」（友達の ページも）。`KIROKU` の `moji:false` で どこにも 出ない。読む しくみは 残して あるので、もし 前に コピーした 文字で もどしたい ときは `moji:true` に すれば 使える。
