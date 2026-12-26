@@ -44,7 +44,7 @@ jobs:
           xcrun simctl boot "$udid"; xcrun simctl bootstatus "$udid" -b
           xcrun simctl install "$udid" build/sim/Build/Products/Debug-iphonesimulator/Tsurimonogatari.app
           mkdir -p shots
-          # ひかえだけがある状態で起動 → 「セーブの 文字で つづける」が出れば、もどせている（記録がないと出ない）
+          # ひかえだけがある状態で起動 → 物語ではなくトップ画面が出れば、もどせている（記録がないと物語から始まる）
           dir="$(xcrun simctl get_app_container "$udid" $id data)/Library/Application Support"
           mkdir -p "$dir"
           echo '{"nushi-save":"{\"c\":{\"ウグイ\":{\"d\":\"2026/12/23\",\"max\":20,\"n\":1,\"bt\":1,\"rk\":[1]}}}"}' > "$dir/save.json"
@@ -54,7 +54,7 @@ jobs:
           xcrun simctl spawn "$udid" launchctl list | grep tsurimonogatari
           swift ios/scripts/read_screen.swift shots/title.png | tee shots/title.txt
           grep -q 'このアプリについて' shots/title.txt   # タイトルが出ている
-          grep -qE '文字で ?つづける' shots/title.txt       # ひかえのセーブが もどっている（記録が ないと この行は 出ない）
+          ! grep -qE 'とばす|閉店' shots/title.txt || exit 1   # 物語が出ていたら、ひかえのセーブが もどっていない
       - uses: actions/upload-artifact@v6
         if: always()
         with:
