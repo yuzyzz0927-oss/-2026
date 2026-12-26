@@ -280,6 +280,7 @@ body.inroom .top #sta{visibility:visible}
 <button class="btn win" id="uoBtn" hidden>魚屋で 買う</button>
 <button class="btn win" id="homeBtn" hidden>リフォーム</button>
 <button class="btn win" id="sleepBtn" hidden>ねる</button>
+<button class="btn win" id="menuBtn" aria-expanded="false" hidden>メニュー</button>
 <button class="btn win" id="phoneBtn" aria-label="携帯" hidden><canvas id="phoneIc" width="60" height="78"></canvas></button>
 <div id="phone" hidden><canvas id="phoneCv" width="480" height="960" role="img" aria-label="携帯電話"></canvas></div>
 <style>
@@ -1005,6 +1006,13 @@ body{background:#231a13}
 #chores,#chores *,body.inroom #helpBtn{font-family:DotGothic16,sans-serif}
 body.inroom #homeBtn,body.inroom #keiBtn,body.inroom #helpBtn{bottom:calc(65px + env(safe-area-inset-bottom,0px))}
 body.inroom #homeBtn,body.inroom #keiBtn{right:max(10px,calc(50% - 230px))}body.inroom #helpBtn{left:max(10px,calc(50% - 230px))}
+/* 食堂の 中：経営・セーブ・携帯は 下の「メニュー」に まとめる。おすと 上に 横ならび。電話が 鳴ったら 携帯だけ 出る */
+#menuBtn{position:fixed;right:max(10px,calc(50% - 230px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:5;width:70px;padding:5px 0;font-size:14px}#menuBtn[hidden]{display:none}#menuBtn[aria-expanded="true"]{border-color:#ffd45a;color:#ffd45a}
+#menuBtn.dot::after{content:'';position:absolute;right:-5px;top:-5px;width:12px;height:12px;border-radius:50%;background:#e0402c;border:2px solid #fff6e0}
+body.inshop{--mr:max(10px,calc(50% - 230px))}
+body.inshop #saveBtn,body.inshop #keiBtn,body.inshop #phoneBtn{bottom:calc(74px + env(safe-area-inset-bottom,0px));right:var(--mr);box-sizing:border-box;width:70px;height:52px;padding:0;font-size:15px;z-index:5}
+body.inshop #keiBtn{right:calc(var(--mr) + 80px)}body.inshop.mopen #phoneBtn{right:calc(var(--mr) + 160px)}
+body.inshop:not(.mopen) #saveBtn,body.inshop:not(.mopen) #keiBtn,body.inshop:not(.mopen) #phoneBtn:not(.ring){display:none}
 </style>
 <style>
 </style>
@@ -1820,7 +1828,7 @@ function blocked(x,y){if(ROOM)return roomBlocked(x,y)?'H':null;if(HOUSE)return h
 let FISH_PACE=.35;const clockPace=()=>$('modal').classList.contains('show')&&!autoRun()?0:S.mode==='idle'?1:FISH_PACE;
 function update(dt){
   if(AC?.state==='running'){ambTick(dt);musTick()}
-  if(S.started){save.clock+=dt/(isOpen()?60:30)*clockPace();/* 営業中は 1時間＝60びょう */if(save.clock>=24){save.clock-=24;save.day=(save.day||1)+1}if(S.cday!==save.day){if(S.cday&&window.claude&&KIROKU.where!=='account')toast('とじる まえに、右下の「セーブ」で 文字を コピーしてね');S.cday=save.day}const d=todOf(save.clock);if(d!==S.tod){if(S.tod!=null)toast(`${TODN[d]}に なった`);S.tod=d;$('tod').textContent=TODN[d];persist()}}
+  if(S.started){save.clock+=dt/(isOpen()?60:30)*clockPace();/* 営業中は 1時間＝60びょう */if(save.clock>=24){save.clock-=24;save.day=(save.day||1)+1}if(S.cday!==save.day){if(S.cday&&window.claude&&KIROKU.where!=='account')toast('とじる まえに、「セーブ」で 文字を コピーしてね');S.cday=save.day}const d=todOf(save.clock);if(d!==S.tod){if(S.tod!=null)toast(`${TODN[d]}に なった`);S.tod=d;$('tod').textContent=TODN[d];persist()}}
   phoneTick(dt);
   if(HOUSE&&S.sayT>0)S.sayT-=dt;
   S.shake=Math.max(0,S.shake-dt*16);if(S.hitT!=null){S.hitT+=dt;if(S.hitT>1.1)S.hitT=null}if(S.flash){S.flash.a-=dt*2.2;if(S.flash.a<=0)S.flash=null}
@@ -5790,7 +5798,14 @@ $('modal').addEventListener('click',e=>{if(M.id==='names'&&e.target.id==='modal'
 /* わくに 入る 大きさで 字を かく */
 function fitText(t,x,y,z,w,c){g.fillStyle=c;g.textAlign='center';g.textBaseline='middle';g.font=`${z}px DotGothic16, sans-serif`;const q=g.measureText(t).width;if(q>w)g.font=`${z*w/q}px DotGothic16, sans-serif`;g.fillText(t,x,y);g.textAlign='left'}
 function norenText(x,y){const n=[...shopName()];if(n.length<=4)fitText(n.join(''),x,y+.4,9,28,'#fff6e0');else{let k=Math.ceil(n.length/2);const i=n.findIndex(c=>c==='の'||c===' '||c==='　');if(i>0&&i<n.length-1&&Math.max(i+1,n.length-i-1)<=6)k=i+1;fitText(n.slice(0,k).join('').trim(),x,y-3.1,6.6,28,'#fff6e0');fitText(n.slice(k).join('').trim(),x,y+3.7,6.6,28,'#fff6e0')}}
-function keiUI(){showHelpUI();document.body.classList.toggle('inroom',ROOM||HOUSE);{const b=$('homeBtn'),on=HOUSE&&S.started;if(b.hidden===on)b.hidden=!on;if(S.sleep)b.hidden=true;$('sleepBtn').hidden=!(on&&!S.sleep&&S.mode==='idle'&&!PH.open)}const b=$('keiBtn'),on=ROOM&&S.started;if(b.hidden===on)b.hidden=!on;if(keiOpen())keiDraw()}
+/* 食堂の 中の「メニュー」。えらぶか、ほかの ところを さわると とじる */
+let MOPEN=false;
+function menuSet(v){MOPEN=v;document.body.classList.toggle('mopen',v);$('menuBtn').setAttribute('aria-expanded',v)}
+function shopMenu(){const b=$('menuBtn'),on=!!(ROOM&&S.started&&S.mode==='idle'&&!S.sleep&&!PH.open);document.body.classList.toggle('inshop',ROOM);if(b.hidden===on)b.hidden=!on;if(MOPEN&&!on)menuSet(false);b.classList.toggle('dot',!!PH.miss)}
+{const b=$('menuBtn');b.addEventListener('pointerdown',e=>e.stopPropagation());b.onclick=e=>{e.stopPropagation();menuSet(!MOPEN)};
+ addEventListener('pointerdown',e=>{if(MOPEN&&!e.target.closest?.('#menuBtn,#saveBtn,#keiBtn,#phoneBtn'))menuSet(false)},true);
+ for(const k of['saveBtn','keiBtn','phoneBtn'])$(k).addEventListener('click',()=>menuSet(false))}
+function keiUI(){showHelpUI();document.body.classList.toggle('inroom',ROOM||HOUSE);{const b=$('homeBtn'),on=HOUSE&&S.started;if(b.hidden===on)b.hidden=!on;if(S.sleep)b.hidden=true;$('sleepBtn').hidden=!(on&&!S.sleep&&S.mode==='idle'&&!PH.open)}shopMenu();const b=$('keiBtn'),on=ROOM&&S.started;if(b.hidden===on)b.hidden=!on;if(keiOpen())keiDraw()}
 /* いけすを ながめる 場所：右の 水そうの まえに 3つ */
 const LOOKS=()=>[[XR-8,138],[XR-8,180],[XR-8,RH-48]];
 function goLook(c){const i=[0,1,2].filter(i=>!D.cust.some(o=>o.st==='look'&&o.lk===i));c.looked=true;if(!i.length)return false;c.lk=i[Math.floor(Math.random()*i.length)];c.st='look';c.t=0;c.b=null;c.lt=5+Math.random()*5;c.ls=0;return true}
@@ -6906,7 +6921,12 @@ function dinerHud(){keiUI();g.save();if(ROOM||HOUSE)g.translate(Math.max(0,(VW-4
   staHud();{const b=$('saveBtn'),h=S.mode!=='idle'||!!S.sleep||PH.open||S.lying;if(b.hidden!==h)b.hidden=h}
   if(S.help&&HLP.auto&&S.mode==='idle'){const t=helperLabel();g.font='13px DotGothic16, sans-serif';const w=g.measureText(t).width;g.fillStyle='rgba(20,12,6,.78)';g.fillRect(150,VH-95-SAFE_B,w+12,22);g.fillStyle='#ffe28a';g.fillText(t,156,VH-84-SAFE_B)}
   /* 時計：何日目・時こく・店が あいているか。せまい ときは みじかく */
-  if(S.mode!=='idle')return;const maxW=ROOM||HOUSE?Math.min(480,VW):VW,o=isOpen(),L=[`${save.day}日目 ${timeS()} ${o?'営業中':'準備中'}`,`${save.day}日目 ${timeS()}`,timeS()];g.font='13px DotGothic16, sans-serif';const t=L.find(t=>x<=maxW-g.measureText(t).width-22);if(!t)return;const w=g.measureText(t).width;
+  if(S.mode!=='idle')return;const maxW=ROOM||HOUSE?Math.min(480,VW):VW,o=isOpen();g.font='13px DotGothic16, sans-serif';
+  if(ROOM){/* 食堂の 中：右下は「メニュー」。その 左に 2だんで。お金が ふえて せまい ときは みじかく、それでも だめなら お金の 上に */
+   const st=o?'営業中':'準備中',R=maxW-90,L=[`${save.day}日目 ${timeS()}`,timeS()],wd=t=>Math.max(g.measureText(t).width,g.measureText(st).width)+14,t=L.find(t=>x<=R-wd(t)),b=t?[R-wd(t),y-5,wd(t),36]:[10,y-27,g.measureText(L[0]+' '+st).width+14,22];
+   g.fillStyle='rgba(20,12,6,.78)';g.fillRect(...b);S.clockBox=b;g.fillStyle=o?'#ffe28a':'#b8c4e8';
+   if(t){g.textAlign='right';g.fillText(t,R-7,y+5);g.fillText(st,R-7,y+21);g.textAlign='left'}else g.fillText(L[0]+' '+st,17,y-16);return}
+  const L=[`${save.day}日目 ${timeS()} ${o?'営業中':'準備中'}`,`${save.day}日目 ${timeS()}`,timeS()];const t=L.find(t=>x<=maxW-g.measureText(t).width-22);if(!t)return;const w=g.measureText(t).width;
   g.fillStyle='rgba(20,12,6,.78)';g.fillRect(maxW-w-18,y+2,w+14,22);S.clockBox=[maxW-w-18,y+2,w+14,22];g.fillStyle=o?'#ffe28a':'#b8c4e8';g.textAlign='right';g.fillText(t,maxW-11,y+13);g.textAlign='left'}
 function drawWorld(){
   g.setTransform(P,0,0,P,0,0);g.imageSmoothingEnabled=false;
