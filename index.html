@@ -1105,7 +1105,7 @@ body.inroom #helpBtn[data-active="1"]{background:#834127}
    記録は 3つ（slot 1〜3。1は 前からの 'nushi-save'・'now'）。1つでも あれば タイトルで えらんでから ゲームを 動かす。遊んでいる 記録に 自動で 書く。
    消した 記録は {gone:1,at} を 書いて おく（ほかの スマホの 古い 写しが もどって こない ように） */
 const KIROKU=(()=>{
- const N=3,KEY=n=>n>1?'nushi-save-'+n:'nushi-save',DOC=n=>n>1?'now'+n:'now',WAIT=9000,GAP=4000,K={first:null,late:null,slot:1,auto:'',where:'phone',onLate:null},ALL=[1,2,3];
+ const N=3,KEY=n=>n>1?'nushi-save-'+n:'nushi-save',DOC=n=>n>1?'now'+n:'now',WAIT=9000,GAP=4000,K={first:null,late:null,slot:1,auto:'',where:'phone',onLate:null,moji:false/* true＝「セーブの 文字」を 画面に 出す（ゆずが いらないと 決めた） */},ALL=[1,2,3];
  const parse=t=>{try{const o=typeof t==='string'?JSON.parse(t):t;return o&&typeof o==='object'&&!Array.isArray(o)?o:null}catch(e){return null}};
  const newer=(a,b)=>!a?b:!b?a:(b.at||0)>(a.at||0)?b:a,cap=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error('time')),ms))]);
  const R=[],now=[],dirty=new Set();let doc=null,open=false,busy=null,timer=0,lastAt=0,running=false,resume=0;
@@ -1173,21 +1173,23 @@ const KIROKU=(()=>{
    box.onclick=async e=>{const b=e.target.closest('button'),d=b&&b.dataset;if(!d)return;if(d.back){no++;back()}else if(d.use)put(+d.use);
     else if(d.put){let v='';try{v=await navigator.clipboard.readText()}catch(e){}if(v){I.value=v;look()}else{I.focus();O.innerHTML='<b class="codeng">上の わくを ながおしして「ペースト」を おしてね</b>'}}}};
   const NONE='この 画面には 記録が まだ ないよ。<br>セーブの 文字が あれば つづきから 遊べる';
+  /* 記録が ない ときの「セーブから遊ぶ」 */
+  const empty=(back,go)=>{if(K.moji){paste(back,go,NONE);return}mkbox();box.className='panel';box.innerHTML='<p>記録が まだ ないよ。<br>「初めから遊ぶ」で はじめてね</p><button type="button" class="recst" data-back="1">もどる</button>';box.onclick=e=>{if(e.target.closest('[data-back]'))back()}};
   /* さいしょは「セーブから 遊ぶ」と「初めから 遊ぶ」。初めからは あいている 記録で はじめる（いまの 記録は けさない）。claude.ai の 外で 記録が なければ すぐ 動かす */
   const start=()=>{if(running)return;const l=K.list(),none=!l.some(Boolean),web=!!(window.claude&&window.claude.use);
-   if(none&&!web){K.slot=1;K.first=null;const c=document.createElement('button');c.type='button';c.className='recst plate';c.textContent='セーブから遊ぶ';c.onclick=()=>{T.classList.add('pick');paste(()=>{box.remove();box=null;T.classList.remove('pick')},undefined,NONE)};T.insertBefore(c,document.getElementById('fullPlay'));run();return}
+   if(none&&!web){K.slot=1;K.first=null;const c=document.createElement('button');c.type='button';c.className='recst plate';c.textContent='セーブから遊ぶ';c.onclick=()=>{T.classList.add('pick');empty(()=>{box.remove();box=null;T.classList.remove('pick')})};T.insertBefore(c,document.getElementById('fullPlay'));run();return}
    if(resume&&l[resume-1]){K.slot=resume;K.first=l[resume-1];K.auto='play';run();return}
    const last=l.reduce((b,o,i)=>o&&(b<0||(o.at||0)>(l[b].at||0))?i:b,-1);let ask=0;mkbox();T.classList.add('pick');
    const go=(n,auto)=>{if(running)return;running=true;K.slot=n;K.first=rec(n);K.auto=K.first?auto:auto==='play'?'new':'';box.remove();T.classList.remove('pick');Y.textContent='よみこみ中…';
     if(auto==='play'&&!(navigator.standalone||matchMedia('(display-mode: standalone)').matches||document.fullscreenElement)){const e=document.documentElement;try{const q=(e.requestFullscreen||e.webkitRequestFullscreen);if(q)Promise.resolve(q.call(e)).catch(()=>{})}catch(e){}}
     setTimeout(run,60)};
-   const code='<button type="button" class="recst" data-code="1">セーブの 文字で つづける</button>';
+   const code=K.moji?'<button type="button" class="recst" data-code="1">セーブの 文字で つづける</button>':'';
    const st='<button type="button" class="recst" data-st="1">ものがたりを 見る</button>';
    const draw=()=>{if(none)view='main';box.className=view==='main'?'':'panel';
     if(view==='main'){box.innerHTML=`<div class="two"><button type="button" class="plate${none?'':' recload'}" data-load="1">セーブから遊ぶ</button><button type="button" class="plate cream${none?' recnew':''}" data-new="1">初めから遊ぶ</button></div><div class="lk">${none?'':st}${code}</div>`;return}
     box.innerHTML=(full?'<p>記録が 3つとも いっぱいだよ。<br>初めから遊ぶなら、1つ 消してね</p>':'<p>どの 記録で 遊ぶ？</p>')+l.map((o,i)=>{const n=i+1;return ask===n?`<div class="rec ask"><b>記録${n}を 消す？<br>もとに もどせないよ</b><button type="button" data-yes="${n}">消す</button><button type="button" data-no="1">やめる</button></div>`:`<div class="rec${i===last?' last':''}"><button type="button" class="recgo" data-rec="${n}">${o?K.row(n,o):`<b>記録${n}</b><span>初めから 遊ぶ</span>`}</button>${o?`<button type="button" class="recx" data-del="${n}" aria-label="記録${n}を 消す">消す</button>`:''}</div>`}).join('')+`<div class="lk">${code}<button type="button" class="recst" data-main="1">もどる</button></div>`};
    const fresh=()=>{const n=l.findIndex(o=>!o)+1||l.findIndex(blank)+1;if(n)go(n,'play');else{full=true;view='list';draw()}};
-   const click=e=>{const d=e.target.closest('button')&&e.target.closest('button').dataset;if(!d)return;if(d.rec)go(+d.rec,'play');else if(d.new)fresh();else if(d.load){if(none)paste(back,go,NONE);else{full=false;view='list';draw()}}else if(d.main){ask=0;full=false;view='main';draw()}else if(d.code)paste(back,go);else if(d.st)go(last+1,'story');else if(d.del){ask=+d.del;draw()}else if(d.no){ask=0;draw()}else if(d.yes){K.del(+d.yes);full=false;start()}},back=()=>{pasting=false;box.onclick=click;draw()};if(!pasting)back()};
+   const click=e=>{const d=e.target.closest('button')&&e.target.closest('button').dataset;if(!d)return;if(d.rec)go(+d.rec,'play');else if(d.new)fresh();else if(d.load){if(none)empty(back,go);else{full=false;view='list';draw()}}else if(d.main){ask=0;full=false;view='main';draw()}else if(d.code)paste(back,go);else if(d.st)go(last+1,'story');else if(d.del){ask=+d.del;draw()}else if(d.no){ask=0;draw()}else if(d.yes){K.del(+d.yes);full=false;start()}},back=()=>{pasting=false;box.onclick=click;draw()};if(!pasting)back()};
   if(!(window.claude&&typeof window.claude.use==='function')){start();return}
   let ready=false;const go=()=>{if(!ready){ready=true;start()}},link=connect();
   cap(link,WAIT).then(a=>{got(a);go()},()=>{go();link.then(a=>{
@@ -1845,7 +1847,7 @@ function blocked(x,y){if(ROOM)return roomBlocked(x,y)?'H':null;if(HOUSE)return h
 let FISH_PACE=.35;const clockPace=()=>$('modal').classList.contains('show')&&!autoRun()?0:S.mode==='idle'?1:FISH_PACE;
 function update(dt){
   if(AC?.state==='running'){ambTick(dt);musTick()}
-  if(S.started){save.clock+=dt/(isOpen()?60:30)*clockPace();/* 営業中は 1時間＝60びょう */if(save.clock>=24){save.clock-=24;save.day=(save.day||1)+1}if(S.cday!==save.day){if(S.cday&&window.claude&&KIROKU.where!=='account')toast('とじる まえに、「セーブ」で 文字を コピーしてね');S.cday=save.day}const d=todOf(save.clock);if(d!==S.tod){if(S.tod!=null)toast(`${TODN[d]}に なった`);S.tod=d;$('tod').textContent=TODN[d];persist()}}
+  if(S.started){save.clock+=dt/(isOpen()?60:30)*clockPace();/* 営業中は 1時間＝60びょう */if(save.clock>=24){save.clock-=24;save.day=(save.day||1)+1}if(S.cday!==save.day){if(S.cday&&KIROKU.moji&&window.claude&&KIROKU.where!=='account')toast('とじる まえに、「セーブ」で 文字を コピーしてね');S.cday=save.day}const d=todOf(save.clock);if(d!==S.tod){if(S.tod!=null)toast(`${TODN[d]}に なった`);S.tod=d;$('tod').textContent=TODN[d];persist()}}
   phoneTick(dt);
   if(HOUSE&&S.sayT>0)S.sayT-=dt;
   S.shake=Math.max(0,S.shake-dt*16);if(S.hitT!=null){S.hitT+=dt;if(S.hitT>1.1)S.hitT=null}if(S.flash){S.flash.a-=dt*2.2;if(S.flash.a<=0)S.flash=null}
@@ -7390,13 +7392,13 @@ function fixGame(self){
 /* セーブ：いつもの 自動の セーブの ほかに、おした ときにも セーブする */
 function saveNow(){if(!ROOM&&!HOUSE&&S.mode==='idle'&&Number.isFinite(S.x+S.y))save.p=[S.x,S.y];const ok=persist();return KIROKU.flush().then(c=>c||ok)}
 /* 右下の「セーブ」：3つの 記録から えらんで セーブ。べつの 記録に 上書きする ときは きく。セーブした 記録で そのまま つづく */
-function openSave(ask){M.id='save';const l=KIROKU.list();showCard(`<h2>どこに セーブする？</h2><p class="note">いまは 記録${KIROKU.slot}で 遊んでいるよ。自動の セーブも ここに のこる。</p>${KIROKU.where==='account'?'<p class="note">アカウントにも のこっているよ。とじても 消えない。</p>':window.claude?'<p class="note" style="color:#b3341c">いまは この 画面の 中だけ。とじると 消えるかも。<br>セーブして 出る 文字を のこしてね。</p>':''}<div class="recs">${l.map((o,i)=>{const n=i+1;return ask===n?`<div class="rec ask"><b>記録${n}に 上書きする？<br>前の 記録は 消えるよ</b><button type="button" data-svy="${n}">上書きする</button><button type="button" data-svn="1">やめる</button></div>`:`<div class="rec${n===KIROKU.slot?' on':''}"><button type="button" class="recgo" data-sv="${n}">${KIROKU.row(n,o)}</button></div>`}).join('')}</div><button class="btn" data-svt="1">セーブの 文字を 出す</button><button class="btn" data-svx="1">とじる</button>`)}
+function openSave(ask){M.id='save';const l=KIROKU.list();showCard(`<h2>どこに セーブする？</h2><p class="note">いまは 記録${KIROKU.slot}で 遊んでいるよ。自動の セーブも ここに のこる。</p>${KIROKU.where==='account'?'<p class="note">アカウントにも のこっているよ。とじても 消えない。</p>':window.claude?'<p class="note" style="color:#b3341c">いまは この 画面の 中だけ。とじると 消えるかも。'+(KIROKU.moji?'<br>セーブして 出る 文字を のこしてね。':'<br>claude.ai に ログインして 開くと のこるよ。')+'</p>':''}<div class="recs">${l.map((o,i)=>{const n=i+1;return ask===n?`<div class="rec ask"><b>記録${n}に 上書きする？<br>前の 記録は 消えるよ</b><button type="button" data-svy="${n}">上書きする</button><button type="button" data-svn="1">やめる</button></div>`:`<div class="rec${n===KIROKU.slot?' on':''}"><button type="button" class="recgo" data-sv="${n}">${KIROKU.row(n,o)}</button></div>`}).join('')}</div>${KIROKU.moji?'<button class="btn" data-svt="1">セーブの 文字を 出す</button>':''}<button class="btn" data-svx="1">とじる</button>`)}
 /* セーブの 文字を 出す。メモに はって おけば、アカウントに 残せない 人も つづきから 遊べる */
 async function openCode(){persist();const t=await KIROKU.text(save);M.id='save';
  showCard(`<h2>セーブの 文字</h2><p class="note">コピーして、メモや LINEに はって おいてね。つぎに 開いたら「セーブの 文字で つづける」に はると、つづきから 遊べるよ。</p><textarea id="codeOut2" rows="4" readonly aria-label="セーブの 文字"></textarea><button class="btn" data-svc="1">コピーする</button><button class="btn" data-svx="1">とじる</button>`);$('codeOut2').value=t}
 async function copyCode(b){const x=$('codeOut2');x.focus();x.select();x.setSelectionRange(0,x.value.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}if(!ok)try{await navigator.clipboard.writeText(x.value);ok=true}catch(e){}
  b.textContent=ok?'コピーしたよ！ メモに はってね':'上の 文字を ながおしして「コピー」してね'}
-function saveSlot(n){if(!ROOM&&!HOUSE&&S.mode==='idle'&&Number.isFinite(S.x+S.y))save.p=[S.x,S.y];$('modal').classList.remove('show');return KIROKU.saveTo(n,save).then(ok=>{if(ok==='phone')openCode();toast(ok?`記録${n}に セーブしたよ`:'セーブ できなかった…');if(ok&&sfxOn()){bell(1047,0,.06,.4);bell(1568,.1,.06,.6)}})}
+function saveSlot(n){if(!ROOM&&!HOUSE&&S.mode==='idle'&&Number.isFinite(S.x+S.y))save.p=[S.x,S.y];$('modal').classList.remove('show');return KIROKU.saveTo(n,save).then(ok=>{if(ok==='phone'&&KIROKU.moji)openCode();toast(ok?`記録${n}に セーブしたよ`:'セーブ できなかった…');if(ok&&sfxOn()){bell(1047,0,.06,.4);bell(1568,.1,.06,.6)}})}
 $('saveBtn').addEventListener('pointerdown',e=>e.stopPropagation());$('saveBtn').onclick=e=>{e.stopPropagation();persist();openSave()};
 $('modal').addEventListener('click',e=>{const b=e.target.closest('button'),d=b&&b.dataset;if(!d)return;if(d.sv){const n=+d.sv,o=KIROKU.list()[n-1];if(n!==KIROKU.slot&&o)openSave(n);else saveSlot(n)}else if(d.svy)saveSlot(+d.svy);else if(d.svn)openSave();else if(d.svt)openCode();else if(d.svc)copyCode(b);else if(d.svx)$('modal').classList.remove('show')});
 addEventListener('visibilitychange',()=>{if(document.hidden&&S.started){persist();KIROKU.flush()}});
