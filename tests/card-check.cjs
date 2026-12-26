@@ -1,4 +1,4 @@
-// カード屋さん（カードの 枚数・売る・ごほうび・前の セーブ）の 確認： node tests/card-check.cjs
+// カードの 枚数・図鑑の ごほうび・カード屋さんを なくした あとの 前の セーブ の 確認： node tests/card-check.cjs
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 const PK='const start=()=>{if(running)return;',pick1=h=>{if(h.split(PK).length!==2)throw Error('record picker changed');return h.replace(PK,PK+'if(K.list()[0]){K.first=K.list()[0];run();return}')};
 (async()=>{
@@ -13,20 +13,20 @@ const PK='const start=()=>{if(running)return;',pick1=h=>{if(h.split(PK).length!=
   // 図鑑に カードが ある 前の セーブ（枚数 h が ない）
   const old={c:{'ウグイ':{n:9,max:30,bt:1,rk:[1,3],d:'2026/12/24'},'アユ':{n:2,max:20,bt:3,rk:[3],d:'2026/12/24'}},cd:{'ウグイ|0|N':{t:1,n:8,max:25,d:'2026/12/24',l:'2026/12/24'},'ウグイ|0|R':{t:3,n:1,max:30,d:'2026/12/24',l:'2026/12/24'},'アユ|0|R':{t:3,n:2,max:20,d:'2026/12/24',l:'2026/12/24'}},m:4321,day:5,debt:2e6,stock:[{f:5,s:20}],biku:[{f:4,s:10}],home:3,op:1,p:[246,1620]};
   const {cd,...older}=old;
+  // カード屋さんで 遊んだ セーブ：売って のこった 枚数 h と、もらった ごほうび zb
+  const shop={...old,cd:{...cd,'ウグイ|0|N':{...cd['ウグイ|0|N'],h:3}},zb:{fish:4}};
   await Promise.all([
-    // 前の セーブ：お金・日・借金・魚は そのまま。カードは 1まいずつ。店の 中に 立って いたら 前へ 出る
-    ...[old,older].map((o,k)=>run(`[save.m,save.day,save.debt,save.home,save.stock.length,save.biku.length,Object.keys(zkCards()).length,Object.values(zkCards()).every(o=>cdHave(o)===1),cdList().length,!!blocked(S.x,S.y)].join()`,o).then(eq('前の セーブ'+k,'4321,5,2000000,3,1,1,3,true,0,false'))),
-    // 釣ると ふえる。売っても 1まいと 釣った 数は のこる
-    run(`const f=FISH.findIndex(f=>f.n==='ウグイ');for(let i=0;i<3;i++)zkAddCard(f,0,1,20);const o=zkCards()['ウグイ|0|N'],a=[cdHave(o),o.n];CD.cart={'ウグイ|0|N':2};const y=cdSell();const b=[cdHave(o),o.n];CD.cart={'ウグイ|0|N':99};cdSell();[a,y,b,cdHave(o),o.n,save.m,cdSell()].join()`,old).then(eq('枚数','4,11,200,2,11,1,11,4621,0')),
+    // 前の セーブ：お金・日・借金・魚・カードは そのまま。店が あった 場所で とじて いても 歩ける
+    ...[[old,'1,1,1'],[older,'1,1,1'],[shop,'3,1,1']].map(([o,h],k)=>run(`const a=[save.m,save.day,save.debt,save.home,save.stock.length,save.biku.length,!!blocked(S.x,S.y)],x=S.x;S.keys={l:true};for(let i=0;i<30;i++)update(1/30);[...a,x-S.x>8,...Object.values(zkCards()).map(cdHave)].join()`,o).then(eq('前の セーブ'+k,'4321,5,2000000,3,1,1,false,true,'+h))),
+    // 店が あった ところは どこに 立って いても はまらない
+    run(`let n=0;for(let x=205;x<=279;x+=4)for(let y=1592;y<=1656;y+=4)if(blocked(x,y))n++;[n,typeof drawCdShop,!!$('cdBtn')].join()`,old).then(eq('空き地','0,undefined,false')),
     // 本当に 釣ったときも 1まい ふえる
     run(`S.fish=FISH.findIndex(f=>f.n==='ウグイ');S.size=16;S.cp={x:300,y:1500};S.rar=rarOf(S.fish,16,false,false);S.uq=S.uq2=false;caught();[cdHave(zkCards()['ウグイ|0|N']),S.cnote.box].join()`,old).then(eq('釣る','2,ビクに いれた（2/6）　カード ×2')),
-    // 夜は 売れない。色ちがいは 2ばい。ぬしは 1000万円
-    run(`const f=FISH.findIndex(f=>f.nushi);zkAddCard(f,0,11,120);zkAddCard(f,0,11,120);zkAddCard(5,1,4,30);zkAddCard(5,1,4,30);for(const s of cdList())CD.cart[s.key]=9;save.clock=21;const a=cdSell();save.clock=10;[a,cdList().map(cdYen),cdSell(),zkSlots().filter(s=>zkCards()[s.key]).length].join()`).then(eq('値段','0,10000000,1000,10001000,2')),
-    // ごほうび：そろうまで もらえない。1回だけ
-    run(`const m=save.m;const a=cdPrizeGet();for(const f of FISH)save.c[f.n]=save.c[f.n]||{n:1,max:1};const b=cdPrizeGet(),c=cdPrizeGet();for(const s of zkSlots())zkCards()[s.key]=zkCards()[s.key]||{t:1,n:1,max:1};const d=cdPrizeGet(),e=cdPrizeGet();[a,b,c,d,e,save.m-m].join()`,old).then(eq('ごほうび','0,3000000,0,30000000,0,33000000')),
-    // 歩いて いけて、ボタンで 売れる。店主は お客さんに ならない
-    run(`for(let i=0;i<5;i++)zkAddCard(5,0,1,20);S.x=190;S.y=1656;S.keys={r:true};for(let i=0;i<200&&S.x<246;i++)update(1/30);S.keys={};update(1/30);const q=x=>$('mc').querySelector(x),seen=!$('cdBtn').hidden;$('cdBtn').click();q('[data-cdgo=all]').click();q('[data-cdgo=ask]').click();const t=q('[data-cdgo=yes]').textContent;q('[data-cdgo=no]').click();q('[data-cd$=",-1"]').click();q('[data-cdgo=ask]').click();const m=save.m;q('[data-cdgo=yes]').click();drawWorld();let g=0;for(let i=0;i<500;i++)if(drawGuestKey(CUSTC)===CD.col)g++;[S.x>=246,seen,t,save.m-m,cdHave(zkCards()['ウグイ|0|N']),g].join()`,old).then(eq('ボタン','true,true,売る500円,400,2,0')),
-    // 図鑑に ×枚数
-    run(`zkAddCard(5,0,1,20);zkAddCard(5,0,1,20);const s=zkSlots().find(s=>s.key==='ウグイ|0|N'),t=zkSlots().find(s=>s.key==='アユ|0|R');[/×3</.test(zkPocket(s.i)),/class="cdx"/.test(zkPocket(t.i))].join()`,old).then(eq('図鑑','true,false')),
+    // ごほうび：そろったら その場で、1回だけ
+    run(`const m=save.m,go=()=>{const a=save.m;for(let i=0;i<70;i++)update(1/30);return save.m-a};const a=go();for(const f of FISH)save.c[f.n]=save.c[f.n]||{n:1,max:1};const b=go(),c=go();for(const s of zkSlots())zkCards()[s.key]=zkCards()[s.key]||{t:1,n:1,max:1};const d=go(),e=go();[a,b,c,d,e].join()`,old).then(eq('ごほうび','0,3000000,0,30000000,0')),
+    // カード屋さんで もう もらった 人は 2回 もらえない
+    run(`for(const f of FISH)save.c[f.n]=save.c[f.n]||{n:1,max:1};[zkPrize(),save.zb.fish].join()`,shop).then(eq('もらった あと','0,4')),
+    // 図鑑に ×枚数。絵も かける
+    run(`zkAddCard(5,0,1,20);zkAddCard(5,0,1,20);S.x=246;S.y=1640;drawWorld();const s=zkSlots().find(s=>s.key==='ウグイ|0|N'),t=zkSlots().find(s=>s.key==='アユ|0|R');[/×3</.test(zkPocket(s.i)),/class="cdx"/.test(zkPocket(t.i))].join()`,old).then(eq('図鑑','true,false')),
   ]);
   await b.close();console.log(bad?bad+' NG':'card OK');process.exit(bad?1:0)})().catch(e=>{console.log('NG',e.stack.slice(0,900));process.exit(1)});
