@@ -8,7 +8,7 @@ const page=html.replace(end,'window.EV=s=>eval(s);'+end);
   const p=await b.newPage({viewport:{width:390,height:664}});p.on('pageerror',e=>{bad++;console.log('ERR',e.message)});
   await p.route('http://game.test/**',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:page}));await p.route(u=>u.hostname!=='game.test',r=>r.abort());
   await p.addInitScript(()=>{if(!localStorage.getItem('nushi-save'))localStorage.setItem('nushi-save',JSON.stringify({c:{},op:1,intro:1,named:1,m:4567,day:9,clock:11,vol:0,at:9,nid:'q'}))});
-  await p.goto('http://game.test/');await p.waitForSelector('.recgo');await p.click('.recgo');await p.waitForFunction(()=>window.EV&&EV('S.started'));
+  await p.goto('http://game.test/');await p.click('.recload');await p.click('.recgo');await p.waitForFunction(()=>window.EV&&EV('S.started'));
   const ev=f=>p.evaluate(f=>EV(`(()=>{${f}})()`),f),seen=async()=>{await p.waitForTimeout(150);return p.evaluate(()=>['menuBtn','phoneBtn','keiBtn','saveBtn'].filter(i=>document.getElementById(i).getClientRects().length))};
   same(await ev('return[save.m,save.day]'),[4567,9],'前の セーブで つづく');
   await ev("S.lying=false;S.mode='idle';for(const k in PH_WHY)PH.last[k]=save.day;PH.ring=0;PH.miss=null");same(await seen(),['phoneBtn','saveBtn'],'外は 前の まま');

@@ -1000,7 +1000,7 @@ body{background:#231a13}
 #title .plate{font:400 20px/1.1 DotGothic16,sans-serif;color:#100c3a;-webkit-text-stroke:.7px #100c3a;min-height:68px;margin:0;padding:0 0 6px;border:1px solid transparent;border-image:var(--py) 48 fill/24px 22px;background:none;outline:0;border-radius:0;box-shadow:none;display:grid;place-items:center;white-space:nowrap;cursor:pointer;touch-action:manipulation}
 #title .plate{padding:0 0 6px;font-size:clamp(17px,5vw,20px)}#title .plate.cream{border-image-source:var(--pc)}#title .plate:active{transform:translateY(3px)}#title .plate:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #title #yomi,#title .recst:not(.plate),#title #stPlay{font-size:14px;color:#fff;background:#08263acc;border:0;outline:0;box-shadow:none;border-radius:999px;padding:0 12px;text-decoration:none;white-space:nowrap}#title #yomi{padding:9px 16px;margin-bottom:44px}
-#title .recst,#title #stPlay{min-height:38px}
+#title .recst:not(.plate),#title #stPlay{min-height:38px}#title .recst.plate{justify-self:stretch;text-decoration:none}
 #recs .two{display:grid;grid-template-columns:repeat(2,minmax(0,168px));gap:8px;justify-content:center}#recs .lk{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 #title #recs{width:min(360px,calc(100vw - 20px));margin:0;gap:8px}#title #recs.panel{background:#08263aeb;border:3px solid #fff6e4;border-radius:12px;padding:10px;color:#fff;box-sizing:border-box;max-height:calc(100dvh - 90px);overflow:auto}
 #title.pick #yomi,#title.pick>.btn,#title.pick>.recst{display:none}
