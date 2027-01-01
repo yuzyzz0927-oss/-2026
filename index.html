@@ -228,10 +228,11 @@ body.inroom .top,body:not(.play) .top{visibility:hidden}/* タイトルでは �
 #sta.mid{--c:#f0b83a}#sta.low{--c:#f0503a;animation:staLow .7s steps(2) infinite}@keyframes staLow{50%{border-color:#ff6a4a;color:#ff9a7a}}
 @media(prefers-reduced-motion:reduce){#sta.low{animation:none}}
 .top #eqBtn{position:absolute;left:calc(env(safe-area-inset-left) + 8px);top:calc(env(safe-area-inset-top) + 58px)}.top #eqBtn:disabled{visibility:hidden}
+#setBtn{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:4;font-size:13px;width:66px;padding-inline:0}#setBtn[hidden]{display:none}body.inroom #setBtn{right:max(10px,calc(50% - 230px))}
 #saveBtn{position:fixed;right:10px;bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:4;font-size:13px}#saveBtn[hidden]{display:none}body.inroom #saveBtn{bottom:calc(172px + env(safe-area-inset-bottom,0px))}
 body.inroom .top #sta{visibility:visible}
-#fixBtn{position:fixed;right:calc(env(safe-area-inset-right) + 8px);top:calc(env(safe-area-inset-top) + 8px);z-index:70;font-size:13px;padding:3px 7px}.top{padding-right:calc(env(safe-area-inset-right) + 58px)!important}@media(max-width:350px){.top .btn{font-size:12px;padding-inline:5px}#sta b{font-size:14px}#sta{gap:4px;padding:0 5px;min-width:70px}}
-#fixBtn[hidden],body:has(#story:not([hidden])) #fixBtn{display:none}
+/* 右上の 時計：いつも 見える（川・釣り・食堂・わが家） */#clk{position:fixed;right:calc(env(safe-area-inset-right) + 8px);top:calc(env(safe-area-inset-top) + 8px);z-index:4;box-sizing:border-box;width:62px;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;white-space:nowrap;line-height:1;color:#b8c4e8}#clk.open{color:#ffe28a}#clk small{font-size:11px;margin-bottom:3px;color:#f6ecd0}#clk b{font-weight:400;font-size:19px}.top{padding-right:calc(env(safe-area-inset-right) + 76px)!important}@media(max-width:350px){.top .btn{font-size:12px;padding-inline:5px}#sta b{font-size:14px}#sta{gap:4px;padding:0 5px;min-width:70px}}
+#clk[hidden],body:has(#story:not([hidden])) #clk{display:none}
 .win{background:var(--wood);border:2px solid var(--frame);outline:2px solid #120c07;border-radius:6px;box-shadow:0 4px 0 #0009}
 .pill{padding:5px 10px;font-size:15px;white-space:nowrap;pointer-events:none}
 .sp{flex:1;pointer-events:none}
@@ -268,11 +269,11 @@ body.inroom .top #sta{visibility:visible}
   <button class="btn win" id="eqBtn">エサ</button>
   <span class="pill win" id="tod">朝</span>
   <span class="sp"></span>
-  <button class="btn win" id="sndBtn" aria-label="音">♪</button>
   <button class="btn win" id="zkBtn">ずかん</button>
 </div>
-<button class="btn win" id="fixBtn" hidden aria-label="止まったり 消えたり した ときに 直す">直す</button>
+<div class="win" id="clk" hidden><small></small><b></b></div>
 <button class="btn win" id="saveBtn" hidden>セーブ</button>
+<button class="btn win" id="setBtn" hidden>設定</button>
 <div class="hintw"><span id="hint"></span></div>
 <button class="btn win" id="reelBtn" hidden aria-label="糸を しまう">しまう</button>
 <button class="btn win" id="keiBtn" hidden>経営</button>
@@ -1021,8 +1022,9 @@ body.inroom #homeBtn,body.inroom #keiBtn{right:max(10px,calc(50% - 230px))}body.
 #menuBtn.dot::after{content:'';position:absolute;right:-5px;top:-5px;width:12px;height:12px;border-radius:50%;background:#e0402c;border:2px solid #fff6e0}
 body.inshop{--mr:max(10px,calc(50% - 230px))}
 body.inshop #saveBtn,body.inshop #keiBtn,body.inshop #phoneBtn{bottom:calc(74px + env(safe-area-inset-bottom,0px));right:var(--mr);box-sizing:border-box;width:70px;height:52px;padding:0;font-size:15px;z-index:5}
+body.inshop #setBtn{bottom:calc(134px + env(safe-area-inset-bottom,0px));right:var(--mr);box-sizing:border-box;width:70px;height:52px;padding:0;font-size:15px;z-index:5}
 body.inshop #keiBtn{right:calc(var(--mr) + 80px)}body.inshop.mopen #phoneBtn{right:calc(var(--mr) + 160px)}
-body.inshop:not(.mopen) #saveBtn,body.inshop:not(.mopen) #keiBtn,body.inshop:not(.mopen) #phoneBtn:not(.ring){display:none}
+body.inshop:not(.mopen) #saveBtn,body.inshop:not(.mopen) #setBtn,body.inshop:not(.mopen) #keiBtn,body.inshop:not(.mopen) #phoneBtn:not(.ring){display:none}
 </style>
 <style>
 </style>
@@ -1262,7 +1264,6 @@ function unlockSound(){if(save.vol&&(!AC||AC.state!=='running'))au();if(AC&&type
 document.addEventListener('pointerup',unlockSound,true);
 document.addEventListener('touchend',unlockSound,{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC)unlockSound()});
-function soundModeLabel(){return ['消音','効果音','音あり'][save.vol]}
 function volApply(){if(!AC)return;const v=save.vol,t=AC.currentTime;AB.m.gain.setTargetAtTime(v?1:0,t,0.05);AB.mus.gain.setTargetAtTime(v===2?0.6:0,t,0.3)}
 const sfxOn=()=>AC&&save.vol;
 function tone(f,d,type='sine',v=0.12,t0=0,f2,bus){if(!sfxOn())return;const a=AC,t=a.currentTime+t0,o=a.createOscillator(),gg=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
@@ -1584,7 +1585,7 @@ if(!(S.bait>=0&&S.bait<3))S.bait=0;
 save.m=save.m||0;save.clock=save.clock??7;save.vol=save.vol??2;save.bag=save.bag||[];save.cap=save.cap||5;save.baits=save.baits||[0];save.own=save.own||['shorts'];save.wear=save.wear||{hat:null,top:null,bottom:'shorts',shoes:null};
 const $=id=>document.getElementById(id);
 const hint=t=>{};
-function ui(){$('eqBtn').disabled=S.mode!=='idle';$('eqBtn').textContent=BAITS[S.bait];$('zkBtn').textContent=`ずかん ${known()}/${FISH.length}種`}
+function ui(){$('eqBtn').disabled=S.mode!=='idle';$('eqBtn').textContent='餌：'+BAITS[S.bait];$('zkBtn').textContent=`ずかん ${known()}/${FISH.length}種`}
 function updatePad(){
   const idle=S.mode==='idle';
   $('arrows').style.visibility=idle?'visible':'hidden';
@@ -1795,7 +1796,7 @@ addEventListener('blur',()=>{S.keys={};S.joy=null;S.hold=false});
 /* 糸が出ている時に すぐ しまう（待ちを やめて 歩ける状態へ。ファイト中は出さない） */
 $('reelBtn').addEventListener('pointerdown',e=>e.stopPropagation());
 $('reelBtn').onclick=e=>{e.stopPropagation();if(S.mode==='wait'||S.mode==='fly'||(S.mode==='msg'&&S.after==='wait')){release();S.nib=[];S.biteAt=Infinity;S.after='idle';setMode('idle');SFX.reel&&SFX.reel()}};
-function startGame(){if(S.started)return;au();stEnd(true);chapLater=1.2;S.started=true;document.body.classList.add('play');$('fixBtn').hidden=false;$('pad').hidden=true;$('title').style.display='none';S.zone=-1;if(TEST_BIKU)testBiku()}
+function startGame(){if(S.started)return;au();stEnd(true);chapLater=1.2;S.started=true;document.body.classList.add('play');$('pad').hidden=true;$('title').style.display='none';S.zone=-1;if(TEST_BIKU)testBiku()}
 const fullPlay=$('fullPlay');
 const isStandalone=()=>navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
 fullPlay.addEventListener('click',async()=>{
@@ -2013,8 +2014,9 @@ function showCard(h,cls=''){$('modal').classList.remove('cdim');$('mc').classNam
 $('modal').addEventListener('click',e=>{if(document.querySelector('#mc .fz')&&(e.target.closest('[data-close]')||e.target.id==='modal')){e.stopImmediatePropagation();if(S.zkHold)S.zkHold();else zkShut(false);return}const b=e.target.closest('[data-b]');if(b){S.bait=+b.dataset.b;save.bait=S.bait;persist();ui()}
   if(b||e.target.closest('[data-close]')||(e.target.id==='modal'&&!$('modal').classList.contains('bare'))){$('modal').classList.remove('show');M.id='';ui()}});
 $('eqBtn').onclick=()=>openMenu('eq');
-const sndUI=()=>{$('sndBtn').textContent=soundModeLabel();$('sndBtn').setAttribute('aria-label','音の設定：'+soundModeLabel());$('sndBtn').style.opacity=save.vol?1:0.6};sndUI();
-$('sndBtn').onclick=()=>{au();save.vol=(save.vol+2)%3;persist();sndUI();volApply();toast(['音 なし','効果音 だけ','音楽と 効果音'][save.vol]);SFX.pop()};
+/* 音の ボタンは 上から なくした（ゆず 2027-01-01）。きりかえは 右下の「設定」 */
+const sndName=()=>'音：'+['なし','効果音だけ','音楽と 効果音'][save.vol],sndNext=()=>{au();save.vol=(save.vol+2)%3;persist();volApply();SFX.pop()},openSet=()=>{M.id='set';showCard(`<h2>設定</h2><p class="note">おすと 音が かわるよ。</p><button class="btn" data-svo="1">${sndName()}</button><button class="btn" data-svx="1">とじる</button>`)};
+$('setBtn').addEventListener('pointerdown',e=>e.stopPropagation());$('setBtn').onclick=e=>{e.stopPropagation();openSet()};
 const rkRange=f=>f.r>=11?[11]:Array.from({length:Math.min(10,f.r+4)-f.r+1},(_,i)=>f.r+i);
 const REW=[{n:5,m:1000},{n:12,bait:1},{n:20,m:5000},{n:30,bait:4},{n:40,reel:2},{n:55,m:20000},{n:70,rod:3},{n:85,m:50000},{n:105,m:150000}];
 const rewName=r=>r.m?r.m.toLocaleString()+'円':r.bait!=null?BAITS[r.bait]:r.reel!=null?REELS[r.reel].n:RODS[r.rod].n;
@@ -5822,8 +5824,8 @@ let MOPEN=false;
 function menuSet(v){MOPEN=v;document.body.classList.toggle('mopen',v);$('menuBtn').setAttribute('aria-expanded',v)}
 function shopMenu(){const b=$('menuBtn'),on=!!(ROOM&&S.started&&S.mode==='idle'&&!S.sleep&&!PH.open);document.body.classList.toggle('inshop',ROOM);if(b.hidden===on)b.hidden=!on;if(MOPEN&&!on)menuSet(false);b.classList.toggle('dot',!!PH.miss)}
 {const b=$('menuBtn');b.addEventListener('pointerdown',e=>e.stopPropagation());b.onclick=e=>{e.stopPropagation();menuSet(!MOPEN)};
- addEventListener('pointerdown',e=>{if(MOPEN&&!e.target.closest?.('#menuBtn,#saveBtn,#keiBtn,#phoneBtn'))menuSet(false)},true);
- for(const k of['saveBtn','keiBtn','phoneBtn'])$(k).addEventListener('click',()=>menuSet(false))}
+ addEventListener('pointerdown',e=>{if(MOPEN&&!e.target.closest?.('#menuBtn,#saveBtn,#setBtn,#keiBtn,#phoneBtn'))menuSet(false)},true);
+ for(const k of['saveBtn','setBtn','keiBtn','phoneBtn'])$(k).addEventListener('click',()=>menuSet(false))}
 function keiUI(){showHelpUI();document.body.classList.toggle('inroom',ROOM||HOUSE);{const b=$('homeBtn'),on=HOUSE&&S.started;if(b.hidden===on)b.hidden=!on;if(S.sleep)b.hidden=true;$('sleepBtn').hidden=!(on&&!S.sleep&&S.mode==='idle'&&!PH.open)}shopMenu();const b=$('keiBtn'),on=ROOM&&S.started;if(b.hidden===on)b.hidden=!on;if(keiOpen())keiDraw()}
 /* いけすを ながめる 場所：右の 水そうの まえに 3つ */
 const LOOKS=()=>[[XR-8,138],[XR-8,180],[XR-8,RH-48]];
@@ -6933,20 +6935,18 @@ function handGuide(ox,oy){
   g.save();g.translate(X,Y);g.scale(1,.46);const q=g.createRadialGradient(0,0,1,0,0,13);q.addColorStop(0,'rgba(255,204,70,'+(.66+.2*p)*a+')');q.addColorStop(.6,'rgba(255,190,50,'+(.4+.14*p)*a+')');q.addColorStop(1,'rgba(255,190,50,0)');g.fillStyle=q;g.beginPath();g.arc(0,0,13,0,7);g.fill();g.restore();
   for(let i=0;i<4;i++){const k=(S.t*.55+i/4+j[1]*.013)%1;g.globalAlpha=Math.sin(k*Math.PI)*.7*a;g.fillStyle=i&1?'#fff6cf':'#ffdf7a';g.fillRect(pxSnap(X+[-7,4,-2,8][i]+Math.sin(k*5+i)),pxSnap(Y+1-k*13),1,1)}g.globalAlpha=1}
  g.restore()}
+/* 右上の 時計：何日目・時こく。店が あいている 間は 黄色 */
+let clkUp='';function clockHud(){const o=isOpen(),d=`${save.day||1}日目`,t=timeS(),k=d+t+o;if(k===clkUp)return;clkUp=k;const e=$('clk');e.hidden=false;e.classList.toggle('open',o);e.firstChild.textContent=d;e.lastChild.textContent=t}
 function dinerHud(){keiUI();g.save();if(ROOM||HOUSE)g.translate(Math.max(0,(VW-480)/2),0);if(!S.started)return;const items=[`${bagWord()==='ビク'?'ビク':'箱'} ${save.biku.length}/${bikuCap()}`,`${save.m.toLocaleString()}円`];
   g.font='15px DotGothic16, sans-serif';g.textBaseline='middle';let x=10;const y=VH-54-SAFE_B;
   items.forEach((t,i)=>{const w=g.measureText(t).width+20;const full=i===0&&save.biku.length>=bikuCap()&&Math.sin(S.t*8)>0;win(x,y,w,26);if(full){g.fillStyle='#c0392b';g.fillRect(x,y,w,26)}const gn=i===1&&S.gain,ga=gn?S.t-gn.t:9;if(gn&&ga>2)S.gain=null;else if(gn){/* お金の はこが 光って、ふえた ぶんが 出る */g.fillStyle=`rgba(255,212,90,${.75*Math.max(0,1-ga/1.1)})`;g.fillRect(x+2,y+2,w-4,22);const s='+'+gn.v.toLocaleString()+'円',up=Math.min(1,ga*5)*18;g.save();g.globalAlpha=Math.min(1,(2-ga)*2.5);g.font='17px DotGothic16, sans-serif';g.lineWidth=4;g.lineJoin='round';g.strokeStyle='#2a1d12';g.strokeText(s,x+6,y+2-up);g.fillStyle='#ffd45a';g.fillText(s,x+6,y+2-up);g.restore()}
    g.fillStyle='#f6ecd0';g.fillText(t,x+10,y+13);x+=w+14});
-  staHud();{const b=$('saveBtn'),h=S.mode!=='idle'||!!S.sleep||PH.open||S.lying;if(b.hidden!==h)b.hidden=h}
+  staHud();clockHud();{const b=$('saveBtn'),h=S.mode!=='idle'||!!S.sleep||PH.open||S.lying;if(b.hidden!==h)$('setBtn').hidden=b.hidden=h}
   if(S.help&&HLP.auto&&S.mode==='idle'){const t=helperLabel();g.font='13px DotGothic16, sans-serif';const w=g.measureText(t).width;g.fillStyle='rgba(20,12,6,.78)';g.fillRect(150,VH-95-SAFE_B,w+12,22);g.fillStyle='#ffe28a';g.fillText(t,156,VH-84-SAFE_B)}
-  /* 時計：何日目・時こく・店が あいているか。せまい ときは みじかく */
-  if(S.mode!=='idle')return;const maxW=ROOM||HOUSE?Math.min(480,VW):VW,o=isOpen();g.font='13px DotGothic16, sans-serif';
-  if(ROOM){/* 食堂の 中：右下は「メニュー」。その 左に 2だんで。お金が ふえて せまい ときは みじかく、それでも だめなら お金の 上に */
-   const st=o?'営業中':'準備中',R=maxW-90,L=[`${save.day}日目 ${timeS()}`,timeS()],wd=t=>Math.max(g.measureText(t).width,g.measureText(st).width)+14,t=L.find(t=>x<=R-wd(t)),b=t?[R-wd(t),y-5,wd(t),36]:[10,y-27,g.measureText(L[0]+' '+st).width+14,22];
-   g.fillStyle='rgba(20,12,6,.78)';g.fillRect(...b);S.clockBox=b;g.fillStyle=o?'#ffe28a':'#b8c4e8';
-   if(t){g.textAlign='right';g.fillText(t,R-7,y+5);g.fillText(st,R-7,y+21);g.textAlign='left'}else g.fillText(L[0]+' '+st,17,y-16);return}
-  const L=[`${save.day}日目 ${timeS()} ${o?'営業中':'準備中'}`,`${save.day}日目 ${timeS()}`,timeS()];const t=L.find(t=>x<=maxW-g.measureText(t).width-22);if(!t)return;const w=g.measureText(t).width;
-  g.fillStyle='rgba(20,12,6,.78)';g.fillRect(maxW-w-18,y+2,w+14,22);S.clockBox=[maxW-w-18,y+2,w+14,22];g.fillStyle=o?'#ffe28a':'#b8c4e8';g.textAlign='right';g.fillText(t,maxW-11,y+13);g.textAlign='left'}
+  /* 店が あいているか（時こくは 右上の 時計）。食堂の 中は「メニュー」の 左。お金が ふえて せまい ときは お金の 上 */
+  if(S.mode!=='idle')return;const o=isOpen(),t=o?'営業中':'準備中',R=(ROOM||HOUSE?Math.min(480,VW):VW)-(ROOM?90:86);g.font='13px DotGothic16, sans-serif';
+  const w=g.measureText(t).width+14,b=x<=R-w?[R-w,y+2,w,22]:[10,y-27,w,22];
+  g.fillStyle='rgba(20,12,6,.78)';g.fillRect(...b);g.fillStyle=o?'#ffe28a':'#b8c4e8';g.fillText(t,b[0]+7,b[1]+11)}
 function drawWorld(){
   g.setTransform(P,0,0,P,0,0);g.imageSmoothingEnabled=false;
   if(ROOM){drawRoom();return}
@@ -7400,14 +7400,13 @@ async function copyCode(b){const x=$('codeOut2');x.focus();x.select();x.setSelec
  b.textContent=ok?'コピーしたよ！ メモに はってね':'上の 文字を ながおしして「コピー」してね'}
 function saveSlot(n){if(!ROOM&&!HOUSE&&S.mode==='idle'&&Number.isFinite(S.x+S.y))save.p=[S.x,S.y];$('modal').classList.remove('show');return KIROKU.saveTo(n,save).then(ok=>{if(ok==='phone'&&KIROKU.moji)openCode();toast(ok?`記録${n}に セーブしたよ`:'セーブ できなかった…');if(ok&&sfxOn()){bell(1047,0,.06,.4);bell(1568,.1,.06,.6)}})}
 $('saveBtn').addEventListener('pointerdown',e=>e.stopPropagation());$('saveBtn').onclick=e=>{e.stopPropagation();persist();openSave()};
-$('modal').addEventListener('click',e=>{const b=e.target.closest('button'),d=b&&b.dataset;if(!d)return;if(d.sv){const n=+d.sv,o=KIROKU.list()[n-1];if(n!==KIROKU.slot&&o)openSave(n);else saveSlot(n)}else if(d.svy)saveSlot(+d.svy);else if(d.svn)openSave();else if(d.svt)openCode();else if(d.svc)copyCode(b);else if(d.svx)$('modal').classList.remove('show')});
+$('modal').addEventListener('click',e=>{const b=e.target.closest('button'),d=b&&b.dataset;if(!d)return;if(d.sv){const n=+d.sv,o=KIROKU.list()[n-1];if(n!==KIROKU.slot&&o)openSave(n);else saveSlot(n)}else if(d.svy)saveSlot(+d.svy);else if(d.svn)openSave();else if(d.svt)openCode();else if(d.svc)copyCode(b);else if(d.svo){sndNext();b.textContent=sndName()}else if(d.svx)$('modal').classList.remove('show')});
 addEventListener('visibilitychange',()=>{if(document.hidden&&S.started){persist();KIROKU.flush()}});
 addEventListener('pagehide',()=>{if(S.started){persist();KIROKU.flush()}});
 /* アカウントの 記録が おくれて 見つかった とき（電波が わるい など）：どちらで つづけるか きく */
 KIROKU.onLate=()=>{const o=KIROKU.late;if(!o)return;showCard(`<h2>前の 記録が 見つかったよ</h2><p>${Math.floor(o.day)||1}日目　${yenS(Math.floor(o.m)||0)}</p><button class="btn go" data-late="1">この 記録で つづける</button><button class="btn" data-late="0">いまの まま 遊ぶ</button>`,'bare')};
 $('modal').addEventListener('click',e=>{const b=e.target.closest('[data-late]');if(b){$('modal').classList.remove('show');KIROKU.pick(b.dataset.late==='1')}});if(KIROKU.late)KIROKU.onLate();
-$('fixBtn').addEventListener('pointerdown',e=>e.stopPropagation());$('fixBtn').onclick=()=>fixGame();
-/* 1コマで 何かが こけても 画面は 止めない。つづけて こけたら（約1びょう）自分で「直す」 */
+/* 1コマで 何かが こけても 画面は 止めない。つづけて こけたら（約1びょう）自分で 直る（ボタンは なし。ゆず 2027-01-01） */
 let loopBad=0;
 let loopId=0;
 function loop(now){
