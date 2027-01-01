@@ -29,5 +29,9 @@ const page=html.replace(end,'window.EV=s=>eval(s);'+end);
   await p.click('#menuBtn');await p.waitForTimeout(100);await shot('メニュー');await p.click('#setBtn');same(await p.locator('[data-svo]').count(),1,'食堂の 設定');await p.click('[data-svx]');
   await ev('exitRoom();enterHouse()');await clock('わが家',20.9,'20:50',false);
   const okae=c=>ev(`S.sleep=null;if(HOUSE)exitHouse();save.clock=${c};save.meal=null;Object.assign(MH,{st:'home',say:'',sayT:0,cool:9,call:3});MH.call=${c>18?2:1};enterHouse();let out=[];for(let i=0;i<90;i++){update(1/30);if(MH.sayT>0&&!out.includes(MH.say))out.push(MH.say)}return out.some(t=>/おかえり！$/.test(t))`);
-  same([await okae(14.6),await okae(20),await okae(23)],[true,true,false],w+' おかえり');await ev("exitHouse();save.clock=20;MH.st='home';MH.sayT=0;enterHouse()");await p.waitForTimeout(1500);await shot('おかえり');await p.close()}
+  same([await okae(15.3),await okae(18.5),await okae(23)],[true,true,false],w+' おかえり');await ev("exitHouse();save.clock=20;MH.st='home';MH.sayT=0;enterHouse()");await p.waitForTimeout(1500);await shot('おかえり');
+  await ev("save.clock=20.3;MH.st='home';MH.sayT=0;S.x=20;S.y=30");await p.waitForTimeout(500);await shot('おふろ');same(await ev("const q=houseDim();return[!!MH.bath,houseBlocked(q.mw+10,q.ty+26)]"),[true,true],'おふろに 入る・のぞけない');
+  await ev("save.clock=21.2");await p.waitForTimeout(300);same(await ev("const q=houseDim();return[!!MH.bath,houseBlocked(q.mw+2,q.ty+26)]"),[false,false],'おふろから 出る');
+  await ev("exitHouse();save.clock=10;save.biku=[{f:4,s:10.2},{f:5,s:20}]");await p.waitForTimeout(200);await p.click('#bikuBtn');same(await p.evaluate(()=>[document.querySelectorAll('.bikul img').length,document.querySelector('#mc h2').innerText.replace(/\s+/g,'')]),[2,'ビクの中2/6'],'ビクの 中');await shot('ビク');await p.click('#mc [data-close]');
+await p.close()}
  await b.close();console.log(bad?bad+' NG':'clock OK');process.exit(bad?1:0)})().catch(e=>{console.log('NG',e.stack.slice(0,800));process.exit(1)});
