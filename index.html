@@ -287,9 +287,9 @@ body.inroom .top #sta{visibility:visible}
 #phoneBtn{position:fixed;right:10px;bottom:calc(118px + env(safe-area-inset-bottom,0px));z-index:5;padding:3px 9px;min-width:46px;min-height:50px;display:grid;place-items:center}
 #phoneBtn[hidden],#phone[hidden]{display:none}#phoneIc{width:30px;height:39px;image-rendering:pixelated;display:block}
 body.inroom #phoneBtn{right:max(10px,calc(50% - 230px))}
-#phoneBtn.ring{animation:phr .18s linear infinite;background:#1f6a3a}
+#phoneBtn.ring{animation:phr .18s linear infinite;background:#1f6a3a}#phoneBtn.teach:not(.ring){border-color:#ffd45a;animation:pht .9s ease-in-out infinite alternate}@keyframes pht{from{box-shadow:0 0 0 0 rgba(255,212,90,.9)}to{box-shadow:0 0 0 9px rgba(255,212,90,.25)}}
 @keyframes phr{0%,100%{transform:translate(-2px,0) rotate(-5deg)}50%{transform:translate(2px,-1px) rotate(5deg)}}
-@media (prefers-reduced-motion:reduce){#phoneBtn.ring{animation:none}}
+@media (prefers-reduced-motion:reduce){#phoneBtn.ring{animation:none}#phoneBtn.teach:not(.ring){animation:none;box-shadow:0 0 0 5px rgba(255,212,90,.7)}}
 #phone{position:fixed;inset:0;z-index:6;background:#0a140d99;display:grid;place-items:center;touch-action:none}
 #phoneCv{height:min(84vh,680px);width:auto;max-width:92vw;object-fit:contain;touch-action:manipulation;cursor:pointer}
 </style>
@@ -5696,7 +5696,7 @@ PH.last=save.phl=save.phl||{};/* 開きなおしても、同じ 用件は 1日 1
 function phCall(k){if(k==='snack'&&snackAte()||PH.ring||PH.last[k]===save.day||PH.open||k!=='tori'&&withMom())return false;PH.last[k]=save.day;persist();PH.ring=13;PH.rt=0;PH.why=k;toast(k==='tori'?'電話だ……。取り立て屋からだ':'ママから 電話だよ！');return true}
 function phoneTick(dt){
  PH.t+=dt;if(PH.kt>0)PH.kt-=dt;if(snackAte()){if(PH.miss==='snack')PH.miss=null;if(PH.why==='snack'&&PH.ring>0&&!PH.open)PH.ring=0}
- const b=$('phoneBtn'),hide=!S.started||S.mode!=='idle'||PH.open||S.lying||$('modal').classList.contains('show')||!!S.sleep||!!activeHelp()&&ROOM;if(b.hidden!==hide)b.hidden=hide;b.classList.toggle('ring',PH.ring>0);
+ const b=$('phoneBtn'),hide=!S.started||S.mode!=='idle'||PH.open||S.lying||$('modal').classList.contains('show')||!!S.sleep||!!activeHelp()&&ROOM;if(b.hidden!==hide)b.hidden=hide;b.classList.toggle('ring',PH.ring>0);b.classList.toggle('teach',!ROOM&&!HOUSE&&bagTeach()==='buy');bagTick();
  if(S.started&&!PH.ring&&!PH.open&&!hide){/* かかってくる とき */
   if(!save.phoneHi&&!ROOM&&!HOUSE&&!momAsleep()){PH.hi=(PH.hi||0)+dt;if(PH.hi>8&&phCall('hi')){save.phoneHi=1;persist()}}/* はじめての 電話 */
   else if(toriDue()&&hourIs(6.5,21)&&phCall('tori')){}
@@ -5736,7 +5736,7 @@ function amzAct(k){
  if(k==='*')PH.pg=(PH.pg+amzPages()-1)%amzPages();else if(k==='#')PH.pg=(PH.pg+1)%amzPages();
  else{const b=k>='1'&&k<='4'&&amzBooks()[PH.pg*AMZ+ +k-1];if(b){PH.book=b;PH.sure=0}}}
 function phOpen(){if(PH.open)return;PH.open=true;PH.a=0;PH.want=1;PH.scr=PH.ring>0?'ring':'menu';$('phone').hidden=false;phSnd(420,.04,.06);phoneDraw()}
-function phShut(){PH.want=0;phSnd(300,.05,.06)}
+function phShut(){if(PH.bagSeen){PH.bagSeen=0;tutOk('b')}PH.want=0;phSnd(300,.05,.06)}
 function phTalk(k){PH.ring=0;PH.tk=k;if(k!=='tori')PH.miss=null;PH.lines=PH_WHY[k]();PH.li=0;PH.ch=0;PH.scr='talk';phSnd(1200,.05)}
 function phAct(k){/* おした ボタン */
  PH.key=k;PH.kt=.13;const n='123456789*0#'.indexOf(k);phSnd(n>=0?700+n*55:k==='end'?380:950,.06,.045);
@@ -5804,7 +5804,7 @@ function phoneDraw(){
     if(!r.rod)tx(r.bag||r.bait?'値段':'本の 値段',18,68,6.5,D1);if(!r.rod)tx(manS(r.book),102,68,9.5,D1,'right');
     if(own)tx(r.rod||r.bag||r.bait?'もう もってるよ！':'ママは もう おぼえたよ！',60,83,7,D1,'center');else if(!ok)tx(`あと ${manS(Math.ceil((r.book-save.m)/100)*100)}`,60,83,7,D1,'center');else but(76.5,PH.sure>PH.t?'もう1回 おすと かうよ':r.rod?`1　${manS(r.book)}で かう`:'1　かう',PH.sure>PH.t);
     but(92.5,'2　もどる')}}
-  R(15,18,90,1,'rgba(255,255,255,.35)')}
+  bagMark(c);R(15,18,90,1,'rgba(255,255,255,.35)')}
  c.restore()}
 {const c=$('phoneIc').getContext('2d'),R=(x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(x*3,y*3,w*3,h*3)};R(4,0,12,26,'#15161c');R(5,1,10,11,'#e4e8f0');R(6,3,8,7,'#15161c');R(7,4,6,5,'#8ae05a');R(4,12,12,2,'#15161c');R(5,14,10,11,'#c6ccd8');for(let i=0;i<9;i++)R(6+(i%3)*3,16+Math.floor(i/3)*3,2,2,'#fff');R(6,14,3,1,'#3aa85a');R(12,14,2,1,'#d8483a')}
 const shopName=()=>save.shopName||'川辺食堂',heroName=()=>save.heroName||'';
@@ -7201,7 +7201,27 @@ function lensHud(){
  if(hit){/* 「！」 */const k=ht<.1?.4+ht*9:ht<.18?1.3-(ht-.1)*3.75:1+.05*Math.sin(ht*22);g.translate(X,Y-24*u);g.scale(.72*k*u,.72*k*u);const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};r(-9,-34,18,40,'#2a1d12');r(-9,8,18,18,'#2a1d12');r(-6,-31,12,34,'#ff4a2e');r(-6,11,12,12,'#ff4a2e');r(-6,-31,5,32,'#ffd45a');r(-6,11,5,5,'#ffd45a')}
  g.restore()
 }
+/* ビクが いっぱいの とき（はじめの ビクの 人だけ）。お金が たりない：'save'＝ママに わたすと 空く・いくらで 買えるか。たりる：'buy'＝携帯の カワゾンで 買う ところまで 光らせる。save.tut の a・b に おぼえる */
+const BAG2=BAGL[1];
+function bagTeach(){if(!S.started||bagNow()!==BAGL[0]||save.biku.length<bikuCap())return'';return save.m>=BAG2.book?TUT.b?'':'buy':TUT.a?'':'save'}
+function bagTick(){if(PH.open&&PH.scr==='amz'&&PH.shop==='bag'&&bagTeach()==='buy')PH.bagSeen=1;if(S.bagA&&save.biku.length<bikuCap()){S.bagA=0;tutOk('a')}}
+/* 携帯の 画面で、つぎに おす ところを わくと ゆびで しめす */
+function bagMark(c){if(bagTeach()!=='buy')return;let q=null;
+ if(PH.scr==='menu')q=[18,PH_ROW(1)-1,84,16];else if(PH.scr==='amz')q=PH.book?PH.book===BAG2?[20,76.5,80,13]:null:!PH.shop?[20,68.3,80,13]:PH.shop==='bag'&&PH.pg===0?[17,amzRow(0),86,13]:null;
+ if(!q)return;const[x,y,w,h]=q,o=PH.t%.8<.5?1:0;c.fillStyle=o?'#ff5a2e':'#ffd45a';for(const r of[[x-1,y-1,w+2,1.5],[x-1,y+h-.5,w+2,1.5],[x-1,y-1,1.5,h+2],[x+w-.5,y-1,1.5,h+2]])c.fillRect(...r);
+ HANDPX.forEach((l,j)=>[...l].forEach((k,i)=>{if(k!=='.'){c.fillStyle=k==='X'?'#2a1d12':'#fff6e4';c.fillRect(x+w-22+i,y+h-4+(o?0:1.5)+j,1,1)}}))}
+/* 食堂の 方向の やじるし */
+function shopArrow(X,Y){const a=Math.atan2(DIN.door.y-S.y,DIN.door.x-S.x),r=44+4*Math.sin(S.t*5);g.save();g.translate(X+Math.cos(a)*r,Y-8+Math.sin(a)*r);g.rotate(a);g.fillStyle='#ffd45a';g.strokeStyle='#2a1d12';g.lineWidth=3;g.beginPath();g.moveTo(12,0);g.lineTo(-7,-10);g.lineTo(-3,0);g.lineTo(-7,10);g.closePath();g.stroke();g.fill();g.restore()}
+function bagHud(){/* 出したら true（ほかの 案内は 出さない） */
+ if(!S.started||S.lying||ROOM||HOUSE||S.mode!=='idle'||S.sleep||PH.open||S.cnote||$('modal').classList.contains('show')||$('chores').open)return false;const k=bagTeach();if(!k)return false;
+ const L=k==='buy'?['ビクが いっぱい！','携帯で 大きい ビクが 買えるよ']:['ビクが いっぱい！ ママに わたそう',`${manS(BAG2.book)} で 大きい ビクが 買えるよ`];if(k==='save')S.bagA=1;
+ g.save();g.textBaseline='middle';g.textAlign='center';const ft=f=>{g.font=f+'px DotGothic16, sans-serif';return Math.max(...L.map(t=>g.measureText(t).width))};let f=16,w=ft(f);const mw=VW-150;while(w>mw&&f>11)w=ft(--f);
+ const y=VH-158-SAFE_B,cx=w/2+23;win(10,y,w+26,54);g.fillStyle='#ffe28a';g.fillText(L[0],cx,y+18);g.fillStyle='#f6ecd0';g.fillText(L[1],cx,y+38);
+ if(k==='save')shopArrow((S.x-S.camX)*P/DPR,(S.y-S.camY)*P/DPR);
+ else{const r=$('phoneBtn').getBoundingClientRect();if(r.width){g.translate(r.left-20+4*Math.sin(S.t*6),r.top+r.height/2);g.fillStyle='#ffd45a';g.strokeStyle='#2a1d12';g.lineWidth=3;g.beginPath();g.moveTo(12,0);g.lineTo(-7,-10);g.lineTo(-3,0);g.lineTo(-7,10);g.closePath();g.stroke();g.fill()}}
+ g.restore();return true}
 function tutHud(){
+ if(bagHud())return;
  if(!S.started||TUT.h||S.help||S.sleep||PH.open||$('modal').classList.contains('show')||$('chores').open)return;
  const m=S.mode,X=(S.x-S.camX)*P/DPR,Y=(S.y-S.camY)*P/DPR,k=(S.t*.62)%1;let t='',hand=null;
  if(!ROOM&&!HOUSE&&m==='idle'){
@@ -7215,7 +7235,7 @@ function tutHud(){
  g.save();g.textBaseline='middle';g.textAlign='center';let f=16;g.font=f+'px DotGothic16, sans-serif';let w=g.measureText(t).width;const mw=VW-(m==='idle'?150:40);if(w>mw){f=Math.max(12,Math.floor(f*mw/w));g.font=f+'px DotGothic16, sans-serif';w=g.measureText(t).width}
  const y=VH-(m==='idle'?ROOM?190:118:112)-SAFE_B,cx=w>VW-160&&m==='idle'?Math.max(w/2+18,VW/2-32):VW/2;win(cx-w/2-13,y-17,w+26,34);g.fillStyle='#ffe28a';g.fillText(t,cx,y+1);
  if(hand){if(hand[2]){g.strokeStyle='rgba(255,226,138,.9)';g.lineWidth=3;g.beginPath();g.arc(hand[0],hand[1]+2,13+3*Math.sin(S.t*8),0,7);g.stroke()}tutHand(hand[0],hand[1],hand[2])}
- if(TUT.f&&!TUT.g&&!ROOM&&!HOUSE&&m==='idle'){/* 食堂の 方向 */const a=Math.atan2(DIN.door.y-S.y,DIN.door.x-S.x),r=44+4*Math.sin(S.t*5);g.translate(X+Math.cos(a)*r,Y-8+Math.sin(a)*r);g.rotate(a);g.fillStyle='#ffd45a';g.strokeStyle='#2a1d12';g.lineWidth=3;g.beginPath();g.moveTo(12,0);g.lineTo(-7,-10);g.lineTo(-3,0);g.lineTo(-7,10);g.closePath();g.stroke();g.fill()}
+ if(TUT.f&&!TUT.g&&!ROOM&&!HOUSE&&m==='idle')shopArrow(X,Y);
  g.restore()
 }
 let last=performance.now();
