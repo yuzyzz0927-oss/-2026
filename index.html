@@ -1429,6 +1429,8 @@ const startC=Math.floor(rcx(60)-rhw(60))-2;
 for(let r=58;r<=62;r++)for(let c=startC-1;c<=startC+1;c++)if(MAP[r][c]==='T')MAP[r][c]='.';
 const clearA=(c0,r0,c1,r1)=>{for(let r=r0;r<=r1;r++)for(let c=Math.max(1,c0);c<=Math.min(COLS-2,c1);c++)if(MAP[r][c]==='T')MAP[r][c]='.'};
 clearA(1,49,7,61);clearA(1,74,14,84);clearA(15,41,28,49);
+/* 中流：川ぞいを まっすぐ 通れるように、木は ふちだけに する（ゆず 2027-01-01） */
+clearA(2,36,25,67);
 const setP=(c,r)=>{const t=MAP[r][c];if(t==='.'||t==='s'||t==='T')MAP[r][c]='p'};
 /* ---- 道ぞい：a=道路 q=歩道 P=駐車場（A・Q は 川の上の 橋） ---- */
 const TW={road:[110,112],walk:[109,113],house:{x:2*T,y:97*T,w:8*T,h:5*T},din:{x:2*T,y:104*T,w:8*T,h:4*T+8},park:{x:13*T,y:104*T,w:6*T,h:4*T+8}};
@@ -1575,7 +1577,7 @@ const TREEC=new Map();
 function treesOver(camX,camY){const x=S.x,y=S.y;g.save();g.translate(-camX,-camY);g.beginPath();g.rect(Math.floor(x-11),Math.floor(y-24),22,33);g.clip();
   for(let r=Math.floor((y+7.75-13)/T)+1;r<=Math.floor((y+8+30)/T);r++)for(let c=Math.floor((x-24)/T);c<=Math.floor((x+24)/T);c++)if(r<ROWS&&tile(c,r)==='T'&&c>=0&&c<COLS){const k=r*COLS+c;let q=TREEC.get(k);if(!q){q=document.createElement('canvas');q.width=48;q.height=48;const b=q.getContext('2d');b.translate(16-c*T,30-r*T);tree(b,c,r);TREEC.set(k,q)}g.drawImage(q,c*T-16,r*T-30)}g.restore()}
 /* あじさいの しげみ */
-const inLand=(c,r)=>c>=1&&c<=10&&r>=83&&r<=96,bushAt=(c,r)=>!(c>=13&&c<=18&&r>=98&&r<=103)/* まえに 店が あった 空き地。ここで セーブした 人が しげみに はまらない ように 生やさない */&&r>=0&&r<ROWS&&!inLand(c,r)&&!(c>=10&&c<=18&&r>=82&&r<=91)/* 魚屋 */&&MAP[r][c]==='.'&&SD[r][c]<-2&&SD[r][c]>-6&&ih(c,r,9)>0.9&&zoneOf(r)!==3;
+const inLand=(c,r)=>c>=1&&c<=10&&r>=83&&r<=96,bushAt=(c,r)=>!(c>=13&&c<=18&&r>=98&&r<=103)/* まえに 店が あった 空き地。ここで セーブした 人が しげみに はまらない ように 生やさない */&&r>=0&&r<ROWS&&!inLand(c,r)&&!(c>=10&&c<=18&&r>=82&&r<=91)/* 魚屋 */&&MAP[r][c]==='.'&&SD[r][c]<-2&&SD[r][c]>-6&&ih(c,r,9)>(r>=36&&r<=67?.965:.9)&&zoneOf(r)!==3;
 /* 木と しげみ：絵の 上に 足が のらないよう、下じきより 上まで 通れなく する */
 function plantHit(x,y){const c0=Math.floor((x-13)/T),c1=Math.floor((x+13)/T);
   for(let r=Math.floor(y/T);r<=Math.floor((y+17)/T);r++)for(let c=c0;c<=c1;c++){if(tile(c,r)==='T'&&c>=0&&c<COLS&&Math.abs(x-c*T-8)<11&&y>r*T-15&&y<r*T+13)return true;
@@ -2945,7 +2947,7 @@ const RODL=[
  {rod:1,k:'iwa',b:'ろっく',full:'岩竿 ろっく',el:'岩',book:1000e4,cast:1.4,reel:1.38,dr:2.6,tg:.61,rec:4,c:'#b08a5a',rk:5,waza:{n:'岩龍なだれ',d:['大ダメージ','しばらく 気絶'],dmg:44,pull:.05,ice:3,ik:'star',fx:'rock',flash:['#e8d0a0',.3],shake:15,col:['#2a1c10','#d8a860','#ffe8c0','#d8a860','#8a6236']}},
  {rod:1,k:'kami',b:'とどろき',full:'雷竿 とどろき',el:'雷',book:2000e4,cast:1.45,reel:1.4,dr:3.0,tg:.57,rec:3,c:'#ffe04a',rk:5,waza:{n:'雷神よ！',d:['ビリビリ 連続ダメージ','しびれ'],dmg:30,pull:.05,ice:2.5,ik:'zap',burn:[3.5,9],bk:'zap',fx:'bolt',flash:['#fffbd0',.6],shake:11,col:['#1c1838','#ffe04a','#fff6b8','#ffe04a','#a08a2a']}},
  {rod:1,k:'yami',b:'おぼろ',full:'闇竿 おぼろ',el:'闇',book:5000e4,cast:1.5,reel:1.46,dr:3.5,tg:.51,rec:2,c:'#8a5ad8',rk:5,waza:{n:'ブラックホール',d:['ダメージ','ものすごく 引き寄せる'],dmg:38,pull:.55,fx:'hole',flash:['#2a0a4a',.5],shake:8,col:['#0c0418','#a86aff','#e0c8ff','#b884ff','#5c3a9a']}},
- {rod:1,k:'ten',b:'シャカ',full:'神竿 シャカ',el:'神',book:1e8,cast:1.6,reel:1.55,dr:3.9,tg:.45,rec:0,c:'#fff2b0',rk:5,waza:{n:'神のひかり',d:['特大ダメージ','引き寄せる'],dmg:75,pull:.2,fx:'holy',flash:['#ffffff',.75],shake:10,col:['#4a3a10','#ffe89a','#fffbe8','#ffeeb0','#b89a4a']}}];
+ {rod:1,k:'ten',b:'あまつ',full:'神竿 あまつ',el:'神',book:1e8,cast:1.6,reel:1.55,dr:3.9,tg:.45,rec:0,c:'#fff2b0',rk:5,waza:{n:'天のいかずち',d:['特大ダメージ','引き寄せる'],dmg:75,pull:.2,fx:'holy',flash:['#ffffff',.75],shake:10,col:['#4a3a10','#ffe89a','#fffbe8','#ffeeb0','#b89a4a']}}];
 let HARD=1;
 /* 魚の 大きさ（ちから P）で 0〜1.3。大きい 魚ほど 引く・つかれない・よく あばれる・技も ききにくい */
 const fishBig=f=>Math.max(0,Math.min(1.3,(f.P-12)/50)),hardPull=f=>1+HARD*(.16+.5*fishBig(f)),hardStam=f=>1+HARD*(.25+1.1*fishBig(f)),hardReel=f=>1+HARD*(.1+.45*fishBig(f)),hardRun=f=>1+HARD*(.1+.5*fishBig(f)),hardWaza=f=>1+HARD*.45*fishBig(f);
@@ -2995,7 +2997,7 @@ const WZSE={wind(){nz(.7,{v:.09,f:500,f2:2600,q:.9,a:.12});bell(1175,.05,.05,.6)
  rock(){nz(1.1,{v:.18,f:160,f2:420,q:.5,a:.25});tone(62,.9,'sawtooth',.06)},
  bolt(){nz(.9,{v:.12,f:120,f2:300,q:.5,a:.3});tone(1400,.12,'square',.03);tone(70,.8,'sawtooth',.05)},
  hole(){nz(1.2,{v:.1,f:900,f2:90,q:1.2,a:.3});tone(55,1.2,'sine',.12);tone(82,1,'triangle',.06)},
- holy(){[1047,1319,1568,2093,2637,3136].forEach((f,i)=>bell(f,i*.08,.05,1.4));nz(.9,{v:.04,f:3000,f2:6000,q:.8,a:.3})}};
+ holy(){[1047,1319,1568,2093,2637,3136].forEach((f,i)=>bell(f,i*.08,.05,1.4));nz(.9,{v:.04,f:3000,f2:6000,q:.8,a:.3});nz(.9,{v:.1,f:120,f2:300,q:.5,a:.5});tone(70,.7,'sawtooth',.04)}};
 /* ---- 必殺技 ----  S.wz＝たまりぐあい 0〜1、S.waza＝飛んでいる 技 {r, t, hit} */
 const WZ_FLY=.55,wazaReady=()=>S.mode==='fight'&&!!rodNow().waza&&S.wz>=1&&!S.waza;
 function wazaGo(){if(!wazaReady())return false;S.waza={r:rodNow(),t:0,hit:false,s:Math.floor(Math.random()*99)};S.wz=0;S.pop=null;S.stop=.12;if(sfxOn()){(WZSE[rodNow().waza.fx]||WZSE.wind)()}try{navigator.vibrate&&navigator.vibrate([20,30,40])}catch(e){}return true}
@@ -3063,10 +3065,11 @@ const WZFX={wind(w,x1,y1,x2,y2){const L=Math.hypot(x2-x1,y2-y1)||1,ux=(x2-x1)/L,
   g.globalAlpha=1;g.fillStyle='#b070ff';g.beginPath();g.ellipse(X,Y,R*.98+1.2,R*.82+1.2,0,0,7);g.fill();g.fillStyle='#04000a';g.beginPath();g.ellipse(X,Y,R*.98,R*.82,0,0,7);g.fill();
   if(t>.25&&t<1.4){g.strokeStyle='#d8b0ff';for(let i=0;i<5;i++){const u=(t*2.4+i/5)%1;g.globalAlpha=u*.8;g.lineWidth=1.2;const A=x2+(X-x2)*u,B=y2+(Y-y2)*u+Math.sin(i*2.3)*9*(1-u);g.beginPath();g.moveTo(A,B);g.lineTo(A+(X-x2)*.16,B+(Y-y2)*.16);g.stroke()}}
   g.restore()},
- /* 神のひかり：雲が ひらいて 金色の 光の 柱。天使の 輪と 白い 羽が ふる */
+ /* 天のいかずち：雲が ひらいて 金色の 光の 柱と 天からの 稲妻。天使の 輪と 白い 羽が ふる */
  holy(w,x1,y1,x2,y2){const q=w.t-WZ_FLY,k=Math.min(1,w.t/WZ_FLY),f=Math.max(0,Math.min(1,(1.65-w.t)*3)),W0=q<0?3+k*9:12+Math.min(1,q*7)*20;g.save();g.globalAlpha=f*k*.3;g.fillStyle='#fff0b8';g.fillRect(x2-500,y2-700,1000,1400);
   g.save();g.translate(x2,y2-150);for(let i=0;i<14;i++){g.save();g.rotate(i/14*6.283+w.t*.5);g.globalAlpha=f*k*(i&1?.22:.36);g.fillStyle='#fff6c8';g.beginPath();g.moveTo(0,0);g.lineTo(-11,240);g.lineTo(11,240);g.fill();g.restore()}g.restore();
   for(const[c,z,a]of[['#ffd75a',1.5,.35],['#ffeea0',1.05,.6],['#ffffff',.6,.95]]){g.globalAlpha=f*a*(q<0?k*.8:1);g.fillStyle=c;const z0=W0*z;g.beginPath();g.moveTo(x2-z0*.72,y2-420);g.lineTo(x2+z0*.72,y2-420);g.lineTo(x2+z0,y2);g.ellipse(x2,y2,z0,z0*.42,0,0,Math.PI);g.fill()}
+  if(q>-.06&&q<1){const n=Math.floor((q+.06)/.18),o=1-((q+.06)%.18)/.18*.7;for(const d of[-1,0,1]){g.globalAlpha=f*o;const pt=zapLine(x2+d*(44+ih(n,d+3,w.s)*26),y2-330,x2+d*(n%2?5:13),y2+(d?3:0),n*11+d+w.s,d?1.9:3.4,10,.06);for(const i of[3,6,8]){const[A,B]=pt[i],e=i%2?1:-1;zapLine(A,B,A+e*(14+ih(i,n,4)*16),B+16+ih(i,n,5)*14,n*9+i+d,.9,4,.18)}}}/* 天からの 稲妻 3本 */
   for(let i=0;i<3;i++){const y=y2-34-i*34+Math.sin(w.t*5+i)*2,z=(20-i*3)*k;g.globalAlpha=f;g.strokeStyle='#d89a1a';g.lineWidth=4;g.beginPath();g.ellipse(x2,y,z,z*.32,0,0,7);g.stroke();g.strokeStyle='#ffe070';g.lineWidth=2.2;g.stroke()}
   for(let i=0;i<16;i++){const u=(w.t*.55+ih(i,1,w.s))%1,X=x2+(ih(i,2,w.s)-.5)*110+Math.sin(u*9+i)*7,Y=y2-150+u*165;g.globalAlpha=f*k*Math.min(1,(1-u)*4);g.save();g.translate(X,Y);g.rotate(Math.sin(u*9+i)*.8);g.fillStyle='#c8a860';g.beginPath();g.ellipse(0,0,5,2.1,0,0,7);g.fill();g.fillStyle='#ffffff';g.beginPath();g.ellipse(-.2,-.3,4.4,1.5,0,0,7);g.fill();g.restore()}
   if(q>0)for(let i=0;i<12;i++){const a=i*.524+.2,d=14+q*62,X=pxSnap(x2+Math.cos(a)*d),Y=pxSnap(y2+Math.sin(a)*d*.55),z=Math.max(1,5-q*4);g.globalAlpha=f*Math.max(0,1-q);g.fillStyle=i&1?'#ffffff':'#ffd84a';g.fillRect(X-z,Y-.6,z*2,1.2);g.fillRect(X-.6,Y-z,1.2,z*2)}
@@ -5860,8 +5863,8 @@ function amzAct(k){
  const r=PH.book;
  if(r){if(k==='2'){PH.book=null;PH.sure=0;return}
   if((k==='1'||k==='send'||k==='ok')&&!amzOwn(r)&&save.m>=r.book){if(PH.sure>PH.t){PH.sure=0;amzBuy(r)}else PH.sure=PH.t+4}else if(k==='ok'||k==='send')PH.book=null;return}
- if(!PH.shop){PH.shop=k==='1'?'book':k==='2'?'rod':k==='3'?'bag':k==='4'?'bait':'';PH.pg=0;return}
- if(k==='*')PH.pg=(PH.pg+amzPages()-1)%amzPages();else if(k==='#')PH.pg=(PH.pg+1)%amzPages();
+ if(!PH.shop){if(k==='5'){PH.scr='menu';return}PH.shop=k==='1'?'book':k==='2'?'rod':k==='3'?'bag':k==='4'?'bait':'';PH.pg=0;return}
+ if(k==='back')PH.shop='';else if(k==='*')PH.pg=(PH.pg+amzPages()-1)%amzPages();else if(k==='#')PH.pg=(PH.pg+1)%amzPages();
  else{/* 釣り竿は 1〜10の 通し番号（0＝10番）。ほかは その ページの 1〜4。r0〜r3＝画面の 行を さわった */const n=k[0]==='r'?PH.pg*AMZ+ +k[1]:PH.shop==='rod'?(k==='0'?9:+k-1):k>='1'&&k<='4'?PH.pg*AMZ+ +k-1:-1,b=amzBooks()[n];if(b){if(k[0]!=='r')PH.pg=Math.floor(n/AMZ);PH.book=b;PH.sure=0}}}
 function phOpen(){if(PH.open)return;PH.open=true;PH.a=0;PH.want=1;PH.scr=PH.ring>0?'ring':'menu';$('phone').hidden=false;phSnd(420,.04,.06);phoneDraw()}
 function phShut(){if(PH.bagSeen){PH.bagSeen=0;tutOk('b')}PH.want=0;phSnd(300,.05,.06)}
@@ -5884,7 +5887,7 @@ function phTap(e){
  e.stopPropagation();if(PH.want===0||PH.a<.9)return;const r=$('phoneCv').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*120,y=(e.clientY-r.top)/r.height*240;
  if(e.clientX<r.left||e.clientX>r.right||x<6||x>114||y<4||y>236){if(PH.scr!=='ring')phShut();return}
  const k=PH_KEYS.find(([,a,b,w,h])=>x>=a-3&&x<=a+w+3&&y>=b-2&&y<=b+h+2);if(k){phAct(k[0]);return}
- if(x>12&&x<108&&y>16&&y<108){if(PH.scr==='debt'){if(y>=79&&y<94)phAct(x<60?'*':'#');else if(y>=94)phAct('ok')}else if(PH.scr==='menu'||PH.scr==='tel'){const i=(PH.scr==='menu'?[0,1,2]:[0,1]).find(i=>y>=PH_ROW(i)-2&&y<PH_ROW(i)+16);if(i!=null)phAct(String(i+1))}else if(PH.scr==='ring')phAct(x<60?'send':'end');else if(PH.scr==='amz'){if(PH.book){if(y>=76)phAct(y<92?'1':'2')}else if(!PH.shop){if(y>=41&&y<95)phAct(String(1+Math.min(3,Math.floor((y-41)/13.4))))}else{const i=[0,1,2,3].find(i=>y>=amzRow(i)-1&&y<amzRow(i)+13);if(i!=null)phAct('r'+i);else if(y>97)phAct(x<60?'*':'#')}}else phAct('ok')}}
+ if(x>12&&x<108&&y>16&&y<108){if(PH.scr==='debt'){if(y<42){if(x>70)phAct('end')}else if(y>=79&&y<94)phAct(x<60?'*':'#');else if(y>=94)phAct('ok')}else if(PH.scr==='menu'||PH.scr==='tel'){const i=(PH.scr==='menu'?[0,1,2]:[0,1]).find(i=>y>=PH_ROW(i)-2&&y<PH_ROW(i)+16);if(i!=null)phAct(String(i+1))}else if(PH.scr==='ring')phAct(x<60?'send':'end');else if(PH.scr==='amz'){if(PH.book){if(y>=76)phAct(y<92?'1':'2')}else if(!PH.shop){if(y>=41)phAct(String(1+Math.min(4,Math.floor((y-41)/13.4))))}else if(y<42){if(x>70)phAct('back')}else{const i=[0,1,2,3].find(i=>y>=amzRow(i)-1&&y<amzRow(i)+13);if(i!=null)phAct('r'+i);else if(y>97)phAct(x<60?'*':'#')}}else phAct('ok')}}
 $('phone').addEventListener('pointerdown',phTap);
 $('phoneBtn').addEventListener('pointerdown',e=>e.stopPropagation());$('phoneBtn').onclick=e=>{e.stopPropagation();phOpen()};
 /* 緑の 画面に うつる ママの 顔（ママの 絵を 4色の 緑に） */
@@ -5922,10 +5925,10 @@ function phoneDraw(){
   if(s==='amz'){/* オリジナルの マーク：はこを はこぶ おさかな */
    const logo=(x,y)=>{box(x-6,y-3,11,6,2,D1);R(x-4,y-1,7,2,'#6cc84a');R(x+3,y-1,1,1,LT);R(x-8,y-3,2,2,D1);R(x-8,y+1,2,2,D1);box(x-3,y-8,6,5,1,D1);R(x-2,y-7,4,3,LT)};
    const but=(y,t,on)=>{box(20,y,80,13,1,D1);if(!on)box(21,y+1,78,11,1,'#bdf58a');tx(t,60,y+7,7.5,on?LT:D1,'center')};
-   if(!PH.shop){logo(25,37);tx('カワゾン',34,35.5,9,D1);but(41.5,'1　レシピの 本');but(54.9,'2　釣り竿');but(68.3,'3　ビク・クーラー');but(81.7,'4　エサ');tx(manS(save.m-save.m%(save.m<1e6?1:1e4)),60,101.5,6.5,D1,'center')}
-   else if(!PH.book){logo(25,37);tx(PH.shop==='rod'?'釣り竿':PH.shop==='bag'?'入れもの':PH.shop==='bait'?'エサ':'レシピ本',34,35.5,9,D1);tx(`${1+PH.pg}/${amzPages()}`,101,35.5,6.5,D1,'right');
+   if(!PH.shop){logo(25,37);tx('カワゾン',34,35.5,9,D1);but(41.5,'1　レシピの 本');but(54.9,'2　釣り竿');but(68.3,'3　ビク・クーラー');but(81.7,'4　エサ');but(95.1,'5 メニューに もどる');tx(manS(save.m-save.m%(save.m<1e6?1:1e4)),101,35.5,6,D1,'right')}
+   else if(!PH.book){logo(25,37);tx(PH.shop==='rod'?'釣り竿':PH.shop==='bag'?'入れもの':PH.shop==='bait'?'エサ':'レシピ本',34,35.5,9,D1);box(75,30,28,11,1,D1);box(76,31,26,9,1,'#bdf58a');tx('もどる',89,36,6.5,D1,'center');
     amzBooks().slice(PH.pg*AMZ,PH.pg*AMZ+AMZ).forEach((r,i)=>{const y=amzRow(i),own=amzOwn(r),ok=save.m>=r.book;box(17,y,86,13,1,D1);box(18,y+1,84,11,1,own?'#8fd862':'#bdf58a');box(19,y+2,8,9,1,D1);{const no=r.rod?PH.pg*AMZ+i+1:i+1;tx(String(no),23,y+7,no>9?6:7,LT,'center')};r.b2?r.b2.forEach((t,j)=>tx(t,29,y+4.3+j*5.4,5.2,D1)):tx(r.rod?r.full:r.b,29,y+7,r.rod?6.3:r.b.length>8?5.6:r.book>=1e7?5.8:6.5,D1);tx(own?'もってる':manS(r.book),100.5,y+7,own?5.4:6,D1,'right');if(!own&&!ok)R(29,y+10.5,0,0,D1)});
-    tx('◀ ＊',20,104,6.5,D1);tx('＃ ▶',100,104,6.5,D1,'right');tx(manS(save.m-save.m%(save.m<1e6?1:1e4)),60,104,6,D1,'center')}
+    tx('◀ ＊',20,104,6.5,D1);tx('＃ ▶',100,104,6.5,D1,'right');tx(`${1+PH.pg}/${amzPages()}　${manS(save.m-save.m%(save.m<1e6?1:1e4))}`,60,104,5.8,D1,'center')}
    else{const r=PH.book,own=amzOwn(r),ok=save.m>=r.book;
     if(r.rod)rodPage(r,{box,R,tx,D1,LT});else if(r.bag)bagPage(r,{box,R,tx,D1,LT});else if(r.bait)baitPage(r,{box,R,tx,D1,LT});else{box(18,32,22,27,1,D1);box(19,33,20,25,1,'#bdf58a');R(21,33,1.5,25,D1);R(25,36,11,1,D1);R(25,39,11,1,D1);box(25,45,9,5,1,D1);R(33,44,3,2,D1);R(33,49,3,2,D1);
     tx(r.b,43,36.5,r.b.length>8?6.6:7.5,D1);tx('おいしさ',43,46,5.6,D1);tx(starS(Math.ceil(r.t/3)),101,46,6.4,D1,'right');tx('1食',43,55,5.6,D1);tx(r.p.toLocaleString()+(r.flat?'円':'円〜'),101,55,7,D1,'right')}
@@ -7556,7 +7559,7 @@ function debtAct(k){if(k>='0'&&k<='9'){if(DB.v.length<7)DB.v=String(+(DB.v+k));D
  else if(k==='*'){DB.v='';DB.sure=0}else if(k==='#'){DB.v=String(Math.min(save.debt,Math.floor(save.m)));DB.sure=0}
  else if(k==='ok'||k==='send'){if(!save.debt){PH.scr='menu';return}const n=debtN();if(!n)return;if(DB.sure>PH.t)debtPay(n);else{DB.v=String(n);DB.sure=PH.t+4}}}
 function debtPage({box,R,tx,D1,LT}){const but=(x,y,w,t,on)=>{box(x,y,w,13,1,D1);if(!on)box(x+1,y+1,w-2,11,1,'#bdf58a');tx(t,x+w/2,y+7,7,on?LT:D1,'center')};
- tx('借金を 返す',60,35,8.5,D1,'center');tx('のこり',18,46,6.5,D1);tx(yenS(save.debt),102,46,8.5,D1,'right');tx('もっている',18,56,6.5,D1);tx(yenS(Math.floor(save.m)),102,56,7,D1,'right');
+ tx('借金を 返す',18,35.5,8.5,D1);box(75,30,28,11,1,D1);box(76,31,26,9,1,'#bdf58a');tx('もどる',89,36,6.5,D1,'center');tx('のこり',18,46,6.5,D1);tx(yenS(save.debt),102,46,8.5,D1,'right');tx('もっている',18,56,6.5,D1);tx(yenS(Math.floor(save.m)),102,56,7,D1,'right');
  if(!save.debt){tx('もう 借金は ないよ！',60,78,8,D1,'center');return}
  box(17,62,86,16,1,D1);box(18,63,84,14,1,'#d8ffb0');tx(DB.v?(+DB.v).toLocaleString():(PH.t%.9<.5?'_':''),88,70.4,10,D1,'right');tx('円',91,70.6,7.5,D1);
  but(17,80,41,'＊ けす');but(62,80,41,'＃ ぜんぶ');but(17,95,86,DB.sure>PH.t?'もう1回 おすと 返すよ':'OK　返す',DB.sure>PH.t)}
