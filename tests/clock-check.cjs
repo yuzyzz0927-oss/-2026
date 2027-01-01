@@ -5,7 +5,7 @@ const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),end="ui(
 if(html.split(end).length!==2)throw Error('startup line changed');
 const page=html.replace(end,'window.EV=s=>eval(s);'+end);
 (async()=>{const b=await chromium.launch();let bad=0;const same=(a,w,m)=>{if(JSON.stringify(a)!==JSON.stringify(w)){bad++;console.log('NG',m,JSON.stringify(a))}};
- for(const[w,h]of[[320,568],[390,664]]){const p=await b.newPage({viewport:{width:w,height:h}});p.on('pageerror',e=>{bad++;console.log('ERR',e.message)});
+ for(const[w,h]of[[320,568],[375,553],[390,664]]){const p=await b.newPage({viewport:{width:w,height:h}});p.on('pageerror',e=>{bad++;console.log('ERR',e.message)});
   await p.route('http://game.test/**',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:page}));await p.route(u=>u.hostname!=='game.test',r=>r.abort());
   await p.addInitScript(()=>{if(!localStorage.getItem('nushi-save'))localStorage.setItem('nushi-save',JSON.stringify({c:{},op:1,intro:1,named:1,m:12345678,day:119,clock:12.4,vol:0,at:9,nid:'q'}))});
   await p.goto('http://game.test/');same(await p.locator('#clk').isVisible(),false,'タイトルでは 出ない');
@@ -20,7 +20,9 @@ const page=html.replace(end,'window.EV=s=>eval(s);'+end);
   await p.click('#setBtn');const v=await ev('return save.vol');await p.click('[data-svo]');same([await ev('return save.vol'),await p.locator('[data-svo]').innerText()],[(v+2)%3,'音：音楽と 効果音'],'設定で 音');await shot('設定');await p.click('[data-svx]');await ev('save.vol=0;volApply()');
   for(const dx of[20,34,48]){await ev(`save.clock=10;save.phoneHi=1;S.x=UOS.x+${dx};S.y=UOS.y+66;S.cx=S.x;S.cy=S.y`);await p.waitForTimeout(900);await shot('魚屋'+dx);
    const q=await p.evaluate(()=>{const r=document.getElementById('uoBtn').getBoundingClientRect(),[x,y]=EV('[(S.x-S.camX)*P/DPR,(S.y-S.camY)*P/DPR]');return[r.width>0,Math.abs(r.left+r.width/2-x)<60,r.top>y&&r.top-y<90,r.left>=0&&r.right<=innerWidth]});same(q,[true,true,true,true],w+'魚屋の ボタンは 主人公の そば')}
-  await p.click('#uoBtn');same(await p.locator('.uorow').count()>0,true,'魚屋が ひらく');same((await p.locator('#mc h2').innerText()).includes('所持金 12,345,678円'),true,'所持金');await shot('買う');await ev("$('modal').classList.remove('show');M.id='';S.x=12*16;S.y=60*16");
+  await p.click('#uoBtn');same(await p.locator('.uorow').count()>0,true,'魚屋が ひらく');same((await p.locator('#mc h2').innerText()).includes('所持金 12,345,678円'),true,'所持金');await shot('買う');
+  const fit=()=>p.evaluate(()=>{const c=document.querySelector('#modal .card'),q=[...document.querySelectorAll('[data-uogo],#mc [data-close]')].map(e=>e.getBoundingClientRect());return[document.querySelectorAll('.uorow').length,c.scrollHeight<=c.clientHeight+1,q.length===3&&q.every(r=>r.bottom<=innerHeight)]});
+  same(await fit(),[3,true,true],w+' 魚屋は 1画面');await p.click('[data-uo="1,1"]');await p.click('[data-uopg="1"]');await p.click('[data-uo="4,1"]');same(await fit(),[2,true,true],w+' 次の ページ');same(await ev('return uoCount()'),2,'前の ページで えらんだ ぶんも のこる');await shot('買う2');await ev("$('modal').classList.remove('show');M.id='';S.x=12*16;S.y=60*16");
   await ev("S.cp={x:S.x+40,y:S.y-10};S.bT=0;setMode('wait');S.biteAt=Infinity");await clock('まつ',13.5,'13:30',true);
   await ev("S.fish=5;S.size=20;S.maxD=S.dist=60;S.stam=100;S.ten=10;setMode('fight')");await clock('引っぱり合い',15.1,'15:00',false);
   await ev("setMode('idle');S.cp=null;S.x=DIN.door.x;S.y=DIN.door.y+12;enterRoom()");await clock('食堂',9,'9:00',true);
