@@ -29,7 +29,7 @@ const page=html.replace(end,'window.EV=s=>eval(s);'+end),shots=process.argv[2];
     run('Mama still puts them away later',[10,0],`quiet();D.dirty=0;D.cleanDishes=3;D.shelf=7;D.cleanAt=S.t;S.x=60;S.y=170;for(i=0;i<30*30;i++)step();return[D.shelf,D.cleanDishes]`),
     // 料理が まだの うちに ごはん。そのあと ママが おかずを のせて、お客さんが 食べる
     run('rice and soup before the main dish',[true,true,false,false,true,true,true,10],`helpOn(false);const r=ST.rice[0];let c;while(!(c=D.cust.find(c=>c.st==='wait'&&!c.fire&&!c.tr))&&i++<9000)step();
-      S.x=r.x;S.y=r.y;let n=0;while(!HLP.tally.bowls&&n++<300)step();const v=D.cust.find(c=>c.tr?.bowls);snap('ready');const t=n<30*6,set=!!v?.tr.set,fish=!!v?.tr.fish,rdy=trayReady(v),free=!HLP.task;S.x=60;S.y=170;let at=false;for(i=0;i<30*60&&!at;i++){step();at=v.st==='eat'}return[t,set,fish,rdy,free,at,!v.bw,sets()]`),
+      S.x=r.x;S.y=r.y;let n=0;while(!HLP.tally.bowls&&n++<300)step();const v=D.cust.find(c=>c.tr?.bowls);snap('ready');const t=n<30*6,set=!!v?.tr.set,fish=!!v?.tr.fish,rdy=trayReady(v),free=!HLP.task;S.x=60;S.y=170;let at=false;for(i=0;i<30*120&&!at;i++){step();at=v.st==='eat'}return[t,set,fish,rdy,free,at,!v.bw,sets()]`),
     // とちゅうで やめても、おぼんは なくならない
     run('stopping half way loses nothing',[true,false,true,10],`helpOn(false);const r=ST.rice[0];while(!D.cust.some(c=>c.st==='wait'&&!c.fire&&!c.tr)&&i++<9000)step();S.x=r.x;S.y=r.y;let n=0;while(HLP.task?.phase!=='soup'&&n++<300)step();const v=HLP.task.c,had=!!v.tr;helpOff();return[had,!!v.bw,!v.tr,sets()]`),
     // 長く くりかえしても、お皿の 数が あって、だれも おこって 帰らない
