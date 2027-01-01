@@ -19,7 +19,7 @@ const PK='const start=()=>{if(running)return;',pick1=h=>{if(h.split(PK).length!=
     // 1コマ こけても 止まらない。ずっと こけたら 自分で 直す
     run(`const w=n=>new Promise(r=>setTimeout(r,n));let n=0;const o=dinerHud;const t0=S.t;S.rar={t:99};S.mode='land';S.landT=2;S.land={x0:NaN,y0:0};S.fish=999;await w(2500);const a=S.t;await w(300);return[S.mode,S.t>a,Number.isFinite(S.x)].join()`,'idle,true,true','loop',false),
     // 「直す」：引っぱり合いの とちゅう・画面が 開いた まま でも もどる。お金・魚・図鑑は そのまま
-    run(`save.biku=[{f:4,s:10}];save.stock=[{f:5,s:20}];save.c={'アユ':{n:1,max:20}};S.x=12*16;S.y=60*16;S.cp={x:20*16,y:960};S.fish=5;S.size=20;S.maxD=S.dist=60;setMode('fight');hitFx();showCard('x');S.x=NaN;S.stop=1e9;const k=()=>JSON.stringify([save.m,save.biku,save.stock,save.c]),a=k();$('fixBtn').click();for(let i=0;i<40;i++){update(.05);drawWorld();hud()}
+    run(`save.biku=[{f:4,s:10}];save.stock=[{f:5,s:20}];save.c={'アユ':{n:1,max:20}};S.x=12*16;S.y=60*16;S.cp={x:20*16,y:960};S.fish=5;S.size=20;S.maxD=S.dist=60;setMode('fight');hitFx();showCard('x');S.x=NaN;S.stop=1e9;const k=()=>JSON.stringify([save.m,save.biku,save.stock,save.c]),a=k();fixGame();for(let i=0;i<40;i++){update(.05);drawWorld();hud()}
       const x=S.x;S.keys={l:true};for(let i=0;i<20;i++)update(.05);return[S.mode,a===k(),$('modal').classList.contains('show'),!blocked(S.x,S.y),S.x<x-5].join()`,'idle,true,false,true,true','fix'),
     // 店の中・家の中でも 出入口に 立つ
     run(`enterRoom();S.x=NaN;fixGame();const a=ROOM&&Math.abs(S.x-RS.door.x)<1;exitRoom();enterHouse();S.x=NaN;fixAt=-1e9;fixGame();return[a,HOUSE&&!blocked(S.x,S.y)].join()`,'true,true','fix in'),

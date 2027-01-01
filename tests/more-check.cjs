@@ -16,7 +16,7 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
         for(const c of D.cust){const a=M.get(c)||[];if(a[0]===.5&&c.rf===1)o.ask++;if(a[0]===1&&c.rf===2){if(c.t>=c.et-GUEST_MOTION.eat.emptyPause-.2)o.gaveUp++;else o.got++;o.max=Math.max(o.max,Math.round(c.rt))}
           if(c.want&&a[1]!=='wait'&&c.st==='wait'){o.orders++;if(c.want.om){o.om++;if(dinerPrice(c.want)!==dinerPrice({...c.want,om:false}))o.wrong++}}if(!isFinite(c.x+c.y+c.t))o.wrong++;if(c.st!=='bench'&&c.t>200&&!seen.has(c)){seen.add(c);o.stuck++}
           if(c.paidF&&!a[2]){const pay=save.m-m0,n=D.sold-sold;if(regularOf(c)===w)c.ate?o.two++:o.one++;if(pay<billOf(c)||n<(c.ate?2:1))o.wrong++}}
-        if(save.clock>15&&D.cust.some(c=>c.st!=='go'))o.late++}
+        if(save.clock>19&&D.cust.some(c=>c.st!=='go'))o.late++}
       return JSON.stringify(o)})()`),[hire,mode]));
     console.log(hire,mode||'-',JSON.stringify(r));
     check(!er.length,er[0]);check(r.ask>=3&&r.got>=r.ask*.8,'refills are asked for and brought');check(r.two>=2,'she eats and pays for two');check(r.om>=3&&r.om<r.orders,'some ask for a large rice');check(!r.wrong,'bills are right, large rice is free');check(!r.stuck,'nobody is stuck');check(!r.late,'everybody is gone an hour after closing')}));
