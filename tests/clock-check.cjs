@@ -27,5 +27,7 @@ const page=html.replace(end,'window.EV=s=>eval(s);'+end);
   await ev("S.fish=5;S.size=20;S.maxD=S.dist=60;S.stam=100;S.ten=10;setMode('fight')");await clock('引っぱり合い',15.1,'15:00',false);
   await ev("setMode('idle');S.cp=null;S.x=DIN.door.x;S.y=DIN.door.y+12;enterRoom()");await clock('食堂',9,'9:00',true);
   await p.click('#menuBtn');await p.waitForTimeout(100);await shot('メニュー');await p.click('#setBtn');same(await p.locator('[data-svo]').count(),1,'食堂の 設定');await p.click('[data-svx]');
-  await ev('exitRoom();enterHouse()');await clock('わが家',20.9,'20:50',false);await p.close()}
+  await ev('exitRoom();enterHouse()');await clock('わが家',20.9,'20:50',false);
+  const okae=c=>ev(`S.sleep=null;if(HOUSE)exitHouse();save.clock=${c};save.meal=null;Object.assign(MH,{st:'home',say:'',sayT:0,cool:9,call:3});MH.call=${c>18?2:1};enterHouse();let out=[];for(let i=0;i<90;i++){update(1/30);if(MH.sayT>0&&!out.includes(MH.say))out.push(MH.say)}return out.some(t=>/おかえり！$/.test(t))`);
+  same([await okae(14.6),await okae(20),await okae(23)],[true,true,false],w+' おかえり');await ev("exitHouse();save.clock=20;MH.st='home';MH.sayT=0;enterHouse()");await p.waitForTimeout(1500);await shot('おかえり');await p.close()}
  await b.close();console.log(bad?bad+' NG':'clock OK');process.exit(bad?1:0)})().catch(e=>{console.log('NG',e.stack.slice(0,800));process.exit(1)});

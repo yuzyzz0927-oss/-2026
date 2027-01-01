@@ -4371,6 +4371,8 @@ function lifeTick(dt){
 let staUp='';
 function staHud(){const v=staNow(),q=Math.round(v),k=q+(v<STA_LOW?'l':v<50?'m':'h');if(k===staUp)return;staUp=k;const e=$('sta');e.hidden=false;e.className='win '+(v<STA_LOW?'low':v<50?'mid':'');e.style.setProperty('--v',q+'%');e.setAttribute('aria-valuenow',q)}
 function momHomeTalk(dt){
+ /* 「ただいま！」に「おかえり！」。ママが まだ 帰る とちゅうなら、着いてから（ゆず 2027-01-01） */
+ if(MH.okae>0){MH.okae-=dt;if(MH.okae<7.1&&MH.st==='home'&&!momAsleep()&&!(MH.sayT>0)){MH.okae=0;MH.say=(heroName()?heroName()+'、':'')+'おかえり！';MH.sayT=2.4;MH.cool=Math.max(MH.cool,5)}}
  if(MH.st!=='home'||momAsleep()||MH.cool>0)return;const[x,y]=momSpot();if(Math.hypot(S.x-x,(S.y-y)*.8)>24)return;
  const l=homeLv(),L=[(heroName()?heroName()+'、':'')+'おかえり。お茶 のむ？','はあ、まったり まったり','きょうも おつかれさま','この ラジオ、いい曲だねえ','あしたも おいしいの つくるよ'];
  if(l<4)L.push('すきま風が さむいねえ','いつか おおきな 家に すみたいねえ');if(l>=6)L.push('テレビ、おもしろいねえ');if(l>=11)L.push('ソファー、ふかふか だねえ');if(l>=18)L.push('ひのきの お風呂、さいこう！');if(l>=20)L.push('ゆめの 豪邸だねえ！');
@@ -6171,7 +6173,7 @@ function houseBlocked(x,y){
  if(x>X+ww-5)return true;
  return y>ty-8&&y<ty+18
 }
-function enterHouse(){HOUSE=true;const q=houseDim();S.x=q.gx;S.y=q.mh+6;S.fx=0;S.fy=-1;S.cx=S.x;S.cy=S.y;if(sfxOn())bell(988,0,.05,.4);hSay('ただいま！',1.5)}
+function enterHouse(){HOUSE=true;const q=houseDim();S.x=q.gx;S.y=q.mh+6;S.fx=0;S.fy=-1;S.cx=S.x;S.cy=S.y;if(sfxOn())bell(988,0,.05,.4);hSay('ただいま！',1.5);MH.okae=8}
 function exitHouse(){HOUSE=false;S.x=HOMEDOOR.x;S.y=HOMEDOOR.y+7;S.fx=0;S.fy=1;S.cx=S.x;S.cy=S.y;S.homeSeen=true;S.sayT=0}
 /* 店じまいして ママが 帰ったら、いつでも ねられる。おきるのは 5時36分（朝ごはんの じかん） */
 const canSleep=()=>HOUSE&&S.started&&!S.sleep&&S.mode==='idle'&&!PH.open&&(save.clock>=CLOSE_H||save.clock<MOM_UP);
