@@ -18,6 +18,9 @@ const page=html.replace(end,'window.EV=s=>eval(s);'+end);
   same(await p.evaluate(()=>{const q=[...document.querySelectorAll('.top>*,#clk')].filter(e=>e.getClientRects().length&&!e.classList.contains('sp')).map(e=>e.getBoundingClientRect());return q.some((a,i)=>a.right>innerWidth||q.some((b,j)=>j>i&&a.left<b.right-.5&&b.left<a.right-.5&&a.top<b.bottom-.5&&b.top<a.bottom-.5))}),false,w+' かさならない');
   same(await p.locator('#eqBtn').innerText(),'餌：'+await ev('return BAITS[S.bait]'),'餌の 名前');
   await p.click('#setBtn');const v=await ev('return save.vol');await p.click('[data-svo]');same([await ev('return save.vol'),await p.locator('[data-svo]').innerText()],[(v+2)%3,'音：音楽と 効果音'],'設定で 音');await shot('設定');await p.click('[data-svx]');await ev('save.vol=0;volApply()');
+  for(const dx of[20,34,48]){await ev(`save.clock=10;save.phoneHi=1;S.x=UOS.x+${dx};S.y=UOS.y+66;S.cx=S.x;S.cy=S.y`);await p.waitForTimeout(900);await shot('魚屋'+dx);
+   const q=await p.evaluate(()=>{const r=document.getElementById('uoBtn').getBoundingClientRect(),[x,y]=EV('[(S.x-S.camX)*P/DPR,(S.y-S.camY)*P/DPR]');return[r.width>0,Math.abs(r.left+r.width/2-x)<60,r.top>y&&r.top-y<90,r.left>=0&&r.right<=innerWidth]});same(q,[true,true,true,true],w+'魚屋の ボタンは 主人公の そば')}
+  await p.click('#uoBtn');same(await p.locator('.uorow').count()>0,true,'魚屋が ひらく');same((await p.locator('#mc h2').innerText()).includes('所持金 12,345,678円'),true,'所持金');await shot('買う');await ev("$('modal').classList.remove('show');M.id='';S.x=12*16;S.y=60*16");
   await ev("S.cp={x:S.x+40,y:S.y-10};S.bT=0;setMode('wait');S.biteAt=Infinity");await clock('まつ',13.5,'13:30',true);
   await ev("S.fish=5;S.size=20;S.maxD=S.dist=60;S.stam=100;S.ten=10;setMode('fight')");await clock('引っぱり合い',15.1,'15:00',false);
   await ev("setMode('idle');S.cp=null;S.x=DIN.door.x;S.y=DIN.door.y+12;enterRoom()");await clock('食堂',9,'9:00',true);
