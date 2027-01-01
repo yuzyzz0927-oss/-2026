@@ -242,7 +242,7 @@ body.inroom .top #sta{visibility:visible}
 #helpBtn{position:fixed;left:10px;bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:5;font-size:13px}
 #sleepBtn{position:fixed;left:max(10px,calc(50% - 230px));bottom:calc(65px + env(safe-area-inset-bottom,0px));z-index:5}
 #mc .cdx{position:absolute;right:3px;bottom:3px;z-index:4;background:#b3341c;color:#fff;border:1px solid #fff6e0;border-radius:7px;padding:0 4px;font:700 10px/14px 'DotGothic16',sans-serif}
-#amaBtn,#uoBtn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom,0px));z-index:5}
+#amaBtn,#uoBtn,#ojiBtn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom,0px));z-index:5}
 .uolist{align-content:start;min-height:calc(3*var(--uh,67px) + 16px)}.uopg{display:grid;grid-template-columns:1fr 60px 1fr;gap:6px;align-items:center;margin-top:8px}.uopg .btn{margin:0;min-height:40px;padding:4px}.uopg .btn:disabled{opacity:.35}.uopg b{font-weight:400;text-align:center}.card .uosum{margin:8px 0 4px}
 .uorow{display:flex;align-items:center;gap:6px;padding:5px 6px;background:#fffaf0;color:#2a1d12;border:2px solid #d9c9a0;border-radius:6px;text-align:left}.uorow.on{border-color:#b3341c}.uorow img{width:40px;height:26px;flex:none;object-fit:contain}.uorow>span{flex:1;font-size:14px;line-height:1.35}.uorow em{display:block;font-style:normal;white-space:nowrap;color:#b3341c}.uorow small{white-space:nowrap;display:block;font-size:11px;opacity:.75}.uorow b{flex:none;width:34px;font-size:14px;text-align:center;font-weight:400}.items .uorow .btn{flex:none;margin:0;padding:0;width:40px;min-width:40px;justify-content:center;font-size:20px}.items .uorow .btn.all{font-size:14px}.uorow .btn:disabled,.uogo .btn:disabled{opacity:.35}.uogo{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.uogo .btn{margin:0;white-space:normal;line-height:1.3}.uogo small{display:block;font-size:11px}
 .card h2.uoh{white-space:nowrap}
@@ -285,6 +285,7 @@ body.inroom .top #sta{visibility:visible}
 <button class="btn win" id="reelBtn" hidden aria-label="糸を しまう">しまう</button>
 <button class="btn win" id="keiBtn" hidden>経営</button>
 <button class="btn win" id="amaBtn" hidden>話す</button>
+<button class="btn win" id="ojiBtn" hidden>おじさんと 話す</button>
 <button class="btn win" id="uoBtn" hidden>魚屋で 買う</button>
 <button class="btn win" id="homeBtn" hidden>リフォーム</button>
 <button class="btn win" id="sleepBtn" hidden>ねる</button>
@@ -1886,7 +1887,7 @@ function update(dt){
    S.cx+=Math.sign(dx)*Math.max(0,Math.abs(dx)-marginX)*follow;
    S.cy+=Math.sign(dy)*Math.max(0,Math.abs(dy)-marginY)*follow}const m=S.mode;if(!ROOM&&!HOUSE)life(dt);
   if(!S.started){hint('');return}
-  dinerTick(dt);carTick(dt);amaTick(dt);uoTick(dt);zkPrizeTick(dt);
+  dinerTick(dt);carTick(dt);amaTick(dt);ojiTick(dt);uoTick(dt);zkPrizeTick(dt);
   lifeTick(dt);
   if(m==='idle'&&S.lying){}
   else if(m==='idle'){
@@ -3267,7 +3268,7 @@ const guestDrawBag=[];
 function drawGuestKey(available){
  const day=save.day||1,reg=REGULARS.filter(w=>available.includes(w.key)&&w.day!==day&&!(w.big&&save.clock>12));/* 2つ 食べる 人は 閉店に まにあう ように 早めに 来る */
  if(reg.length&&Math.random()<regularP+.25*(save.rep||0)/100){const w=reg[Math.floor(Math.random()*reg.length)];w.day=day;return w.key}
- const others=available.filter(k=>k!==UO.col&&!REGULARS.some(w=>w.key===k));/* 魚屋さんは 店が あるので お客さんに ならない */if(others.length)available=others;
+ const others=available.filter(k=>k!==UO.col&&k!==OJI.col&&!REGULARS.some(w=>w.key===k));/* 魚屋さんは 店が あるので お客さんに ならない */if(others.length)available=others;
  if(!guestDrawBag.some(k=>available.includes(k))){
   guestDrawBag.length=0;
   for(const k of available)guestDrawBag.splice(Math.floor(Math.random()*(guestDrawBag.length+1)),0,k);
@@ -6031,7 +6032,40 @@ const uoArt=k=>UOART[k].complete&&UOART[k].naturalWidth?UOART[k]:null;
 function uoBox(x,y){const im=uoArt('box');if(im)g.drawImage(im,pxSnap(x-7.5),pxSnap(y-5),15,12.5)}
 function uoPerson(x,y){const box=save.uo.go.length>0,at={d:[0,1],u:[0,0],l:[-7,1],r:[7,1]}[UO.dir];
  if(box&&UO.dir==='u')uoBox(x+at[0],y+at[1]);guestPerson(UO,x,y,UO.dir,!!UO.walk,false);if(box&&UO.dir!=='u')uoBox(x+at[0],y+at[1])}
-function uoBubble(x,y){if(!(UO.sayT>0))return;g.font='7px DotGothic16, sans-serif';const w=g.measureText(UO.say).width+8,X=Math.max(2,Math.min(W-w-2,x-w/2)),Y=y-13;g.fillStyle=INK;g.fillRect(X-1,Y-1,w+2,12);g.fillStyle='#fffdf4';g.fillRect(X,Y,w,10);g.fillStyle='#2a1a10';g.textAlign='center';g.textBaseline='middle';g.fillText(UO.say,X+w/2,Y+5.4);g.textAlign='left'}
+function uoBubble(x,y,o=UO){if(!(o.sayT>0))return;g.font='7px DotGothic16, sans-serif';const w=g.measureText(o.say).width+8,X=Math.max(2,Math.min(W-w-2,x-w/2)),Y=y-13;g.fillStyle=INK;g.fillRect(X-1,Y-1,w+2,12);g.fillStyle='#fffdf4';g.fillRect(X,Y,w,10);g.fillStyle='#2a1a10';g.textAlign='center';g.textBaseline='middle';g.fillText(o.say,X+w/2,Y+5.4);g.textAlign='left'}
+/* ---- ヒントを くれる 釣りのおじさん（ゆず 2027-01-01「ヒントを出す人を作ろうかな」「今のお客さん一人使っていいよ」）----
+   はじめの 川べりで 釣りを している。だれに するかは who の 名前（guestNames）を かえるだけ。お客さんには ならない。
+   話すと ヒントを 1つずつ。1日目と、そのあと 3日に 1回は むこうから 声を かける。save.oji＝{n つぎの ヒント, d さいごに 話した 日, s おやつの ヒントを 言った 日} */
+const OJI={who:'釣りベストのおじさん',n:'釣りのおじさん',x:7.7*T,y:57.5*T,seat:null,say:'',sayT:0,near:false,met:0};OJI.col=CUSTC[guestNames.indexOf(OJI.who)];
+const OJI_SNACK='3時に なると、ママが 家に 帰って おやつを 食べるんだ。いっしょに 食べると 体力が 回復するよ。';
+const OJI_TIPS=[OJI_SNACK,
+ '魚は まず「ちょん、ちょんちょん」って つつくだけ。まだ 引いちゃ だめだ。大きい 音が したら、すぐ 合わせるんだよ。',
+ '魚が かかったら、おしっぱなしは だめだ。糸が 切れそうに なったら、手を はなして 休ませるんだよ。',
+ '釣った 魚は 食堂に 持っていきな。ママが 料理して 売ってくれるよ。',
+ '夜の 7時は ごはんの 時間だ。ママと いっしょに 食べると、おなか いっぱいで 体力が もどるよ。',
+ 'つかれたら、その場で じっと してごらん。すこしずつ 体力が もどるよ。',
+ '食堂の 流しで 手を 洗うと、ママの お手伝いが できるよ。',
+ '餌を かえると、ちがう 魚が 食いつくよ。携帯の カワゾンで 買えるんだ。',
+ '魚が たりない 日は、川ぞいの 魚屋を のぞいてごらん。買った 魚は お店に 配達も してくれるよ。',
+ '同じ 川でも、場所が ちがうと 魚も ちがう。上の ほうまで 歩いてみな。'];
+save.oji=save.oji||{n:0,d:0,s:0};SOLID.push([OJI.x-6,OJI.y-3,OJI.x+6,OJI.y+6]);if(Math.abs(S.x-OJI.x)<11&&S.y>OJI.y-12&&S.y<OJI.y+13)S.y=OJI.y+15;
+const ojiHere=()=>save.clock>=5&&save.clock<19,ojiCall=()=>save.oji.d!==save.day&&save.day%3===1;
+function ojiHint(){const o=save.oji;let t;if(o.n&&save.clock>=13&&save.clock<15&&o.s!==save.day)t='もうすぐ 3時だぞ。ママと おやつを 食べて おいで。体力が 回復するよ。',o.s=save.day;else t=OJI_TIPS[o.n++%OJI_TIPS.length];
+o.d=save.day;persist();return t}
+function openOji(){M.id='oji';OJI.sayT=0;showCard(`<h2>${OJI.n}</h2><p style="text-align:left">「${ojiHint()}」</p><div class="items"><button class="btn" data-oji>ほかの 話も 聞く</button></div><button class="btn" data-close>とじる</button>`)}
+$('mc').addEventListener('click',e=>{if(M.id==='oji'&&e.target.closest('[data-oji]'))$('mc').querySelector('p').textContent=`「${ojiHint()}」`});
+{const b=$('ojiBtn');b.addEventListener('pointerdown',e=>e.stopPropagation());b.onclick=e=>{e.stopPropagation();openOji()}}
+function ojiTick(dt){if(OJI.sayT>0)OJI.sayT-=dt;
+ const q=Math.hypot(S.x-OJI.x,S.y-OJI.y),out=S.started&&!ROOM&&!HOUSE&&S.mode==='idle'&&!S.lying&&!PH.open&&ojiHere(),near=out&&q<32;
+ if(out&&q<95&&OJI.met!==save.day&&ojiCall()){OJI.met=save.day;OJI.say='おーい、いいこと 教えてやるぞ！';OJI.sayT=5}
+ OJI.near=near;const b=$('ojiBtn'),hide=!near||$('modal').classList.contains('show');if(b.hidden!==hide)b.hidden=hide}
+function drawOji(camX,camY,front){const X=OJI.x-camX,Y=OJI.y-camY;if(!ojiHere()||Y<-20||Y>H+50||(OJI.y>S.y)!==front)return;
+ const dir=OJI.near||OJI.sayT>0?Math.abs(S.x-OJI.x)>Math.abs(S.y-OJI.y)?S.x<OJI.x?'l':'r':S.y<OJI.y?'u':'d':'r',R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(pxSnap(x),pxSnap(y),w,h)};
+ const fx=10.6*T-camX,fy=Y+4+Math.sin(S.t*1.9)*.8,tx=X+24,ty=Y-15,rod=()=>{for(let i=0;i<=20;i++){const k=i/20;R(X+5+19*k,Y-1-14*k**.8,1.5,1.5,i<5?'#3a2414':'#a8743c')}};
+ g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=.5;g.beginPath();g.moveTo(tx+1,ty);g.quadraticCurveTo((tx+fx)/2+2,(ty+fy)/2+5,fx+1,fy);g.stroke();
+ R(fx-3,fy+2.5,8,.7,'rgba(235,252,255,.55)');R(fx,fy-2,2,2.5,'#e0402c');R(fx,fy+.5,2,2,'#fff6e0');
+ if(dir==='u')rod();guestPerson(OJI,X,Y,dir,false,false);if(dir!=='u')rod();
+ uoBubble(X,Y-14,OJI)}
 function drawUo(camX,camY,front){
  if(uoAway()){if(uoInRoom()||UO.oy>S.y!==front||UO.st==='out'&&UO.t<.25)return;uoPerson(UO.ox-camX,UO.oy-camY);uoBubble(UO.ox-camX,UO.oy-camY-14)}
  else if(front&&UOS.y-camY<H&&UOS.y+UOS.h>camY)uoBubble(UOS.x+UOS.w/2-camX,UOS.y-camY-4)}
@@ -6974,7 +7008,7 @@ function handGuide(ox,oy){
 /* 右上の 時計：何日目・時こく。店が あいている 間は 黄色 */
 let clkUp='';function clockHud(){const o=isOpen(),d=`${save.day||1}日目`,t=timeS(),k=d+t+o;if(k===clkUp)return;clkUp=k;const e=$('clk');e.hidden=false;e.classList.toggle('open',o);e.firstChild.textContent=d;e.lastChild.textContent=t}
 /* 「魚屋で 買う」は 主人公の すぐ 足もとに 出す（ゆず 2027-01-01）。画面の 外や 下の ボタンには かからない */
-function uoBtnPut(){const b=$('uoBtn');if(b.hidden)return;const w=b.offsetWidth,h=b.offsetHeight,c=(v,a,z)=>Math.round(Math.max(a,Math.min(z,v)));
+function uoBtnPut(id='uoBtn'){const b=$(id);if(b.hidden)return;const w=b.offsetWidth,h=b.offsetHeight,c=(v,a,z)=>Math.round(Math.max(a,Math.min(z,v)));
  b.style.left=c((S.x-S.camX)*P/DPR,w/2+10,VW-w/2-10)+'px';b.style.top=c((S.y+12-S.camY)*P/DPR+6,110,VH-SAFE_B-180-h)+'px';b.style.bottom='auto'}
 /* ビクを おすと 中の 魚が 一覧で 見える（ゆず 2027-01-01）。絵の ビクの 上に すきとおった ボタンを 重ねる */
 let bikuK='';function bikuBtnPut(w){const b=$('bikuBtn'),h=S.mode!=='idle'||!!S.sleep||PH.open||S.lying;if(b.hidden!==h)b.hidden=h;const x=10+(ROOM||HOUSE?Math.max(0,(VW-480)/2):0),k=[x,w,VH,SAFE_B].join();if(k===bikuK)return;bikuK=k;b.style.left=x+'px';b.style.width=w+'px';b.style.top=VH-63-SAFE_B+'px'}
@@ -6984,7 +7018,7 @@ function dinerHud(){keiUI();g.save();if(ROOM||HOUSE)g.translate(Math.max(0,(VW-4
   g.font='15px DotGothic16, sans-serif';g.textBaseline='middle';let x=10;const y=VH-54-SAFE_B;
   items.forEach((t,i)=>{const w=g.measureText(t).width+20;if(!i)bikuBtnPut(w);const full=i===0&&save.biku.length>=bikuCap()&&Math.sin(S.t*8)>0;win(x,y,w,26);if(full){g.fillStyle='#c0392b';g.fillRect(x,y,w,26)}const gn=i===1&&S.gain,ga=gn?S.t-gn.t:9;if(gn&&ga>2)S.gain=null;else if(gn){/* お金の はこが 光って、ふえた ぶんが 出る */g.fillStyle=`rgba(255,212,90,${.75*Math.max(0,1-ga/1.1)})`;g.fillRect(x+2,y+2,w-4,22);const s='+'+gn.v.toLocaleString()+'円',up=Math.min(1,ga*5)*18;g.save();g.globalAlpha=Math.min(1,(2-ga)*2.5);g.font='17px DotGothic16, sans-serif';g.lineWidth=4;g.lineJoin='round';g.strokeStyle='#2a1d12';g.strokeText(s,x+6,y+2-up);g.fillStyle='#ffd45a';g.fillText(s,x+6,y+2-up);g.restore()}
    g.fillStyle='#f6ecd0';g.fillText(t,x+10,y+13);x+=w+14});
-  staHud();clockHud();uoBtnPut();{const b=$('saveBtn'),h=S.mode!=='idle'||!!S.sleep||PH.open||S.lying;if(b.hidden!==h)$('setBtn').hidden=b.hidden=h}
+  staHud();clockHud();uoBtnPut();uoBtnPut('ojiBtn');{const b=$('saveBtn'),h=S.mode!=='idle'||!!S.sleep||PH.open||S.lying;if(b.hidden!==h)$('setBtn').hidden=b.hidden=h}
   if(S.help&&HLP.auto&&S.mode==='idle'){const t=helperLabel();g.font='13px DotGothic16, sans-serif';const w=g.measureText(t).width;g.fillStyle='rgba(20,12,6,.78)';g.fillRect(150,VH-95-SAFE_B,w+12,22);g.fillStyle='#ffe28a';g.fillText(t,156,VH-84-SAFE_B)}
   /* 店が あいているか（時こくは 右上の 時計）。食堂の 中は「メニュー」の 左。お金が ふえて せまい ときは お金の 上 */
   if(S.mode!=='idle')return;const o=isOpen(),t=o?'営業中':'準備中',R=(ROOM||HOUSE?Math.min(480,VW):VW)-(ROOM?90:86);g.font='13px DotGothic16, sans-serif';
@@ -7019,7 +7053,7 @@ function drawWorld(){
   }}
   if((m==='wait'||(m==='msg'&&S.after==='wait'))&&!(S.wt>=S.biteAt+0.3)){const X=S.cp.x-camX,Y=S.cp.y-camY+1,wv=Math.sin(S.t*5)*0.5;g.globalAlpha=0.22;g.fillStyle='#e8402a';g.fillRect(X-1+wv,Y+0.5,3,1.5);g.fillStyle='#ffffff';g.fillRect(X-1-wv,Y+2,3,0.5);g.globalAlpha=1}
   WFX.draw('rip',camX,camY);
-  drawUoShop(camX,camY);drawUo(camX,camY,false);AMA.forEach(a=>drawAma(a,camX,camY,false));const tip=drawPlayer(S.x-camX,S.y-camY,camX,camY);AMA.forEach(a=>drawAma(a,camX,camY,true));drawUo(camX,camY,true);S.tipXY=tip;treesOver(camX,camY);
+  drawUoShop(camX,camY);drawUo(camX,camY,false);drawOji(camX,camY,false);AMA.forEach(a=>drawAma(a,camX,camY,false));const tip=drawPlayer(S.x-camX,S.y-camY,camX,camY);AMA.forEach(a=>drawAma(a,camX,camY,true));drawUo(camX,camY,true);drawOji(camX,camY,true);S.tipXY=tip;treesOver(camX,camY);
   const showLine=m==='fly'||m==='wait'||m==='fight'||(m==='msg'&&S.after==='wait');
   if(m==='wait')lensShot(camX,camY);
   if(showLine){
